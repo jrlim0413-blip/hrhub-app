@@ -1452,18 +1452,25 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   };
 
   const handleUpdateProfile = (id, data) => {
-    if (!id && data && !data.email) return;
-    if (!id && data && data.email) {
-      setSupabaseProfiles((prev) => [data, ...prev.filter(p => p.email?.toLowerCase() !== data.email?.toLowerCase())]);
-    } else if (data) {
-      setSupabaseProfiles((prev) =>
-        prev.map((p) => {
-          const matchId = id && String(p.id) === String(id);
-          const matchEmail = data.email && p.email?.toLowerCase() === data.email.toLowerCase();
-          return matchId || matchEmail ? { ...p, ...data } : p;
-        })
-      );
-    }
+    if (!data) return;
+    setSupabaseProfiles((prev) => {
+      const targetId = id ? String(id) : data.id ? String(data.id) : null;
+      const targetEmail = data.email ? data.email.toLowerCase().trim() : null;
+
+      const existingIndex = prev.findIndex((p) => {
+        const matchId = targetId && String(p.id) === targetId;
+        const matchEmail = targetEmail && p.email?.toLowerCase().trim() === targetEmail;
+        return matchId || matchEmail;
+      });
+
+      if (existingIndex >= 0) {
+        const next = [...prev];
+        next[existingIndex] = { ...next[existingIndex], ...data };
+        return next;
+      }
+
+      return [data, ...prev];
+    });
   };
 
   const handleDeleteProfile = async (id, email) => {

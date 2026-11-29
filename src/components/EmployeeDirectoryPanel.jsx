@@ -205,6 +205,7 @@ export default function EmployeeDirectoryPanel({
     return (
       curEmail.endsWith("@simpalgroup.com") ||
       curEmail.includes("simpal") ||
+      curEmail === "caquennie6@gmail.com" ||
       company.includes("simpal group") ||
       company.includes("sgc") ||
       company.includes("head office")
