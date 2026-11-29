@@ -3502,21 +3502,31 @@ export default function DocumentStudioPanel({
     }
 
     const measureRequiredPageHeight = () => {
+      if (!flowEl || !pageEl) return;
       const pageStyles = window.getComputedStyle(pageEl);
-      const topPadding = parseFloat(pageStyles.paddingTop) || 0;
-      const bottomPadding = parseFloat(pageStyles.paddingBottom) || 0;
-      const flowStyles = window.getComputedStyle(flowEl);
-      const rowGap = parseFloat(flowStyles.rowGap) || 0;
-      const contentHeight = Array.from(flowEl.children).reduce((total, child) => {
-        const childStyles = window.getComputedStyle(child);
-        const marginTop = childStyles.marginTop === "auto" ? 0 : parseFloat(childStyles.marginTop) || 0;
-        const marginBottom = childStyles.marginBottom === "auto" ? 0 : parseFloat(childStyles.marginBottom) || 0;
-        return total + child.getBoundingClientRect().height + marginTop + marginBottom;
-      }, 0) + Math.max(0, flowEl.children.length - 1) * rowGap;
-      const requiredHeight = Math.max(
-        currentPaperDef.heightPx,
-        Math.ceil(topPadding + contentHeight + bottomPadding + 12)
-      );
+      const bottomPadding = parseFloat(pageStyles.paddingBottom) || 28;
+      const pageRect = pageEl.getBoundingClientRect();
+
+      const footerEl = flowEl.querySelector('[data-category="footer"]') || flowEl.lastElementChild;
+      let contentBottomDistance = 0;
+
+      if (footerEl) {
+        const footerRect = footerEl.getBoundingClientRect();
+        contentBottomDistance = Math.ceil(footerRect.bottom - pageRect.top + bottomPadding);
+      } else {
+        const topPadding = parseFloat(pageStyles.paddingTop) || 0;
+        contentBottomDistance = Math.ceil(flowEl.scrollHeight + topPadding + bottomPadding);
+      }
+
+      Array.from(flowEl.children).forEach((child) => {
+        const r = child.getBoundingClientRect();
+        const dist = Math.ceil(r.bottom - pageRect.top + bottomPadding);
+        if (dist > contentBottomDistance) {
+          contentBottomDistance = dist;
+        }
+      });
+
+      const requiredHeight = Math.max(currentPaperDef.heightPx, contentBottomDistance);
       setPageHeightMeasurement((previous) => (
         previous.paperId === currentPaperDef.id && Math.abs(previous.heightPx - requiredHeight) <= 1
           ? previous
@@ -3527,8 +3537,19 @@ export default function DocumentStudioPanel({
     const resizeObserver = new ResizeObserver(measureRequiredPageHeight);
     resizeObserver.observe(flowEl);
     resizeObserver.observe(pageEl);
+    Array.from(flowEl.children).forEach((child) => resizeObserver.observe(child));
+
+    const mutationObserver = new MutationObserver(measureRequiredPageHeight);
+    mutationObserver.observe(flowEl, { childList: true, subtree: true, characterData: true });
+
     measureRequiredPageHeight();
-    return () => resizeObserver.disconnect();
+    const timer = setTimeout(measureRequiredPageHeight, 80);
+
+    return () => {
+      clearTimeout(timer);
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
   }, [paperElements, paperSize, toolbarFontSize, toolbarFontFamily, contentDensity, printMarginMode, reduceTopSpacingInPrint, currentPaperDef]);
 
   const handleCanvasKeyDown = (e) => {
@@ -6308,38 +6329,69 @@ export default function DocumentStudioPanel({
 
                           {/* Logo Size Control (Header blocks only) */}
                           {el.category === "header" && (
-                            <div className="flex items-center gap-1 bg-slate-800 rounded-lg px-1.5 py-0.5" title="Adjust Header Logo Size">
-                              <span className="text-[10px] text-slate-400 font-bold uppercase">Logo:</span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const currentScale = el.data?.logoScale ?? headerLogoScale ?? 100;
-                                  const newScale = Math.max(50, currentScale - 10);
-                                  adjustElementLayout(el.id, { logoScale: newScale });
-                                  setHeaderLogoScale(newScale);
-                                }}
-                                className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
-                                title="Smaller Logo (-10%)"
-                              >
-                                −
-                              </button>
-                              <span className="font-mono text-amber-400 text-[11px] font-bold min-w-[34px] text-center">
-                                {el.data?.logoScale ?? headerLogoScale ?? 100}%
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const currentScale = el.data?.logoScale ?? headerLogoScale ?? 100;
-                                  const newScale = Math.min(160, currentScale + 10);
-                                  adjustElementLayout(el.id, { logoScale: newScale });
-                                  setHeaderLogoScale(newScale);
-                                }}
-                                className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
-                                title="Larger Logo (+10%)"
-                              >
-                                +
-                              </button>
-                            </div>
+                            <>
+                              <div className="flex items-center gap-1 bg-slate-800 rounded-lg px-1.5 py-0.5" title="Adjust Header Logo Size">
+                                <span className="text-[10px] text-slate-400 font-bold uppercase">Logo:</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const currentScale = el.data?.logoScale ?? headerLogoScale ?? 100;
+                                    const newScale = Math.max(50, currentScale - 10);
+                                    adjustElementLayout(el.id, { logoScale: newScale });
+                                    setHeaderLogoScale(newScale);
+                                  }}
+                                  className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                                  title="Smaller Logo (-10%)"
+                                >
+                                  −
+                                </button>
+                                <span className="font-mono text-amber-400 text-[11px] font-bold min-w-[34px] text-center">
+                                  {el.data?.logoScale ?? headerLogoScale ?? 100}%
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const currentScale = el.data?.logoScale ?? headerLogoScale ?? 100;
+                                    const newScale = Math.min(160, currentScale + 10);
+                                    adjustElementLayout(el.id, { logoScale: newScale });
+                                    setHeaderLogoScale(newScale);
+                                  }}
+                                  className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                                  title="Larger Logo (+10%)"
+                                >
+                                  +
+                                </button>
+                              </div>
+
+                              <div className="flex items-center gap-1 bg-slate-800 rounded-lg px-1.5 py-0.5" title="Move Header Text Down or Up">
+                                <span className="text-[10px] text-slate-400 font-bold uppercase">Text Y:</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const current = el.data?.textPaddingTop ?? 0;
+                                    adjustElementLayout(el.id, { textPaddingTop: Math.max(0, current - 4) });
+                                  }}
+                                  className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                                  title="Move Text Up (-4px)"
+                                >
+                                  ↑
+                                </button>
+                                <span className="font-mono text-amber-400 text-[11px] font-bold min-w-[28px] text-center">
+                                  +{el.data?.textPaddingTop ?? 0}px
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const current = el.data?.textPaddingTop ?? 0;
+                                    adjustElementLayout(el.id, { textPaddingTop: Math.min(140, current + 4) });
+                                  }}
+                                  className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                                  title="Move Text Down (+4px)"
+                                >
+                                  ↓
+                                </button>
+                              </div>
+                            </>
                           )}
 
                           {/* Width Scale */}
@@ -6477,63 +6529,70 @@ export default function DocumentStudioPanel({
                       {el.category === "header" && (
                         <div>
                           {el.variant === "header_dual_logo" && (
-                            <div className="relative border-b-2 border-emerald-700 pb-4 mb-4 select-text min-h-[5.5rem] flex items-center justify-center">
+                            <div className="relative border-b-2 border-emerald-700 pb-4 mb-4 select-text min-h-[5.5rem] flex flex-col justify-start">
                               <div
-                                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                className="absolute left-0 top-0 flex items-center justify-center pointer-events-none z-0"
                                 style={{
                                   width: "5rem",
                                   height: "5rem",
                                   transform: `scale(${currentLogoScale})`,
-                                  transformOrigin: "left center"
+                                  transformOrigin: "top left"
                                 }}
                               >
                                 <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }} className="max-h-full max-w-full object-contain" />
                               </div>
-                              <div className="relative z-10 w-full text-center px-24">
+                              <div
+                                className="relative z-10 w-full text-center px-24 transition-[padding] duration-150"
+                                style={{ paddingTop: `${el.data?.textPaddingTop ?? 0}px` }}
+                              >
                                 <h2
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
-                                  className="text-base sm:text-lg font-black uppercase tracking-wider text-slate-900 leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)}
+                                  onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText.trim())}
+                                  className="text-base sm:text-lg font-black uppercase tracking-wider text-slate-900 leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1.25rem]"
                                 >
-                                  {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
+                                  {resolveCompanyTokens(el.data?.companyName !== undefined ? el.data.companyName : (selectedCompany.legalName || selectedCompany.name), selectedCompany)}
                                 </h2>
                                 <p
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "tagline", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "tagline", e.currentTarget.innerText)}
-                                  className="text-xs font-semibold text-emerald-800 tracking-wide mt-0.5 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  onInput={(e) => handleFieldInput(el.id, "tagline", e.currentTarget.innerText)}
+                                  onBlur={(e) => updateElementData(el.id, "tagline", e.currentTarget.innerText.trim())}
+                                  className="text-xs font-semibold text-emerald-800 tracking-wide mt-0.5 outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1rem]"
                                 >
-                                  {resolveCompanyTokens(el.data?.tagline ?? (selectedCompany.tagline || ""), selectedCompany)}
+                                  {resolveCompanyTokens(el.data?.tagline !== undefined ? el.data.tagline : (selectedCompany.tagline || ""), selectedCompany)}
                                 </p>
                                 <p
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "address", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "address", e.currentTarget.innerText)}
-                                  className="text-[11px] text-slate-600 mt-1 leading-snug outline-none hover:bg-amber-50/50 rounded px-1 transition whitespace-pre-line"
+                                  onInput={(e) => handleFieldInput(el.id, "address", e.currentTarget.innerText)}
+                                  onBlur={(e) => updateElementData(el.id, "address", e.currentTarget.innerText.trim())}
+                                  className="text-[11px] text-slate-600 mt-1 leading-snug outline-none hover:bg-amber-50/50 rounded px-1 transition whitespace-pre-line min-h-[1rem]"
                                 >
-                                  {resolveCompanyTokens(el.data?.address ?? (selectedCompany.address || ""), selectedCompany)}
+                                  {resolveCompanyTokens(el.data?.address !== undefined ? el.data.address : (selectedCompany.address || ""), selectedCompany)}
                                 </p>
                                 <p
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "contact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "contact", e.currentTarget.innerText)}
-                                  className="text-[10px] text-slate-500 font-mono mt-0.5 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  onInput={(e) => handleFieldInput(el.id, "contact", e.currentTarget.innerText)}
+                                  onBlur={(e) => updateElementData(el.id, "contact", e.currentTarget.innerText.trim())}
+                                  className="text-[10px] text-slate-500 font-mono mt-0.5 outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[0.9rem]"
                                 >
-                                  {resolveCompanyTokens(el.data?.contact ?? (selectedCompany.contact || ""), selectedCompany)}
+                                  {resolveCompanyTokens(el.data?.contact !== undefined ? el.data.contact : (selectedCompany.contact || ""), selectedCompany)}
                                 </p>
                               </div>
                               <div
-                                className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                className="absolute right-0 top-0 flex items-center justify-center pointer-events-none z-0"
                                 style={{
                                   width: "5rem",
                                   height: "5rem",
                                   transform: `scale(${currentLogoScale})`,
-                                  transformOrigin: "right center"
+                                  transformOrigin: "top right"
                                 }}
                               >
                                 <img src={selectedCompany.rightLogoUrl || "/logos/group_emblem.jpg"} alt="Corporate Emblem" style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }} className="max-h-full max-w-full object-contain" />
@@ -6542,37 +6601,42 @@ export default function DocumentStudioPanel({
                           )}
 
                           {el.variant === "header_minimal_left" && (
-                            <div className="relative border-b border-slate-300 pb-4 mb-4 select-text min-h-[4rem] flex items-center justify-between">
+                            <div className="relative border-b border-slate-300 pb-4 mb-4 select-text min-h-[4rem] flex flex-col justify-start">
                               <div
-                                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                className="absolute left-0 top-0 flex items-center justify-center pointer-events-none z-0"
                                 style={{
                                   width: "3.5rem",
                                   height: "3.5rem",
                                   transform: `scale(${currentLogoScale})`,
-                                  transformOrigin: "left center"
+                                  transformOrigin: "top left"
                                 }}
                               >
                                 <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="max-h-full max-w-full object-contain" />
                               </div>
-                              <div className="relative z-10 flex items-center justify-between w-full pl-18">
+                              <div
+                                className="relative z-10 flex items-center justify-between w-full pl-18 transition-[padding] duration-150"
+                                style={{ paddingTop: `${el.data?.textPaddingTop ?? 0}px` }}
+                              >
                                 <div className="border-l-2 border-amber-600 pl-3">
                                   <h2
                                     contentEditable
                                     suppressContentEditableWarning
                                     onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
-                                    className="text-base font-black uppercase text-slate-950 tracking-tight leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                    onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)}
+                                    onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText.trim())}
+                                    className="text-base font-black uppercase text-slate-950 tracking-tight leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1.25rem]"
                                   >
-                                    {resolveCompanyTokens(el.data?.companyName || selectedCompany.name, selectedCompany)}
+                                    {resolveCompanyTokens(el.data?.companyName !== undefined ? el.data.companyName : selectedCompany.name, selectedCompany)}
                                   </h2>
                                   <p
                                     contentEditable
                                     suppressContentEditableWarning
                                     onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "categoryText", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "categoryText", e.currentTarget.innerText)}
-                                    className="text-[11px] font-bold text-slate-500 uppercase outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                    onInput={(e) => handleFieldInput(el.id, "categoryText", e.currentTarget.innerText)}
+                                    onBlur={(e) => updateElementData(el.id, "categoryText", e.currentTarget.innerText.trim())}
+                                    className="text-[11px] font-bold text-slate-500 uppercase outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1rem]"
                                   >
-                                    {resolveCompanyTokens(el.data?.categoryText || selectedCompany.category, selectedCompany)}
+                                    {resolveCompanyTokens(el.data?.categoryText !== undefined ? el.data.categoryText : selectedCompany.category, selectedCompany)}
                                   </p>
                                 </div>
                                 <div className="text-right text-[10px] text-slate-500 font-mono">
@@ -6580,19 +6644,21 @@ export default function DocumentStudioPanel({
                                     contentEditable
                                     suppressContentEditableWarning
                                     onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "address", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "address", e.currentTarget.innerText)}
-                                    className="outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                    onInput={(e) => handleFieldInput(el.id, "address", e.currentTarget.innerText)}
+                                    onBlur={(e) => updateElementData(el.id, "address", e.currentTarget.innerText.trim())}
+                                    className="outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[0.9rem]"
                                   >
-                                    {resolveCompanyTokens(el.data?.address || selectedCompany.address, selectedCompany)}
+                                    {resolveCompanyTokens(el.data?.address !== undefined ? el.data.address : selectedCompany.address, selectedCompany)}
                                   </p>
                                   <p
                                     contentEditable
                                     suppressContentEditableWarning
                                     onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "contact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "contact", e.currentTarget.innerText)}
-                                    className="outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                    onInput={(e) => handleFieldInput(el.id, "contact", e.currentTarget.innerText)}
+                                    onBlur={(e) => updateElementData(el.id, "contact", e.currentTarget.innerText.trim())}
+                                    className="outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[0.9rem]"
                                   >
-                                    {resolveCompanyTokens(el.data?.contact || selectedCompany.contact, selectedCompany)}
+                                    {resolveCompanyTokens(el.data?.contact !== undefined ? el.data.contact : selectedCompany.contact, selectedCompany)}
                                   </p>
                                 </div>
                               </div>
@@ -6600,73 +6666,83 @@ export default function DocumentStudioPanel({
                           )}
 
                           {el.variant === "header_formal_seal" && (
-                            <div className="relative border-b-2 border-double border-slate-800 pb-4 mb-4 text-center select-text min-h-[5.5rem] flex flex-col justify-center">
+                            <div className="relative border-b-2 border-double border-slate-800 pb-4 mb-4 text-center select-text min-h-[5.5rem] flex flex-col justify-start">
                               <div
-                                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0 opacity-20"
+                                className="mx-auto flex items-center justify-center pointer-events-none z-0 mb-1"
                                 style={{
-                                  width: "5.5rem",
-                                  height: "5.5rem",
-                                  transform: `scale(${currentLogoScale * 1.4})`,
+                                  width: "4.5rem",
+                                  height: "4.5rem",
+                                  transform: `scale(${currentLogoScale})`,
                                   transformOrigin: "center center"
                                 }}
                               >
                                 <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="max-h-full max-w-full object-contain" />
                               </div>
-                              <div className="relative z-10 space-y-1">
+                              <div
+                                className="relative z-10 space-y-1 transition-[padding] duration-150"
+                                style={{ paddingTop: `${el.data?.textPaddingTop ?? 0}px` }}
+                              >
                                 <h2
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
-                                  className="text-lg font-black uppercase tracking-widest text-slate-950 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)}
+                                  onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText.trim())}
+                                  className="text-lg font-black uppercase tracking-widest text-slate-950 outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1.5rem]"
                                 >
-                                  {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
+                                  {resolveCompanyTokens(el.data?.companyName !== undefined ? el.data.companyName : (selectedCompany.legalName || selectedCompany.name), selectedCompany)}
                                 </h2>
                                 <p
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "addressContact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "addressContact", e.currentTarget.innerText)}
-                                  className="text-[11px] font-bold uppercase tracking-wider text-slate-700 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  onInput={(e) => handleFieldInput(el.id, "addressContact", e.currentTarget.innerText)}
+                                  onBlur={(e) => updateElementData(el.id, "addressContact", e.currentTarget.innerText.trim())}
+                                  className="text-[11px] font-bold uppercase tracking-wider text-slate-700 outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1rem]"
                                 >
-                                  {resolveCompanyTokens(el.data?.addressContact || `${selectedCompany.address} • ${selectedCompany.contact}`, selectedCompany)}
+                                  {resolveCompanyTokens(el.data?.addressContact !== undefined ? el.data.addressContact : `${selectedCompany.address} • ${selectedCompany.contact}`, selectedCompany)}
                                 </p>
                               </div>
                             </div>
                           )}
 
                           {el.variant === "header_aac_compliance" && (
-                            <div className="relative border-b-2 border-slate-900 pb-3 mb-4 select-text min-h-[4.5rem] flex items-center justify-between">
+                            <div className="relative border-b-2 border-slate-900 pb-3 mb-4 select-text min-h-[4.5rem] flex flex-col justify-start">
                               <div
-                                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                className="absolute left-0 top-0 flex items-center justify-center pointer-events-none z-0"
                                 style={{
                                   width: "3.5rem",
                                   height: "3.5rem",
                                   transform: `scale(${currentLogoScale})`,
-                                  transformOrigin: "left center"
+                                  transformOrigin: "top left"
                                 }}
                               >
                                 <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="max-h-full max-w-full object-contain" />
                               </div>
-                              <div className="relative z-10 flex items-center justify-between w-full pl-18 gap-3">
+                              <div
+                                className="relative z-10 flex items-center justify-between w-full pl-18 gap-3 transition-[padding] duration-150"
+                                style={{ paddingTop: `${el.data?.textPaddingTop ?? 0}px` }}
+                              >
                                 <div>
                                   <h2
                                     contentEditable
                                     suppressContentEditableWarning
                                     onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
-                                    className="text-sm font-black uppercase text-slate-900 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                    onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)}
+                                    onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText.trim())}
+                                    className="text-sm font-black uppercase text-slate-900 outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1.25rem]"
                                   >
-                                    {resolveCompanyTokens(el.data?.companyName || selectedCompany.name, selectedCompany)}
+                                    {resolveCompanyTokens(el.data?.companyName !== undefined ? el.data.companyName : selectedCompany.name, selectedCompany)}
                                   </h2>
                                   <p
                                     contentEditable
                                     suppressContentEditableWarning
                                     onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "tagline", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "tagline", e.currentTarget.innerText)}
-                                    className="text-[11px] font-extrabold text-emerald-800 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                    onInput={(e) => handleFieldInput(el.id, "tagline", e.currentTarget.innerText)}
+                                    onBlur={(e) => updateElementData(el.id, "tagline", e.currentTarget.innerText.trim())}
+                                    className="text-[11px] font-extrabold text-emerald-800 outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1rem]"
                                   >
-                                    {resolveCompanyTokens(el.data?.tagline || "PCSO Authorized Agent Corporation (AAC) • Central Operations Hub", selectedCompany)}
+                                    {resolveCompanyTokens(el.data?.tagline !== undefined ? el.data.tagline : "PCSO Authorized Agent Corporation (AAC) • Central Operations Hub", selectedCompany)}
                                   </p>
                                 </div>
                                 <div className="border border-slate-300 p-1.5 rounded text-center text-[10px] font-mono bg-slate-50 shrink-0">
@@ -6674,19 +6750,21 @@ export default function DocumentStudioPanel({
                                     contentEditable
                                     suppressContentEditableWarning
                                     onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "aacNumber", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "aacNumber", e.currentTarget.innerText)}
-                                    className="block font-black text-slate-800 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                    onInput={(e) => handleFieldInput(el.id, "aacNumber", e.currentTarget.innerText)}
+                                    onBlur={(e) => updateElementData(el.id, "aacNumber", e.currentTarget.innerText.trim())}
+                                    className="block font-black text-slate-800 outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1rem]"
                                   >
-                                    {resolveCompanyTokens(el.data?.aacNumber || "AAC-[COMPANY_CODE]-2026-089", selectedCompany)}
+                                    {resolveCompanyTokens(el.data?.aacNumber !== undefined ? el.data.aacNumber : "AAC-[COMPANY_CODE]-2026-089", selectedCompany)}
                                   </span>
                                   <span
                                     contentEditable
                                     suppressContentEditableWarning
                                     onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "agencySubtitle", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "agencySubtitle", e.currentTarget.innerText)}
-                                    className="text-slate-500 outline-none hover:bg-amber-50/50 rounded px-1 transition block"
+                                    onInput={(e) => handleFieldInput(el.id, "agencySubtitle", e.currentTarget.innerText)}
+                                    onBlur={(e) => updateElementData(el.id, "agencySubtitle", e.currentTarget.innerText.trim())}
+                                    className="text-slate-500 outline-none hover:bg-amber-50/50 rounded px-1 transition block min-h-[0.9rem]"
                                   >
-                                    {resolveCompanyTokens(el.data?.agencySubtitle || "Accredited Agency", selectedCompany)}
+                                    {resolveCompanyTokens(el.data?.agencySubtitle !== undefined ? el.data.agencySubtitle : "Accredited Agency", selectedCompany)}
                                   </span>
                                 </div>
                               </div>
@@ -6700,11 +6778,11 @@ export default function DocumentStudioPanel({
                           )}
 
                           {el.variant === "header_triple_logo" && (
-                            <div className="relative pb-3 mb-4 border-b border-slate-200 select-text min-h-[5.5rem] flex flex-col justify-center">
-                              <div className="absolute inset-x-2 top-2 flex items-center justify-between pointer-events-none z-0">
+                            <div className="relative pb-3 mb-4 border-b border-slate-200 select-text min-h-[5.5rem] flex flex-col justify-start">
+                              <div className="absolute inset-x-2 top-0 flex items-center justify-between pointer-events-none z-0">
                                 <div
                                   className="flex items-center justify-center"
-                                  style={{ width: "4.5rem", height: "4.5rem", transform: `scale(${currentLogoScale})`, transformOrigin: "left center" }}
+                                  style={{ width: "4.5rem", height: "4.5rem", transform: `scale(${currentLogoScale})`, transformOrigin: "top left" }}
                                 >
                                   <img
                                     src={el.data?.leftLogo || selectedCompany.rightLogoUrl || "/id-assets/group_emblem.jpg"}
@@ -6713,8 +6791,8 @@ export default function DocumentStudioPanel({
                                   />
                                 </div>
                                 <div
-                                  className="flex items-center justify-center opacity-25"
-                                  style={{ width: "6rem", height: "4.5rem", transform: `scale(${currentLogoScale * 1.3})`, transformOrigin: "center center" }}
+                                  className="flex items-center justify-center"
+                                  style={{ width: "6rem", height: "4.5rem", transform: `scale(${currentLogoScale})`, transformOrigin: "top center" }}
                                 >
                                   <img
                                     src={el.data?.centerLogo || selectedCompany.logoUrl}
@@ -6724,7 +6802,7 @@ export default function DocumentStudioPanel({
                                 </div>
                                 <div
                                   className="flex items-center justify-center"
-                                  style={{ width: "4.5rem", height: "4.5rem", transform: `scale(${currentLogoScale})`, transformOrigin: "right center" }}
+                                  style={{ width: "4.5rem", height: "4.5rem", transform: `scale(${currentLogoScale})`, transformOrigin: "top right" }}
                                 >
                                   <img
                                     src={el.data?.rightLogo || "/id-assets/pcso_logo.png"}
@@ -6733,29 +6811,33 @@ export default function DocumentStudioPanel({
                                   />
                                 </div>
                               </div>
-                              <div className="relative z-10 text-center px-22 pt-1">
+                              <div
+                                className="relative z-10 text-center px-22 transition-[padding] duration-150"
+                                style={{ paddingTop: `${el.data?.textPaddingTop ?? (4.5 * 16 + 4)}px` }}
+                              >
                                 <div
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
-                                  className="text-center font-black uppercase text-slate-800 text-xs mt-1 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)}
+                                  onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText.trim())}
+                                  className="text-center font-black uppercase text-slate-800 text-xs mt-1 outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1.25rem]"
                                 >
-                                  {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
+                                  {resolveCompanyTokens(el.data?.companyName !== undefined ? el.data.companyName : (selectedCompany.legalName || selectedCompany.name), selectedCompany)}
                                 </div>
                               </div>
                             </div>
                           )}
 
                           {el.variant === "header_dual_clean" && (
-                            <div className="relative pb-2 mb-4 select-text min-h-[5.5rem] flex items-center justify-center">
+                            <div className="relative pb-2 mb-4 select-text min-h-[5.5rem] flex flex-col justify-start">
                               <div
-                                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                className="absolute left-0 top-0 flex items-center justify-center pointer-events-none z-0"
                                 style={{
                                   width: "5.5rem",
                                   height: "5.5rem",
                                   transform: `scale(${currentLogoScale})`,
-                                  transformOrigin: "left center"
+                                  transformOrigin: "top left"
                                 }}
                               >
                                 <img
@@ -6765,41 +6847,38 @@ export default function DocumentStudioPanel({
                                   className="max-h-full max-w-full object-contain"
                                 />
                               </div>
-                              <div className="relative z-10 w-full text-center px-24">
+                              <div
+                                className="relative z-10 w-full text-center px-24 transition-[padding] duration-150"
+                                style={{ paddingTop: `${el.data?.textPaddingTop ?? 0}px` }}
+                              >
                                 <h2
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
-                                  onBlur={(e) => {
-                                    const next = e.currentTarget.innerText.trim();
-                                    const fallback = (selectedCompany.legalName || selectedCompany.name || "").trim();
-                                    handleTokenAwareBlur(el.id, "companyName", el.data?.companyName, next === fallback ? "" : next, fallback);
-                                  }}
-                                  className="text-sm sm:text-base font-black uppercase tracking-wider text-slate-900 leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)}
+                                  onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText.trim())}
+                                  className="text-sm sm:text-base font-black uppercase tracking-wider text-slate-900 leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition min-h-[1.5rem]"
                                 >
-                                  {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
+                                  {resolveCompanyTokens(el.data?.companyName !== undefined ? el.data.companyName : (selectedCompany.legalName || selectedCompany.name), selectedCompany)}
                                 </h2>
                                 <div
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
-                                  onBlur={(e) => {
-                                    const next = e.currentTarget.innerText.trim();
-                                    const fallback = (selectedCompany.address || "").trim();
-                                    handleTokenAwareBlur(el.id, "address", el.data?.address, next === fallback ? "" : next, fallback);
-                                  }}
-                                  className="text-[11px] sm:text-xs font-semibold text-slate-700 mt-1 leading-snug uppercase outline-none hover:bg-amber-50/50 rounded px-1 transition whitespace-pre-line"
+                                  onInput={(e) => handleFieldInput(el.id, "address", e.currentTarget.innerText)}
+                                  onBlur={(e) => updateElementData(el.id, "address", e.currentTarget.innerText.trim())}
+                                  className="text-[11px] sm:text-xs font-semibold text-slate-700 mt-1 leading-snug uppercase outline-none hover:bg-amber-50/50 rounded px-1 transition whitespace-pre-line min-h-[1rem]"
                                 >
-                                  {resolveCompanyTokens(el.data?.address || selectedCompany.address || "", selectedCompany)}
+                                  {resolveCompanyTokens(el.data?.address !== undefined ? el.data.address : (selectedCompany.address || ""), selectedCompany)}
                                 </div>
                               </div>
                               <div
-                                className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                className="absolute right-0 top-0 flex items-center justify-center pointer-events-none z-0"
                                 style={{
                                   width: "5rem",
                                   height: "5rem",
                                   transform: `scale(${currentLogoScale})`,
-                                  transformOrigin: "right center"
+                                  transformOrigin: "top right"
                                 }}
                               >
                                 <img
