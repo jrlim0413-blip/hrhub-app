@@ -164,6 +164,27 @@ export default function EmployeeDirectoryPanel({
     const role = (currentProfile?.role || "").toLowerCase().trim();
     const name = (currentProfile?.name || "").toLowerCase().trim();
 
+    // HR Admin I to VI are operational tiered accounts, NOT central HRMD administrators
+    const isTieredAdmin = (
+      role.includes("hr admin i") ||
+      role.includes("hr admin 1") ||
+      role.includes("hr admin ii") ||
+      role.includes("hr admin 2") ||
+      role.includes("hr admin iii") ||
+      role.includes("hr admin 3") ||
+      role.includes("hr admin iv") ||
+      role.includes("hr admin 4") ||
+      role.includes("hr admin v") ||
+      role.includes("hr admin 5") ||
+      role.includes("hr admin vi") ||
+      role.includes("hr admin 6") ||
+      /^hr\s*admin\s+[ivx0-9]+/i.test(role)
+    );
+
+    if (isTieredAdmin) {
+      return false;
+    }
+
     return (
       curEmail === "admin@hrhub.com" ||
       curEmail === "jay@simpalgroup.com" ||
@@ -172,10 +193,7 @@ export default function EmployeeDirectoryPanel({
       name.replace(/\s+/g, "") === "hrmd" ||
       role === "super administrator" ||
       role === "super admin" ||
-      role === "hr administrator" ||
-      role.includes("hr admin") ||
-      role.includes("hr administrator") ||
-      role === "hr manager"
+      role === "hr administrator"
     );
   }, [currentEmail, currentProfile]);
 
@@ -360,12 +378,37 @@ export default function EmployeeDirectoryPanel({
   }), [currentEmail, currentProfile]);
 
   const canPreRegister = useMemo(() => {
+    const role = (currentProfile?.role || "").toLowerCase().trim();
+    const isTieredAdmin = (
+      role.includes("hr admin i") ||
+      role.includes("hr admin 1") ||
+      role.includes("hr admin ii") ||
+      role.includes("hr admin 2") ||
+      role.includes("hr admin iii") ||
+      role.includes("hr admin 3") ||
+      role.includes("hr admin iv") ||
+      role.includes("hr admin 4") ||
+      role.includes("hr admin v") ||
+      role.includes("hr admin 5") ||
+      role.includes("hr admin vi") ||
+      role.includes("hr admin 6") ||
+      /^hr\s*admin\s+[ivx0-9]+/i.test(role)
+    );
+
+    // HR Admin I–VI must strictly base on the Enterprise Role & Capabilities Access Control Matrix
+    if (isTieredAdmin) {
+      return (
+        isUserFeatureAllowed(currentUserRbacObj, "pre_register_employee", matrixData) ||
+        isUserTabAllowed(currentUserRbacObj, "employee_pre_registration", matrixData)
+      );
+    }
+
     return (
       isHRMD ||
       isUserFeatureAllowed(currentUserRbacObj, "pre_register_employee", matrixData) ||
       isUserTabAllowed(currentUserRbacObj, "employee_pre_registration", matrixData)
     );
-  }, [isHRMD, currentUserRbacObj, matrixData]);
+  }, [isHRMD, currentUserRbacObj, matrixData, currentProfile?.role]);
 
   const canAddEntityEmployee = useMemo(() => {
     return isUserFeatureAllowed(currentUserRbacObj, "comm_add_employee", matrixData);
