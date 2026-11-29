@@ -1474,7 +1474,10 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
     const fetchLiveAgents = async () => {
       try {
         setIsAgentsLoading(true);
-        const res = await fetchLiveStlData();
+        const effectiveEntity = userEntityScope && !userEntityScope.isNonStl
+          ? userEntityScope.territoryKey
+          : (selectedTerritory !== "all" ? selectedTerritory : null);
+        const res = await fetchLiveStlData(effectiveEntity);
         if (isMounted && res && res.agents && res.agents.length > 0) {
           setApiAgents(res.agents);
         }
@@ -1489,7 +1492,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
     };
     fetchLiveAgents();
     return () => { isMounted = false; };
-  }, []);
+  }, [userEntityScope, selectedTerritory]);
 
   const getSupervisorName = (supId, agentOrCompany = null) => {
     if (!supId && supId !== 0) return "Unassigned";
@@ -1521,32 +1524,35 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
   };
 
   const territoryAgents = useMemo(() => {
-    if (selectedTerritory === "five_a") {
+    const effectiveTerritory = userEntityScope && !userEntityScope.isNonStl
+      ? userEntityScope.territoryKey
+      : selectedTerritory;
+    if (effectiveTerritory === "five_a") {
       return apiAgents.filter((a) => {
         const c = matchStlCanonicalName(a.company);
         return c.includes("5A") || c.includes("Royal");
       });
     }
-    if (selectedTerritory === "glowing") {
+    if (effectiveTerritory === "glowing") {
       return apiAgents.filter((a) => {
         const c = matchStlCanonicalName(a.company);
         return c.includes("Glowing") || c.includes("Fortune");
       });
     }
-    if (selectedTerritory === "imperial") {
+    if (effectiveTerritory === "imperial") {
       return apiAgents.filter((a) => {
         const c = matchStlCanonicalName(a.company);
         return c.includes("Imperial");
       });
     }
-    if (selectedTerritory === "lucky_betplay") {
+    if (effectiveTerritory === "lucky_betplay") {
       return apiAgents.filter((a) => {
         const c = matchStlCanonicalName(a.company);
         return c.includes("Lucky") || c.includes("Betplay");
       });
     }
     return apiAgents;
-  }, [apiAgents, selectedTerritory]);
+  }, [apiAgents, selectedTerritory, userEntityScope]);
 
   const getAgentsForBarangayId = (brgyCircuitId) => {
     const validIds = BARANGAY_API_IDS[brgyCircuitId] || [];
@@ -1727,7 +1733,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
   }, [userTaggedBooths, editingBoothId]);
 
   const availableAgents = useMemo(() => {
-    return (apiAgents || []).filter((ag) => {
+    return (territoryAgents || []).filter((ag) => {
       if (assignedAgentIds.has(String(ag.id))) return false;
       const fName = String(ag.fullName || "").trim().toLowerCase();
       const uName = String(ag.username || "").trim().toLowerCase();
@@ -1735,7 +1741,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
       if (uName && assignedAgentNames.has(uName)) return false;
       return true;
     });
-  }, [apiAgents, assignedAgentIds, assignedAgentNames]);
+  }, [territoryAgents, assignedAgentIds, assignedAgentNames]);
 
   const activeAgentsCount = useMemo(() => {
     return availableAgents.filter((a) => checkAgentIsActive(a)).length;

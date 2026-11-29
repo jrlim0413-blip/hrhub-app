@@ -6477,60 +6477,84 @@ export default function DocumentStudioPanel({
                       {el.category === "header" && (
                         <div>
                           {el.variant === "header_dual_logo" && (
-                            <div className="border-b-2 border-emerald-700 pb-4 mb-4 select-text">
-                              <div className="flex items-center justify-between gap-4">
-                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(80 * currentLogoScale).toFixed(1)}px`, height: `${(80 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
-                                  <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }} className="max-h-full max-w-full object-contain" />
-                                </div>
-                                <div className="flex-1 text-center px-2">
-                                  <h2
-                                    contentEditable
-                                    suppressContentEditableWarning
-                                    onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
-                                    className="text-base sm:text-lg font-black uppercase tracking-wider text-slate-900 leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                                  >
-                                    {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
-                                  </h2>
-                                  <p
-                                    contentEditable
-                                    suppressContentEditableWarning
-                                    onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "tagline", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "tagline", e.currentTarget.innerText)}
-                                    className="text-xs font-semibold text-emerald-800 tracking-wide mt-0.5 outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                                  >
-                                    {resolveCompanyTokens(el.data?.tagline ?? (selectedCompany.tagline || ""), selectedCompany)}
-                                  </p>
-                                  <p
-                                    contentEditable
-                                    suppressContentEditableWarning
-                                    onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "address", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "address", e.currentTarget.innerText)}
-                                    className="text-[11px] text-slate-600 mt-1 leading-snug outline-none hover:bg-amber-50/50 rounded px-1 transition whitespace-pre-line"
-                                  >
-                                    {resolveCompanyTokens(el.data?.address ?? (selectedCompany.address || ""), selectedCompany)}
-                                  </p>
-                                  <p
-                                    contentEditable
-                                    suppressContentEditableWarning
-                                    onFocus={saveSelection}
-                                    onInput={(e) => handleFieldInput(el.id, "contact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "contact", e.currentTarget.innerText)}
-                                    className="text-[10px] text-slate-500 font-mono mt-0.5 outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                                  >
-                                    {resolveCompanyTokens(el.data?.contact ?? (selectedCompany.contact || ""), selectedCompany)}
-                                  </p>
-                                </div>
-                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(80 * currentLogoScale).toFixed(1)}px`, height: `${(80 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
-                                  <img src={selectedCompany.rightLogoUrl || "/logos/group_emblem.jpg"} alt="Corporate Emblem" style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }} className="max-h-full max-w-full object-contain" />
-                                </div>
+                            <div className="relative border-b-2 border-emerald-700 pb-4 mb-4 select-text min-h-[5.5rem] flex items-center justify-center">
+                              <div
+                                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                style={{
+                                  width: "5rem",
+                                  height: "5rem",
+                                  transform: `scale(${currentLogoScale})`,
+                                  transformOrigin: "left center"
+                                }}
+                              >
+                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }} className="max-h-full max-w-full object-contain" />
+                              </div>
+                              <div className="relative z-10 w-full text-center px-24">
+                                <h2
+                                  contentEditable
+                                  suppressContentEditableWarning
+                                  onFocus={saveSelection}
+                                  onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
+                                  className="text-base sm:text-lg font-black uppercase tracking-wider text-slate-900 leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                >
+                                  {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
+                                </h2>
+                                <p
+                                  contentEditable
+                                  suppressContentEditableWarning
+                                  onFocus={saveSelection}
+                                  onInput={(e) => handleFieldInput(el.id, "tagline", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "tagline", e.currentTarget.innerText)}
+                                  className="text-xs font-semibold text-emerald-800 tracking-wide mt-0.5 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                >
+                                  {resolveCompanyTokens(el.data?.tagline ?? (selectedCompany.tagline || ""), selectedCompany)}
+                                </p>
+                                <p
+                                  contentEditable
+                                  suppressContentEditableWarning
+                                  onFocus={saveSelection}
+                                  onInput={(e) => handleFieldInput(el.id, "address", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "address", e.currentTarget.innerText)}
+                                  className="text-[11px] text-slate-600 mt-1 leading-snug outline-none hover:bg-amber-50/50 rounded px-1 transition whitespace-pre-line"
+                                >
+                                  {resolveCompanyTokens(el.data?.address ?? (selectedCompany.address || ""), selectedCompany)}
+                                </p>
+                                <p
+                                  contentEditable
+                                  suppressContentEditableWarning
+                                  onFocus={saveSelection}
+                                  onInput={(e) => handleFieldInput(el.id, "contact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "contact", e.currentTarget.innerText)}
+                                  className="text-[10px] text-slate-500 font-mono mt-0.5 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                >
+                                  {resolveCompanyTokens(el.data?.contact ?? (selectedCompany.contact || ""), selectedCompany)}
+                                </p>
+                              </div>
+                              <div
+                                className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                style={{
+                                  width: "5rem",
+                                  height: "5rem",
+                                  transform: `scale(${currentLogoScale})`,
+                                  transformOrigin: "right center"
+                                }}
+                              >
+                                <img src={selectedCompany.rightLogoUrl || "/logos/group_emblem.jpg"} alt="Corporate Emblem" style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }} className="max-h-full max-w-full object-contain" />
                               </div>
                             </div>
                           )}
 
                           {el.variant === "header_minimal_left" && (
-                            <div className="border-b border-slate-300 pb-4 mb-4 flex items-center justify-between gap-4 select-text">
-                              <div className="flex items-center gap-3">
-                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ width: `${(56 * currentLogoScale).toFixed(1)}px`, height: `${(56 * currentLogoScale).toFixed(1)}px` }} className="object-contain shrink-0" />
+                            <div className="relative border-b border-slate-300 pb-4 mb-4 select-text min-h-[4rem] flex items-center justify-between">
+                              <div
+                                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                style={{
+                                  width: "3.5rem",
+                                  height: "3.5rem",
+                                  transform: `scale(${currentLogoScale})`,
+                                  transformOrigin: "left center"
+                                }}
+                              >
+                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="max-h-full max-w-full object-contain" />
+                              </div>
+                              <div className="relative z-10 flex items-center justify-between w-full pl-18">
                                 <div className="border-l-2 border-amber-600 pl-3">
                                   <h2
                                     contentEditable
@@ -6551,84 +6575,80 @@ export default function DocumentStudioPanel({
                                     {resolveCompanyTokens(el.data?.categoryText || selectedCompany.category, selectedCompany)}
                                   </p>
                                 </div>
-                              </div>
-                              <div className="text-right text-[10px] text-slate-500 font-mono">
-                                <p
-                                  contentEditable
-                                  suppressContentEditableWarning
-                                  onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "address", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "address", e.currentTarget.innerText)}
-                                  className="outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                                >
-                                  {resolveCompanyTokens(el.data?.address || selectedCompany.address, selectedCompany)}
-                                </p>
-                                <p
-                                  contentEditable
-                                  suppressContentEditableWarning
-                                  onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "contact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "contact", e.currentTarget.innerText)}
-                                  className="outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                                >
-                                  {resolveCompanyTokens(el.data?.contact || selectedCompany.contact, selectedCompany)}
-                                </p>
+                                <div className="text-right text-[10px] text-slate-500 font-mono">
+                                  <p
+                                    contentEditable
+                                    suppressContentEditableWarning
+                                    onFocus={saveSelection}
+                                    onInput={(e) => handleFieldInput(el.id, "address", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "address", e.currentTarget.innerText)}
+                                    className="outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  >
+                                    {resolveCompanyTokens(el.data?.address || selectedCompany.address, selectedCompany)}
+                                  </p>
+                                  <p
+                                    contentEditable
+                                    suppressContentEditableWarning
+                                    onFocus={saveSelection}
+                                    onInput={(e) => handleFieldInput(el.id, "contact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "contact", e.currentTarget.innerText)}
+                                    className="outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  >
+                                    {resolveCompanyTokens(el.data?.contact || selectedCompany.contact, selectedCompany)}
+                                  </p>
+                                </div>
                               </div>
                             </div>
                           )}
 
                           {el.variant === "header_formal_seal" && (
-                            <div className="border-b-2 border-double border-slate-800 pb-4 mb-4 text-center space-y-1 select-text">
-                              <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ width: `${(64 * currentLogoScale).toFixed(1)}px`, height: `${(64 * currentLogoScale).toFixed(1)}px` }} className="mx-auto object-contain mb-1 shrink-0" />
-                              <h2
-                                contentEditable
-                                suppressContentEditableWarning
-                                onFocus={saveSelection}
-                                onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
-                                className="text-lg font-black uppercase tracking-widest text-slate-950 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                            <div className="relative border-b-2 border-double border-slate-800 pb-4 mb-4 text-center select-text min-h-[5.5rem] flex flex-col justify-center">
+                              <div
+                                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0 opacity-20"
+                                style={{
+                                  width: "5.5rem",
+                                  height: "5.5rem",
+                                  transform: `scale(${currentLogoScale * 1.4})`,
+                                  transformOrigin: "center center"
+                                }}
                               >
-                                {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
-                              </h2>
-                              <p
-                                contentEditable
-                                suppressContentEditableWarning
-                                onFocus={saveSelection}
-                                onInput={(e) => handleFieldInput(el.id, "addressContact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "addressContact", e.currentTarget.innerText)}
-                                className="text-[11px] font-bold uppercase tracking-wider text-slate-700 outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                              >
-                                {resolveCompanyTokens(el.data?.addressContact || `${selectedCompany.address} • ${selectedCompany.contact}`, selectedCompany)}
-                              </p>
-                            </div>
-                          )}
-
-                          {el.variant === "header_compact_strip" && (
-                            <div className="border-b border-emerald-600 pb-2 mb-3 flex items-center justify-between text-xs font-bold text-slate-800 select-text">
-                              <div className="flex items-center gap-2">
-                                <img src={selectedCompany.logoUrl} alt={selectedCompany.code} style={{ width: `${(28 * currentLogoScale).toFixed(1)}px`, height: `${(28 * currentLogoScale).toFixed(1)}px` }} className="object-contain shrink-0" />
-                                <span
+                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="max-h-full max-w-full object-contain" />
+                              </div>
+                              <div className="relative z-10 space-y-1">
+                                <h2
                                   contentEditable
                                   suppressContentEditableWarning
                                   onFocus={saveSelection}
                                   onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
-                                  className="font-black uppercase tracking-wider outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  className="text-lg font-black uppercase tracking-widest text-slate-950 outline-none hover:bg-amber-50/50 rounded px-1 transition"
                                 >
-                                  {resolveCompanyTokens(el.data?.companyName || selectedCompany.name, selectedCompany)}
-                                </span>
+                                  {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
+                                </h2>
+                                <p
+                                  contentEditable
+                                  suppressContentEditableWarning
+                                  onFocus={saveSelection}
+                                  onInput={(e) => handleFieldInput(el.id, "addressContact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "addressContact", e.currentTarget.innerText)}
+                                  className="text-[11px] font-bold uppercase tracking-wider text-slate-700 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                >
+                                  {resolveCompanyTokens(el.data?.addressContact || `${selectedCompany.address} • ${selectedCompany.contact}`, selectedCompany)}
+                                </p>
                               </div>
-                              <span
-                                contentEditable
-                                suppressContentEditableWarning
-                                onFocus={saveSelection}
-                                onInput={(e) => handleFieldInput(el.id, "contact", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "contact", e.currentTarget.innerText)}
-                                className="text-[10px] text-slate-500 font-mono outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                              >
-                                {resolveCompanyTokens(el.data?.contact || selectedCompany.contact, selectedCompany)}
-                              </span>
                             </div>
                           )}
 
                           {el.variant === "header_aac_compliance" && (
-                            <div className="border-b-2 border-slate-900 pb-3 mb-4 flex items-center justify-between gap-3 select-text">
-                              <div className="flex items-center gap-3">
-                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ width: `${(56 * currentLogoScale).toFixed(1)}px`, height: `${(56 * currentLogoScale).toFixed(1)}px` }} className="object-contain shrink-0" />
+                            <div className="relative border-b-2 border-slate-900 pb-3 mb-4 select-text min-h-[4.5rem] flex items-center justify-between">
+                              <div
+                                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                style={{
+                                  width: "3.5rem",
+                                  height: "3.5rem",
+                                  transform: `scale(${currentLogoScale})`,
+                                  transformOrigin: "left center"
+                                }}
+                              >
+                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="max-h-full max-w-full object-contain" />
+                              </div>
+                              <div className="relative z-10 flex items-center justify-between w-full pl-18 gap-3">
                                 <div>
                                   <h2
                                     contentEditable
@@ -6649,26 +6669,26 @@ export default function DocumentStudioPanel({
                                     {resolveCompanyTokens(el.data?.tagline || "PCSO Authorized Agent Corporation (AAC) • Central Operations Hub", selectedCompany)}
                                   </p>
                                 </div>
-                              </div>
-                              <div className="border border-slate-300 p-1.5 rounded text-center text-[10px] font-mono bg-slate-50">
-                                <span
-                                  contentEditable
-                                  suppressContentEditableWarning
-                                  onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "aacNumber", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "aacNumber", e.currentTarget.innerText)}
-                                  className="block font-black text-slate-800 outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                                >
-                                  {resolveCompanyTokens(el.data?.aacNumber || "AAC-[COMPANY_CODE]-2026-089", selectedCompany)}
-                                </span>
-                                <span
-                                  contentEditable
-                                  suppressContentEditableWarning
-                                  onFocus={saveSelection}
-                                  onInput={(e) => handleFieldInput(el.id, "agencySubtitle", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "agencySubtitle", e.currentTarget.innerText)}
-                                  className="text-slate-500 outline-none hover:bg-amber-50/50 rounded px-1 transition block"
-                                >
-                                  {resolveCompanyTokens(el.data?.agencySubtitle || "Accredited Agency", selectedCompany)}
-                                </span>
+                                <div className="border border-slate-300 p-1.5 rounded text-center text-[10px] font-mono bg-slate-50 shrink-0">
+                                  <span
+                                    contentEditable
+                                    suppressContentEditableWarning
+                                    onFocus={saveSelection}
+                                    onInput={(e) => handleFieldInput(el.id, "aacNumber", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "aacNumber", e.currentTarget.innerText)}
+                                    className="block font-black text-slate-800 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                  >
+                                    {resolveCompanyTokens(el.data?.aacNumber || "AAC-[COMPANY_CODE]-2026-089", selectedCompany)}
+                                  </span>
+                                  <span
+                                    contentEditable
+                                    suppressContentEditableWarning
+                                    onFocus={saveSelection}
+                                    onInput={(e) => handleFieldInput(el.id, "agencySubtitle", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "agencySubtitle", e.currentTarget.innerText)}
+                                    className="text-slate-500 outline-none hover:bg-amber-50/50 rounded px-1 transition block"
+                                  >
+                                    {resolveCompanyTokens(el.data?.agencySubtitle || "Accredited Agency", selectedCompany)}
+                                  </span>
+                                </div>
                               </div>
                             </div>
                           )}
@@ -6680,23 +6700,32 @@ export default function DocumentStudioPanel({
                           )}
 
                           {el.variant === "header_triple_logo" && (
-                            <div className="pb-3 mb-4 border-b border-slate-200 select-text">
-                              <div className="flex items-center justify-between gap-4 px-2">
-                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(70 * currentLogoScale).toFixed(1)}px`, height: `${(70 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
+                            <div className="relative pb-3 mb-4 border-b border-slate-200 select-text min-h-[5.5rem] flex flex-col justify-center">
+                              <div className="absolute inset-x-2 top-2 flex items-center justify-between pointer-events-none z-0">
+                                <div
+                                  className="flex items-center justify-center"
+                                  style={{ width: "4.5rem", height: "4.5rem", transform: `scale(${currentLogoScale})`, transformOrigin: "left center" }}
+                                >
                                   <img
                                     src={el.data?.leftLogo || selectedCompany.rightLogoUrl || "/id-assets/group_emblem.jpg"}
                                     alt="Corporate Group Emblem"
                                     className="max-h-full max-w-full object-contain"
                                   />
                                 </div>
-                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(100 * currentLogoScale).toFixed(1)}px`, height: `${(70 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
+                                <div
+                                  className="flex items-center justify-center opacity-25"
+                                  style={{ width: "6rem", height: "4.5rem", transform: `scale(${currentLogoScale * 1.3})`, transformOrigin: "center center" }}
+                                >
                                   <img
                                     src={el.data?.centerLogo || selectedCompany.logoUrl}
                                     alt={selectedCompany.name}
                                     className="max-h-full max-w-full object-contain"
                                   />
                                 </div>
-                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(70 * currentLogoScale).toFixed(1)}px`, height: `${(70 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
+                                <div
+                                  className="flex items-center justify-center"
+                                  style={{ width: "4.5rem", height: "4.5rem", transform: `scale(${currentLogoScale})`, transformOrigin: "right center" }}
+                                >
                                   <img
                                     src={el.data?.rightLogo || "/id-assets/pcso_logo.png"}
                                     alt="PCSO Authority Seal"
@@ -6704,65 +6733,81 @@ export default function DocumentStudioPanel({
                                   />
                                 </div>
                               </div>
-                              <div
-                                contentEditable
-                                suppressContentEditableWarning
-                                onFocus={saveSelection}
-                                onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
-                                className="text-center font-black uppercase text-slate-800 text-xs mt-1 outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                              >
-                                {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
+                              <div className="relative z-10 text-center px-22 pt-1">
+                                <div
+                                  contentEditable
+                                  suppressContentEditableWarning
+                                  onFocus={saveSelection}
+                                  onInput={(e) => handleFieldInput(el.id, "companyName", e.currentTarget.innerText)} onBlur={(e) => updateElementData(el.id, "companyName", e.currentTarget.innerText)}
+                                  className="text-center font-black uppercase text-slate-800 text-xs mt-1 outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                >
+                                  {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
+                                </div>
                               </div>
                             </div>
                           )}
 
                           {el.variant === "header_dual_clean" && (
-                            <div className="pb-2 mb-4 select-text">
-                              <div className="flex items-center justify-between gap-4">
-                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(88 * currentLogoScale).toFixed(1)}px`, height: `${(88 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
-                                  <img
-                                    src={el.data?.leftLogo || selectedCompany.logoUrl}
-                                    alt={selectedCompany.name}
-                                    style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
-                                    className="max-h-full max-w-full object-contain"
-                                  />
+                            <div className="relative pb-2 mb-4 select-text min-h-[5.5rem] flex items-center justify-center">
+                              <div
+                                className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                style={{
+                                  width: "5.5rem",
+                                  height: "5.5rem",
+                                  transform: `scale(${currentLogoScale})`,
+                                  transformOrigin: "left center"
+                                }}
+                              >
+                                <img
+                                  src={el.data?.leftLogo || selectedCompany.logoUrl}
+                                  alt={selectedCompany.name}
+                                  style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
+                                  className="max-h-full max-w-full object-contain"
+                                />
+                              </div>
+                              <div className="relative z-10 w-full text-center px-24">
+                                <h2
+                                  contentEditable
+                                  suppressContentEditableWarning
+                                  onFocus={saveSelection}
+                                  onBlur={(e) => {
+                                    const next = e.currentTarget.innerText.trim();
+                                    const fallback = (selectedCompany.legalName || selectedCompany.name || "").trim();
+                                    handleTokenAwareBlur(el.id, "companyName", el.data?.companyName, next === fallback ? "" : next, fallback);
+                                  }}
+                                  className="text-sm sm:text-base font-black uppercase tracking-wider text-slate-900 leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition"
+                                >
+                                  {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
+                                </h2>
+                                <div
+                                  contentEditable
+                                  suppressContentEditableWarning
+                                  onFocus={saveSelection}
+                                  onBlur={(e) => {
+                                    const next = e.currentTarget.innerText.trim();
+                                    const fallback = (selectedCompany.address || "").trim();
+                                    handleTokenAwareBlur(el.id, "address", el.data?.address, next === fallback ? "" : next, fallback);
+                                  }}
+                                  className="text-[11px] sm:text-xs font-semibold text-slate-700 mt-1 leading-snug uppercase outline-none hover:bg-amber-50/50 rounded px-1 transition whitespace-pre-line"
+                                >
+                                  {resolveCompanyTokens(el.data?.address || selectedCompany.address || "", selectedCompany)}
                                 </div>
-                                <div className="flex-1 text-center px-2">
-                                  <h2
-                                    contentEditable
-                                    suppressContentEditableWarning
-                                    onFocus={saveSelection}
-                                    onBlur={(e) => {
-                                      const next = e.currentTarget.innerText.trim();
-                                      const fallback = (selectedCompany.legalName || selectedCompany.name || "").trim();
-                                      handleTokenAwareBlur(el.id, "companyName", el.data?.companyName, next === fallback ? "" : next, fallback);
-                                    }}
-                                    className="text-sm sm:text-base font-black uppercase tracking-wider text-slate-900 leading-tight outline-none hover:bg-amber-50/50 rounded px-1 transition"
-                                  >
-                                    {resolveCompanyTokens(el.data?.companyName || selectedCompany.legalName || selectedCompany.name, selectedCompany)}
-                                  </h2>
-                                  <div
-                                    contentEditable
-                                    suppressContentEditableWarning
-                                    onFocus={saveSelection}
-                                    onBlur={(e) => {
-                                      const next = e.currentTarget.innerText.trim();
-                                      const fallback = (selectedCompany.address || "").trim();
-                                      handleTokenAwareBlur(el.id, "address", el.data?.address, next === fallback ? "" : next, fallback);
-                                    }}
-                                    className="text-[11px] sm:text-xs font-semibold text-slate-700 mt-1 leading-snug uppercase outline-none hover:bg-amber-50/50 rounded px-1 transition whitespace-pre-line"
-                                  >
-                                    {resolveCompanyTokens(el.data?.address || selectedCompany.address || "", selectedCompany)}
-                                  </div>
-                                </div>
-                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(80 * currentLogoScale).toFixed(1)}px`, height: `${(80 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
-                                  <img
-                                    src={el.data?.rightLogo || selectedCompany.rightLogoUrl || "/logos/group_emblem.jpg"}
-                                    alt="Corporate Group Emblem"
-                                    style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
-                                    className="max-h-full max-w-full object-contain"
-                                  />
-                                </div>
+                              </div>
+                              <div
+                                className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-0"
+                                style={{
+                                  width: "5rem",
+                                  height: "5rem",
+                                  transform: `scale(${currentLogoScale})`,
+                                  transformOrigin: "right center"
+                                }}
+                              >
+                                <img
+                                  src={el.data?.rightLogo || selectedCompany.rightLogoUrl || "/logos/group_emblem.jpg"}
+                                  alt="Corporate Emblem"
+                                  style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }}
+                                  className="max-h-full max-w-full object-contain"
+                                />
                               </div>
                             </div>
                           )}

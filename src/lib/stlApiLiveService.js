@@ -89,10 +89,34 @@ export function getStlSupervisors() {
   return liveSupervisors;
 }
 
-export async function fetchLiveStlData() {
+export async function fetchLiveStlData(targetEntityOrTerritory = null) {
   try {
     const areas = getAreaConfigs();
-    const stlAreas = areas.filter((a) => isStlEntity(a.companyName));
+    let stlAreas = areas.filter((a) => isStlEntity(a.companyName));
+
+    if (targetEntityOrTerritory && targetEntityOrTerritory !== "all") {
+      const targetNorm = String(targetEntityOrTerritory).toLowerCase().trim();
+      stlAreas = stlAreas.filter((a) => {
+        const cName = String(a.companyName || "").toLowerCase();
+        const aName = String(a.areaName || "").toLowerCase();
+        const aId = String(a.id || "").toLowerCase();
+
+        if (targetNorm === "lucky_betplay" || targetNorm.includes("lucky") || targetNorm.includes("betplay") || targetNorm.includes("mandaue")) {
+          return cName.includes("lucky") || cName.includes("betplay") || aName.includes("mandaue") || aId.includes("mandaue");
+        }
+        if (targetNorm === "five_a" || targetNorm.includes("5a") || targetNorm.includes("royal") || targetNorm.includes("maguindanao")) {
+          return cName.includes("5a") || cName.includes("royal") || aName.includes("maguindanao") || aId.includes("maguindanao");
+        }
+        if (targetNorm === "glowing" || targetNorm.includes("glowing") || targetNorm.includes("fortune") || targetNorm.includes("iligan") || targetNorm.includes("lanao")) {
+          return cName.includes("glowing") || cName.includes("fortune") || aName.includes("iligan") || aName.includes("lanao");
+        }
+        if (targetNorm === "imperial" || targetNorm.includes("imperial") || targetNorm.includes("cotabato")) {
+          return cName.includes("imperial") || aName.includes("cotabato") || aId.includes("cotabato");
+        }
+
+        return cName.includes(targetNorm) || aName.includes(targetNorm);
+      });
+    }
 
     const updatedAgents = [];
     const updatedSupervisors = [];
@@ -181,22 +205,45 @@ export async function fetchLiveStlData() {
     );
 
     if (updatedAgents.length > 0) {
-      liveAgents = updatedAgents;
+      if (targetEntityOrTerritory && targetEntityOrTerritory !== "all") {
+        const canonicalComp = matchStlCanonicalName(targetEntityOrTerritory);
+        liveAgents = [
+          ...liveAgents.filter((a) => matchStlCanonicalName(a.company) !== canonicalComp),
+          ...updatedAgents
+        ];
+      } else {
+        liveAgents = updatedAgents;
+      }
     }
     if (updatedSupervisors.length > 0) {
-      liveSupervisors = updatedSupervisors;
+      if (targetEntityOrTerritory && targetEntityOrTerritory !== "all") {
+        const canonicalComp = matchStlCanonicalName(targetEntityOrTerritory);
+        liveSupervisors = [
+          ...liveSupervisors.filter((s) => matchStlCanonicalName(s.company) !== canonicalComp),
+          ...updatedSupervisors
+        ];
+      } else {
+        liveSupervisors = updatedSupervisors;
+      }
     }
 
     return {
-      agents: liveAgents,
-      supervisors: liveSupervisors,
+      agents: (targetEntityOrTerritory && targetEntityOrTerritory !== "all") ? updatedAgents : liveAgents,
+      supervisors: (targetEntityOrTerritory && targetEntityOrTerritory !== "all") ? updatedSupervisors : liveSupervisors,
       success: true
     };
   } catch (err) {
     console.warn("Live STL fetch fallback to cache:", err);
+    let fallbackAgents = liveAgents;
+    let fallbackSupervisors = liveSupervisors;
+    if (targetEntityOrTerritory && targetEntityOrTerritory !== "all") {
+      const canonicalComp = matchStlCanonicalName(targetEntityOrTerritory);
+      fallbackAgents = liveAgents.filter((a) => matchStlCanonicalName(a.company) === canonicalComp);
+      fallbackSupervisors = liveSupervisors.filter((s) => matchStlCanonicalName(s.company) === canonicalComp);
+    }
     return {
-      agents: liveAgents,
-      supervisors: liveSupervisors,
+      agents: fallbackAgents,
+      supervisors: fallbackSupervisors,
       success: false,
       error: err.message
     };
