@@ -29,6 +29,18 @@ import {
 
 const COVER_PRESETS = [
   {
+    id: "preset_pearl_white",
+    name: "Executive Pearl White",
+    gradient: "from-slate-100 via-white to-slate-100",
+    badgeColor: "bg-emerald-50 text-emerald-800 border-emerald-300"
+  },
+  {
+    id: "preset_corporate_white",
+    name: "Corporate Minimalist",
+    gradient: "from-white via-emerald-50/25 to-slate-100",
+    badgeColor: "bg-slate-100 text-slate-800 border-slate-300"
+  },
+  {
     id: "preset_emerald",
     name: "Corporate Emerald",
     gradient: "from-emerald-950 via-teal-900 to-slate-900",
@@ -96,6 +108,7 @@ export default function AddEmployeeProfileModal({
   onSave,
   userEntityCompany = "Simpal Group of Companies",
   isHRMD = false,
+  isHeadOfficeUser = false,
   roles = [],
   branches = [],
   defaultBranchMap = {},
@@ -103,6 +116,7 @@ export default function AddEmployeeProfileModal({
   mode = "add",
   initialData = null
 }) {
+  const canSelectAllAreas = Boolean(isHRMD || isHeadOfficeUser || isHeadOffice(userEntityCompany));
   const [activeTab, setActiveTab] = useState("details");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -133,7 +147,7 @@ export default function AddEmployeeProfileModal({
     is_approved: true
   });
 
-  const [selectedPresetId, setSelectedPresetId] = useState("preset_emerald");
+  const [selectedPresetId, setSelectedPresetId] = useState("preset_pearl_white");
   const [customCoverUrl, setCustomCoverUrl] = useState(null);
   const [avatarUrl, setAvatarUrl] = useState(null);
 
@@ -179,7 +193,7 @@ export default function AddEmployeeProfileModal({
       });
 
       setAvatarUrl(meta.avatar_url || initialData.avatar_url || null);
-      setSelectedPresetId(meta.cover_preset_id || "preset_emerald");
+      setSelectedPresetId(meta.cover_preset_id || "preset_pearl_white");
       setCustomCoverUrl(meta.custom_cover_url || null);
       setRequirementsFiles(Array.isArray(meta.requirements_files) ? meta.requirements_files : []);
       setActiveTab("details");
@@ -209,7 +223,7 @@ export default function AddEmployeeProfileModal({
       });
 
       setAvatarUrl(null);
-      setSelectedPresetId("preset_emerald");
+      setSelectedPresetId("preset_pearl_white");
       setCustomCoverUrl(null);
       setRequirementsFiles([]);
       setActiveTab("details");
@@ -530,13 +544,23 @@ export default function AddEmployeeProfileModal({
         <div className="relative shrink-0">
           <div
             className={`w-full h-36 sm:h-44 relative overflow-hidden transition-all duration-300 ${customCoverUrl ? "bg-slate-950" : `bg-gradient-to-r ${activePreset.gradient}`
-              }`}
+              } ${(!customCoverUrl && (activePreset.id === "preset_pearl_white" || activePreset.id === "preset_corporate_white")) ? "border-b border-slate-200/90" : ""}`}
           >
             {customCoverUrl && (
               <img src={customCoverUrl} alt="Cover" className="w-full h-full object-cover opacity-90" />
             )}
 
-            <div className="absolute inset-0 bg-black/15 pointer-events-none" />
+            {(!customCoverUrl && (activePreset.id === "preset_pearl_white" || activePreset.id === "preset_corporate_white")) && (
+              <div
+                className="absolute inset-0 opacity-40 pointer-events-none"
+                style={{
+                  backgroundImage: "radial-gradient(#94a3b8 0.75px, transparent 0.75px)",
+                  backgroundSize: "14px 14px"
+                }}
+              />
+            )}
+
+            <div className="absolute inset-0 bg-black/10 pointer-events-none" />
 
             <div className="absolute top-3 left-4 right-4 flex items-center justify-between text-white z-20">
               <span className="text-[10px] font-black tracking-wider uppercase bg-black/40 backdrop-blur-xs px-2.5 py-1 rounded-full border border-white/20 flex items-center gap-1.5 shadow-xs">
@@ -599,16 +623,28 @@ export default function AddEmployeeProfileModal({
           <div className="px-6 sm:px-8 pb-3 pt-0 bg-white relative flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-100">
             <div className="flex flex-col sm:flex-row sm:items-end gap-4">
               <div className="-mt-12 sm:-mt-14 relative group/avatar shrink-0 z-30">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl ring-4 ring-white bg-slate-900 text-emerald-400 font-black text-2xl flex items-center justify-center shadow-xl overflow-hidden relative">
+                <div
+                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl ring-4 ring-white border border-slate-200/80 bg-white text-emerald-800 font-black text-2xl flex items-center justify-center shadow-xl overflow-hidden relative"
+                  style={{
+                    background: "radial-gradient(circle at 50% 25%, #ffffff 0%, #f8fafc 60%, #f1f5f9 100%)"
+                  }}
+                >
                   {avatarUrl ? (
-                    <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                    <img
+                      src={avatarUrl}
+                      alt="Avatar"
+                      className="w-full h-full object-cover relative z-10"
+                      style={{
+                        background: "radial-gradient(circle at 50% 25%, #ffffff 0%, #f8fafc 60%, #f1f5f9 100%)"
+                      }}
+                    />
                   ) : (
-                    <span>{initials}</span>
+                    <span className="relative z-10 text-emerald-700 font-black text-2xl">{initials}</span>
                   )}
 
                   <div
                     onClick={() => avatarInputRef.current?.click()}
-                    className="absolute inset-0 bg-slate-950/60 text-white flex flex-col items-center justify-center opacity-0 group-hover/avatar:opacity-100 transition cursor-pointer"
+                    className="absolute inset-0 z-20 bg-slate-950/60 text-white flex flex-col items-center justify-center opacity-0 group-hover/avatar:opacity-100 transition cursor-pointer"
                   >
                     <Camera size={20} className="text-emerald-400 mb-0.5" />
                     <span className="text-[9px] font-bold">Change Photo</span>
@@ -762,52 +798,64 @@ export default function AddEmployeeProfileModal({
                         {isHeadOffice(formData.company) ? "Corporate HQ" : isStlEntity(formData.company) ? "STL Gaming" : "Non-STL Entity"}
                       </span>
                     </div>
-                    <select
-                      value={formData.company}
-                      onChange={(e) => {
-                        const newComp = e.target.value;
-                        const newBranch = DEFAULT_BRANCH_MAP[newComp] || formData.branch;
-                        let newRole = formData.role;
-                        let newDept = formData.department;
+                    {canSelectAllAreas ? (
+                      <select
+                        value={formData.company}
+                        onChange={(e) => {
+                          const newComp = e.target.value;
+                          const newBranch = DEFAULT_BRANCH_MAP[newComp] || formData.branch;
+                          let newRole = formData.role;
+                          let newDept = formData.department;
 
-                        if (isHeadOffice(newComp) || newComp === HEAD_OFFICE) {
-                          newRole = "Team Member";
-                          newDept = "Corporate Administration & HRMD";
-                        } else if (newComp === "MC POWER GAS") {
-                          newRole = "PUMP ATTENDANT";
-                          newDept = "Fuel & Station Operations (MC Power Gas)";
-                        } else if (isStlEntity(newComp) && (newRole === "PUMP ATTENDANT" || newRole === "Team Member" || CENTRAL_HRMD_ROLES.includes(newRole))) {
-                          newRole = "CASHIER";
-                          newDept = "Operations & Field Terminals";
-                        } else if (newComp === "Simpal Construction (SIMCON)") {
-                          newRole = "MAINTENACE STAFF";
-                          newDept = "Site Construction (SIMCON)";
-                        }
+                          if (isHeadOffice(newComp) || newComp === HEAD_OFFICE) {
+                            newRole = "Team Member";
+                            newDept = "Corporate Administration & HRMD";
+                          } else if (newComp === "MC POWER GAS") {
+                            newRole = "PUMP ATTENDANT";
+                            newDept = "Fuel & Station Operations (MC Power Gas)";
+                          } else if (isStlEntity(newComp) && (newRole === "PUMP ATTENDANT" || newRole === "Team Member" || CENTRAL_HRMD_ROLES.includes(newRole))) {
+                            newRole = "CASHIER";
+                            newDept = "Operations & Field Terminals";
+                          } else if (newComp === "Simpal Construction (SIMCON)") {
+                            newRole = "MAINTENACE STAFF";
+                            newDept = "Site Construction (SIMCON)";
+                          }
 
-                        setFormData({
-                          ...formData,
-                          company: newComp,
-                          branch: newBranch,
-                          role: newRole,
-                          department: newDept
-                        });
-                      }}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-800 font-bold focus:border-emerald-500 focus:outline-none cursor-pointer shadow-2xs"
-                    >
-                      <optgroup label="Head Office">
-                        <option value="Simpal Group of Companies">Simpal Group of Companies</option>
-                      </optgroup>
-                      <optgroup label="STL Subsidiaries">
-                        {STL_SUBSIDIARIES.map((sub) => (
-                          <option key={sub} value={sub}>{sub}</option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="Non-STL Subsidiaries">
-                        {NON_STL_SUBSIDIARIES.map((sub) => (
-                          <option key={sub} value={sub}>{sub}</option>
-                        ))}
-                      </optgroup>
-                    </select>
+                          setFormData({
+                            ...formData,
+                            company: newComp,
+                            branch: newBranch,
+                            role: newRole,
+                            department: newDept
+                          });
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-800 font-bold focus:border-emerald-500 focus:outline-none cursor-pointer shadow-2xs"
+                      >
+                        <optgroup label="Head Office">
+                          <option value="Simpal Group of Companies">Simpal Group of Companies</option>
+                        </optgroup>
+                        <optgroup label="STL Subsidiaries">
+                          {STL_SUBSIDIARIES.map((sub) => (
+                            <option key={sub} value={sub}>{sub}</option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Non-STL Subsidiaries">
+                          {NON_STL_SUBSIDIARIES.map((sub) => (
+                            <option key={sub} value={sub}>{sub}</option>
+                          ))}
+                        </optgroup>
+                      </select>
+                    ) : (
+                      <div className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-800 font-bold flex items-center justify-between shadow-2xs">
+                        <div className="flex items-center gap-2">
+                          <Building2 size={14} className="text-emerald-600 shrink-0" />
+                          <span>{formData.company || userEntityCompany}</span>
+                        </div>
+                        <span className="text-[10px] font-semibold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-md">
+                          Assigned Entity Locked
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-1">

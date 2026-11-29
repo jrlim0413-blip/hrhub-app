@@ -144,11 +144,23 @@ export default function ProfileModal({
               <div className="relative h-24 bg-gradient-to-r from-sky-300 via-emerald-200 to-teal-200" />
               <div className="relative px-5 pb-5">
                 <div className="-mt-12 flex items-end justify-between">
-                  <div className="relative flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-slate-900 text-2xl font-extrabold text-emerald-400 shadow-lg overflow-hidden">
+                  <div
+                    className="relative flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-white text-2xl font-extrabold text-slate-800 shadow-lg overflow-hidden"
+                    style={{
+                      background: "radial-gradient(circle at 50% 25%, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%)"
+                    }}
+                  >
                     {profilePhotoUrl ? (
-                      <img src={profilePhotoUrl} alt={profileName} className="h-full w-full object-cover" />
+                      <img
+                        src={profilePhotoUrl}
+                        alt={profileName}
+                        className="h-full w-full object-cover relative z-10"
+                        style={{
+                          background: "radial-gradient(circle at 50% 25%, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%)"
+                        }}
+                      />
                     ) : (
-                      initials
+                      <span className="relative z-10 text-emerald-700">{initials}</span>
                     )}
                     <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-slate-950 shadow-sm">
                       <Camera size={13} />

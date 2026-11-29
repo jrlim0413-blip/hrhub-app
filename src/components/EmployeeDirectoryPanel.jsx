@@ -185,24 +185,23 @@ export default function EmployeeDirectoryPanel({
     );
   }, [currentProfile?.company]);
 
-  const canPreRegisterEmployee = useMemo(() => {
-    const role = (currentProfile?.role || "").toLowerCase().trim();
+  const isHeadOfficeUser = useMemo(() => {
     return (
       isHRMD ||
       isSimpalGroupMember ||
-      role === "hr administrator"
+      isHeadOffice(currentProfile?.company)
     );
-  }, [isHRMD, isSimpalGroupMember, currentProfile?.role]);
+  }, [isHRMD, isSimpalGroupMember, currentProfile?.company]);
 
   const isHeadOffice = isHRMD;
   const isEntityAccount = !isHRMD;
   const userEntityCompany = currentProfile?.company || "Lucky Betplay Corporation";
 
   useEffect(() => {
-    if (!isHRMD && currentProfile?.company) {
+    if (!isHeadOfficeUser && currentProfile?.company) {
       setSelectedSubsidiary(currentProfile.company);
     }
-  }, [isHRMD, currentProfile?.company]);
+  }, [isHeadOfficeUser, currentProfile?.company]);
 
   const currentOpenedCompany = useMemo(() => {
     if (selectedSubsidiary && selectedSubsidiary !== "all" && selectedSubsidiary !== "stl_all" && selectedSubsidiary !== "non_stl_all" && selectedSubsidiary !== "head_office_all") {
@@ -292,6 +291,34 @@ export default function EmployeeDirectoryPanel({
       return (profiles || []).filter((p) => (p.email || "").trim().toLowerCase() !== "admin@hrhub.com");
     }
 
+    if (isHeadOfficeUser) {
+      return (profiles || []).filter((p) => {
+        const email = (p.email || "").trim().toLowerCase();
+        if (email === "admin@hrhub.com") return false;
+
+        // 1. All profiles belonging to Simpal Group of Companies / Head Office
+        if (matchesCompanyEntity(p.company, HEAD_OFFICE) || isHeadOffice(p.company)) return true;
+
+        // 2. All profiles created or added by this Head Office user across ANY area/subsidiary
+        const createdBy = (
+          p.created_by ||
+          p.created_by_email ||
+          p.metadata?.created_by ||
+          p.metadata?.created_by_email ||
+          p.metadata?.added_by ||
+          p.added_by ||
+          ""
+        ).trim().toLowerCase();
+        if (curEmail && createdBy === curEmail) return true;
+
+        // 3. Any profile registered by Head Office / SGC personnel
+        const createdComp = p.created_by_company || p.metadata?.created_by_company || "";
+        if (isHeadOffice(createdComp)) return true;
+
+        return false;
+      });
+    }
+
     const myComp = (userEntityCompany || "").trim();
     const assignedHr = getAssignedHrForCompany(myComp, profiles || []);
     const assignedHrEmail = (assignedHr?.email || "").toLowerCase().trim();
@@ -312,11 +339,11 @@ export default function EmployeeDirectoryPanel({
         p.added_by ||
         ""
       ).trim().toLowerCase();
-      if (curEmail && createdBy === curEmail) return true;
+      if (curEmail && createdBy === curEmail && matchesCompanyEntity(p.company, myComp)) return true;
 
       return false;
     });
-  }, [profiles, isHRMD, currentEmail, userEntityCompany]);
+  }, [profiles, isHRMD, isHeadOfficeUser, currentEmail, userEntityCompany]);
 
   const isEntityEnrolledEmployee = (p) => {
     if (!p) return false;
@@ -355,11 +382,11 @@ export default function EmployeeDirectoryPanel({
 
   const canPreRegister = useMemo(() => {
     return (
-      canPreRegisterEmployee ||
+      isHRMD ||
       isUserFeatureAllowed(currentUserRbacObj, "pre_register_employee", matrixData) ||
       isUserTabAllowed(currentUserRbacObj, "employee_pre_registration", matrixData)
     );
-  }, [canPreRegisterEmployee, currentUserRbacObj, matrixData]);
+  }, [isHRMD, currentUserRbacObj, matrixData]);
 
   const canAddEntityEmployee = useMemo(() => {
     return isUserFeatureAllowed(currentUserRbacObj, "comm_add_employee", matrixData);
@@ -684,6 +711,7 @@ export default function EmployeeDirectoryPanel({
   const handleSaveProfileModal = async (record) => {
     try {
       const creatorEmail = (currentEmail || "").trim().toLowerCase();
+      const creatorCompany = currentProfile?.company || userEntityCompany || "Simpal Group of Companies";
       const existingId = selectedProfileForModal?.id || record.id || `emp-prof-${Date.now()}`;
       const fullRecord = {
         ...(selectedProfileForModal || {}),
@@ -691,11 +719,14 @@ export default function EmployeeDirectoryPanel({
         id: existingId,
         created_by: selectedProfileForModal?.created_by || creatorEmail,
         created_by_email: selectedProfileForModal?.created_by_email || creatorEmail,
+        created_by_company: selectedProfileForModal?.created_by_company || creatorCompany,
         metadata: {
           ...(selectedProfileForModal?.metadata || {}),
           ...(record.metadata || {}),
           created_by: selectedProfileForModal?.created_by || creatorEmail,
           created_by_email: selectedProfileForModal?.created_by_email || creatorEmail,
+          created_by_company: selectedProfileForModal?.created_by_company || creatorCompany,
+          added_by: selectedProfileForModal?.added_by || creatorEmail,
           updated_at: new Date().toISOString()
         }
       };
@@ -839,7 +870,7 @@ export default function EmployeeDirectoryPanel({
             <RefreshCw size={13} className={loading ? "animate-spin text-emerald-600" : ""} />
           </button>
 
-          {canPreRegisterEmployee && onOpenPermissions && (
+          {isHRMD && onOpenPermissions && (
             <button
               type="button"
               onClick={onOpenPermissions}
@@ -851,7 +882,7 @@ export default function EmployeeDirectoryPanel({
             </button>
           )}
 
-          {canPreRegisterEmployee && (
+          {canPreRegister && (
             <button
               type="button"
               onClick={handleOpenAddModal}
@@ -976,7 +1007,7 @@ export default function EmployeeDirectoryPanel({
       )}
 
       <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden stagger-4">
-        {isHRMD && (
+        {(isHRMD || isHeadOfficeUser) && (
           <div className="px-2.5 sm:px-3 py-1.5 bg-slate-50/80 border-b border-slate-200/70 flex items-center justify-between gap-1.5 overflow-hidden">
             <button
               type="button"
@@ -1282,6 +1313,8 @@ export default function EmployeeDirectoryPanel({
             const requirementsCount = prof.metadata?.requirements_files?.length || 0;
             const isLoginEnabled = isEmployeeLoginEnabled(prof);
             const coverPresetGradients = {
+              preset_pearl_white: "from-slate-100 via-white to-slate-100",
+              preset_corporate_white: "from-white via-emerald-50/25 to-slate-100",
               preset_emerald: "from-emerald-950 via-teal-900 to-slate-900",
               preset_sapphire: "from-blue-950 via-indigo-900 to-slate-950",
               preset_obsidian: "from-slate-950 via-amber-950 to-stone-900",
@@ -1320,7 +1353,10 @@ export default function EmployeeDirectoryPanel({
                         <img
                           src={avatarUrl}
                           alt={displayName}
-                          className={`w-10 h-10 rounded-xl object-cover shadow-xs ${hasCover ? "ring-2 ring-white border border-slate-200/60 bg-slate-900" : "border border-slate-200 bg-slate-100"}`}
+                          className={`w-10 h-10 rounded-xl object-cover shadow-xs ${hasCover ? "ring-2 ring-white border border-slate-200/80 bg-white" : "border border-slate-200 bg-white"}`}
+                          style={{
+                            background: "radial-gradient(circle at 50% 25%, #ffffff 0%, #f8fafc 65%, #f1f5f9 100%)"
+                          }}
                         />
                       ) : (
                         <div className={`w-10 h-10 rounded-xl font-bold text-xs flex items-center justify-center shadow-xs ${hasCover ? "ring-2 ring-white border border-slate-700/60" : "border border-slate-200"} ${showOnlineIndicator ? "bg-slate-900 text-emerald-400" : "bg-slate-800 text-slate-200"}`}>
@@ -1549,7 +1585,10 @@ export default function EmployeeDirectoryPanel({
                               <img
                                 src={avatarUrl}
                                 alt={displayName}
-                                className="w-7 h-7 rounded-lg object-cover border border-slate-200 bg-slate-100"
+                                className="w-7 h-7 rounded-lg object-cover border border-slate-200 bg-white"
+                                style={{
+                                  background: "radial-gradient(circle at 50% 25%, #ffffff 0%, #f8fafc 65%, #f1f5f9 100%)"
+                                }}
                               />
                             ) : (
                               <div className="w-7 h-7 rounded-lg font-bold text-[11px] flex items-center justify-center bg-slate-800 text-slate-200">
@@ -1896,6 +1935,7 @@ export default function EmployeeDirectoryPanel({
         onSave={handleSaveProfileModal}
         userEntityCompany={userEntityCompany}
         isHRMD={isHRMD}
+        isHeadOfficeUser={isHeadOfficeUser}
         roles={ALL_OPERATIONAL_ROLES}
         branches={BRANCH_PRESETS}
         defaultBranchMap={DEFAULT_BRANCH_MAP}
