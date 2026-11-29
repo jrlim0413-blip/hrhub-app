@@ -78,6 +78,8 @@ export default function EmployeeDirectoryPanel({
   profiles = [],
   onlineEmails = new Set(),
   currentEmail = "",
+  currentUser = null,
+  currentUserCompany = "",
   loading = false,
   onRefresh,
   onUpdateProfile,
@@ -155,14 +157,15 @@ export default function EmployeeDirectoryPanel({
   });
 
   const currentProfile = useMemo(() => {
-    const curEmail = (currentEmail || "").toLowerCase().trim();
+    const curEmail = (currentEmail || currentUser?.email || "").toLowerCase().trim();
+    if (!curEmail) return null;
     return (profiles || []).find((p) => (p.email || "").toLowerCase().trim() === curEmail);
-  }, [profiles, currentEmail]);
+  }, [profiles, currentEmail, currentUser?.email]);
 
   const isHRMD = useMemo(() => {
-    const curEmail = (currentEmail || "").toLowerCase().trim();
-    const role = (currentProfile?.role || "").toLowerCase().trim();
-    const name = (currentProfile?.name || "").toLowerCase().trim();
+    const curEmail = (currentEmail || currentUser?.email || "").toLowerCase().trim();
+    const role = (currentProfile?.role || currentUser?.role || "").toLowerCase().trim();
+    const name = (currentProfile?.name || currentUser?.name || "").toLowerCase().trim();
 
     // HR Admin I to VI are operational tiered accounts, NOT central HRMD administrators
     const isTieredAdmin = (
@@ -195,31 +198,68 @@ export default function EmployeeDirectoryPanel({
       role === "super admin" ||
       role === "hr administrator"
     );
-  }, [currentEmail, currentProfile]);
-
-  const userEntityCompany = currentProfile?.company || "Lucky Betplay Corporation";
+  }, [currentEmail, currentUser, currentProfile]);
 
   const isSimpalGroupMember = useMemo(() => {
-    const curEmail = (currentEmail || "").toLowerCase().trim();
-    const company = (currentProfile?.company || userEntityCompany || "").toLowerCase().trim();
+    const curEmail = (currentEmail || currentUser?.email || "").toLowerCase().trim();
+    const curName = (currentProfile?.name || currentUser?.name || "").toLowerCase().trim();
+    const comp = (
+      currentProfile?.company ||
+      currentUser?.company ||
+      currentUserCompany ||
+      ""
+    ).toLowerCase().trim();
+    const branch = (
+      currentProfile?.branch ||
+      currentUser?.branch ||
+      currentProfile?.metadata?.branch ||
+      ""
+    ).toLowerCase().trim();
+    const dept = (
+      currentProfile?.department ||
+      currentUser?.department ||
+      currentProfile?.metadata?.department ||
+      ""
+    ).toLowerCase().trim();
+
     return (
       curEmail.endsWith("@simpalgroup.com") ||
       curEmail.includes("simpal") ||
       curEmail === "caquennie6@gmail.com" ||
-      company.includes("simpal group") ||
-      company.includes("sgc") ||
-      company.includes("head office")
+      curName.includes("quennie") ||
+      isHeadOffice(comp) ||
+      comp.includes("simpal group") ||
+      comp.includes("sgc") ||
+      comp.includes("head office") ||
+      branch.includes("head office") ||
+      branch.includes("sgc") ||
+      dept.includes("corporate administration") ||
+      dept.includes("hrmd")
     );
-  }, [currentEmail, currentProfile?.company, userEntityCompany]);
+  }, [currentEmail, currentUser, currentUserCompany, currentProfile]);
+
+  const userEntityCompany = useMemo(() => {
+    if (isSimpalGroupMember) {
+      return "Simpal Group of Companies";
+    }
+    return (
+      currentProfile?.company ||
+      currentUser?.company ||
+      currentUserCompany ||
+      "Simpal Group of Companies"
+    );
+  }, [isSimpalGroupMember, currentProfile?.company, currentUser?.company, currentUserCompany]);
 
   const isHeadOfficeUser = useMemo(() => {
     return (
       isHRMD ||
       isSimpalGroupMember ||
       isHeadOffice(currentProfile?.company) ||
+      isHeadOffice(currentUser?.company) ||
+      isHeadOffice(currentUserCompany) ||
       isHeadOffice(userEntityCompany)
     );
-  }, [isHRMD, isSimpalGroupMember, currentProfile?.company, userEntityCompany]);
+  }, [isHRMD, isSimpalGroupMember, currentProfile?.company, currentUser?.company, currentUserCompany, userEntityCompany]);
 
   useEffect(() => {
     if (!isHeadOfficeUser && currentProfile?.company) {
@@ -373,13 +413,13 @@ export default function EmployeeDirectoryPanel({
   }, [managedProfiles, onlineEmails, currentEmail]);
 
   const currentUserRbacObj = useMemo(() => ({
-    email: (currentEmail || "").toLowerCase().trim(),
-    role: currentProfile?.role || "Team Member",
-    company: currentProfile?.company || "Simpal Group of Companies"
-  }), [currentEmail, currentProfile]);
+    email: (currentEmail || currentUser?.email || "").toLowerCase().trim(),
+    role: currentProfile?.role || currentUser?.role || "Team Member",
+    company: userEntityCompany
+  }), [currentEmail, currentUser, currentProfile, userEntityCompany]);
 
   const canPreRegister = useMemo(() => {
-    const role = (currentProfile?.role || "").toLowerCase().trim();
+    const role = (currentProfile?.role || currentUser?.role || "").toLowerCase().trim();
     const isTieredAdmin = (
       role.includes("hr admin i") ||
       role.includes("hr admin 1") ||
@@ -409,7 +449,7 @@ export default function EmployeeDirectoryPanel({
       isUserFeatureAllowed(currentUserRbacObj, "pre_register_employee", matrixData) ||
       isUserTabAllowed(currentUserRbacObj, "employee_pre_registration", matrixData)
     );
-  }, [isHRMD, currentUserRbacObj, matrixData, currentProfile?.role]);
+  }, [isHRMD, currentUserRbacObj, matrixData, currentProfile?.role, currentUser?.role]);
 
   const canAddEntityEmployee = useMemo(() => {
     return isUserFeatureAllowed(currentUserRbacObj, "comm_add_employee", matrixData);
@@ -733,8 +773,8 @@ export default function EmployeeDirectoryPanel({
 
   const handleSaveProfileModal = async (record) => {
     try {
-      const creatorEmail = (currentEmail || "").trim().toLowerCase();
-      const creatorCompany = currentProfile?.company || userEntityCompany || "Simpal Group of Companies";
+      const creatorEmail = (currentEmail || currentUser?.email || "").trim().toLowerCase();
+      const creatorCompany = currentProfile?.company || currentUser?.company || currentUserCompany || userEntityCompany || "Simpal Group of Companies";
       const existingId = selectedProfileForModal?.id || record.id || `emp-prof-${Date.now()}`;
       const fullRecord = {
         ...(selectedProfileForModal || {}),

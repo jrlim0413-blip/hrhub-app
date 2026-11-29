@@ -2654,6 +2654,8 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                       profiles={supabaseProfiles}
                       onlineEmails={new Set(Object.keys(presenceMap).filter(e => presenceMap[e]?.status !== "offline"))}
                       currentEmail={currentEmail}
+                      currentUser={currentUserObj || currentUser}
+                      currentUserCompany={displayCompany}
                       loading={loadingProfiles}
                       onRefresh={fetchProfiles}
                       onUpdateProfile={handleUpdateProfile}
