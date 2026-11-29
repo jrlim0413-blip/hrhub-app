@@ -172,28 +172,35 @@ export default function EmployeeDirectoryPanel({
       name.replace(/\s+/g, "") === "hrmd" ||
       role === "super administrator" ||
       role === "super admin" ||
-      role === "hr administrator"
+      role === "hr administrator" ||
+      role.includes("hr admin") ||
+      role.includes("hr administrator") ||
+      role === "hr manager"
     );
   }, [currentEmail, currentProfile]);
 
+  const userEntityCompany = currentProfile?.company || "Lucky Betplay Corporation";
+
   const isSimpalGroupMember = useMemo(() => {
-    const company = (currentProfile?.company || "").toLowerCase().trim();
+    const curEmail = (currentEmail || "").toLowerCase().trim();
+    const company = (currentProfile?.company || userEntityCompany || "").toLowerCase().trim();
     return (
+      curEmail.endsWith("@simpalgroup.com") ||
+      curEmail.includes("simpal") ||
       company.includes("simpal group") ||
       company.includes("sgc") ||
       company.includes("head office")
     );
-  }, [currentProfile?.company]);
+  }, [currentEmail, currentProfile?.company, userEntityCompany]);
 
   const isHeadOfficeUser = useMemo(() => {
     return (
       isHRMD ||
       isSimpalGroupMember ||
-      isHeadOffice(currentProfile?.company)
+      isHeadOffice(currentProfile?.company) ||
+      isHeadOffice(userEntityCompany)
     );
-  }, [isHRMD, isSimpalGroupMember, currentProfile?.company]);
-
-  const userEntityCompany = currentProfile?.company || "Lucky Betplay Corporation";
+  }, [isHRMD, isSimpalGroupMember, currentProfile?.company, userEntityCompany]);
 
   useEffect(() => {
     if (!isHeadOfficeUser && currentProfile?.company) {
@@ -285,38 +292,12 @@ export default function EmployeeDirectoryPanel({
   const managedProfiles = useMemo(() => {
     const curEmail = (currentEmail || "").trim().toLowerCase();
 
-    if (isHRMD) {
+    // Central HRMD and Head Office / SGC / Simpal Group of Companies can view all employee profiles across every entity or company
+    if (isHRMD || isHeadOfficeUser) {
       return (profiles || []).filter((p) => (p.email || "").trim().toLowerCase() !== "admin@hrhub.com");
     }
 
-    if (isHeadOfficeUser) {
-      return (profiles || []).filter((p) => {
-        const email = (p.email || "").trim().toLowerCase();
-        if (email === "admin@hrhub.com") return false;
-
-        // 1. All profiles belonging to Simpal Group of Companies / Head Office
-        if (matchesCompanyEntity(p.company, HEAD_OFFICE) || isHeadOffice(p.company)) return true;
-
-        // 2. All profiles created or added by this Head Office user across ANY area/subsidiary
-        const createdBy = (
-          p.created_by ||
-          p.created_by_email ||
-          p.metadata?.created_by ||
-          p.metadata?.created_by_email ||
-          p.metadata?.added_by ||
-          p.added_by ||
-          ""
-        ).trim().toLowerCase();
-        if (curEmail && createdBy === curEmail) return true;
-
-        // 3. Any profile registered by Head Office / SGC personnel
-        const createdComp = p.created_by_company || p.metadata?.created_by_company || "";
-        if (isHeadOffice(createdComp)) return true;
-
-        return false;
-      });
-    }
-
+    // Subsidiary accounts: strictly limited to their own assigned company
     const myComp = (userEntityCompany || "").trim();
     const assignedHr = getAssignedHrForCompany(myComp, profiles || []);
     const assignedHrEmail = (assignedHr?.email || "").toLowerCase().trim();
@@ -400,7 +381,7 @@ export default function EmployeeDirectoryPanel({
   const filteredProfiles = useMemo(() => {
     const assignedEmail = (assignedHrForOpenedEntity?.email || "").toLowerCase().trim();
 
-    const sourceProfiles = isHRMD
+    const sourceProfiles = (isHRMD || isHeadOfficeUser)
       ? (profiles || []).filter((p) => (p.email || "").trim().toLowerCase() !== "admin@hrhub.com")
       : managedProfiles;
 
@@ -424,7 +405,7 @@ export default function EmployeeDirectoryPanel({
 
       let matchesFilter = true;
       if (selectedFilter === "entity_enrolled") matchesFilter = isEntityEnrolledEmployee(p);
-      else if (selectedFilter === "online") matchesFilter = isHRMD && isOnline;
+      else if (selectedFilter === "online") matchesFilter = (isHRMD || isHeadOfficeUser) && isOnline;
       else if (selectedFilter === "approved") matchesFilter = Boolean(p.is_approved);
       else if (selectedFilter === "pending") matchesFilter = !p.is_approved;
 
@@ -904,7 +885,7 @@ export default function EmployeeDirectoryPanel({
         </div>
       </div>
 
-      {isHRMD ? (
+      {(isHRMD || isHeadOfficeUser) ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div className="bg-slate-50/70 border border-slate-200/70 rounded-xl px-3.5 py-2 flex items-center justify-between shadow-2xs">
             <div>
@@ -1092,7 +1073,7 @@ export default function EmployeeDirectoryPanel({
                 onClick={() => {
                   setSearchQuery("");
                   setSelectedFilter("all");
-                  setSelectedSubsidiary(isHRMD ? "all" : (currentProfile?.company || "all"));
+                  setSelectedSubsidiary((isHRMD || isHeadOfficeUser) ? "all" : (currentProfile?.company || "all"));
                   setSelectedBranchFilter("all");
                 }}
                 className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline px-2 py-0.5 shrink-0 cursor-pointer hidden xl:inline"
@@ -1148,10 +1129,10 @@ export default function EmployeeDirectoryPanel({
               className="h-8 text-[11px] font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500 cursor-pointer shadow-2xs flex-1 sm:flex-none sm:min-w-[135px]"
             >
               <option value="all">👥 Status: All ({stats.total})</option>
-              {isHRMD && (
+              {(isHRMD || isHeadOfficeUser) && (
                 <option value="entity_enrolled">🏢 Entity-Enrolled ({stats.entityEnrolledCount})</option>
               )}
-              {isHRMD && (
+              {(isHRMD || isHeadOfficeUser) && (
                 <option value="online">🟢 Online Now ({stats.onlineCount})</option>
               )}
               <option value="approved">✅ Approved ({stats.approvedCount})</option>
@@ -1243,7 +1224,7 @@ export default function EmployeeDirectoryPanel({
       )}
 
       {filteredProfiles.length === 0 ? (
-        !isHRMD && managedProfiles.length === 0 ? (
+        !(isHRMD || isHeadOfficeUser) && managedProfiles.length === 0 ? (
           <div className="bg-white border border-slate-200/90 rounded-3xl p-12 text-center space-y-3.5 shadow-xs">
             <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 mx-auto flex items-center justify-center">
               <Users size={24} />
@@ -1277,7 +1258,7 @@ export default function EmployeeDirectoryPanel({
               onClick={() => {
                 setSearchQuery("");
                 setSelectedFilter("all");
-                setSelectedSubsidiary(isHRMD ? "all" : (currentProfile?.company || "all"));
+                setSelectedSubsidiary((isHRMD || isHeadOfficeUser) ? "all" : (currentProfile?.company || "all"));
                 setSelectedBranchFilter("all");
               }}
               className="text-xs font-bold text-emerald-600 hover:underline cursor-pointer"
@@ -1292,7 +1273,7 @@ export default function EmployeeDirectoryPanel({
             const email = prof.email?.toLowerCase() || "";
             const isCurrentUser = Boolean(currentEmail && email === currentEmail);
             const isOnline = isCurrentUser || onlineEmails.has(email);
-            const showOnlineIndicator = isHRMD && isOnline;
+            const showOnlineIndicator = (isHRMD || isHeadOfficeUser) && isOnline;
             const initials = prof.email ? prof.email.slice(0, 2).toUpperCase() : "HR";
             const displayName = prof.name || (prof.email ? prof.email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) : "Employee");
             const company = prof.company || "Simpal Group of Companies";
@@ -1560,7 +1541,7 @@ export default function EmployeeDirectoryPanel({
                   const email = prof.email?.toLowerCase() || "";
                   const isCurrentUser = Boolean(currentEmail && email === currentEmail);
                   const isOnline = isCurrentUser || onlineEmails.has(email);
-                  const showOnlineIndicator = isHRMD && isOnline;
+                  const showOnlineIndicator = (isHRMD || isHeadOfficeUser) && isOnline;
                   const initials = prof.email ? prof.email.slice(0, 2).toUpperCase() : "HR";
                   const displayName = prof.name || (prof.email ? prof.email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) : "Employee");
                   const branch = normalizeBranchForCompany(prof.company, prof.branch);
