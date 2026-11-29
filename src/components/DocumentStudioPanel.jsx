@@ -1517,6 +1517,24 @@ function TemplateEditorModal({
                 </span>
               </div>
 
+              {category === "header" && (
+                <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[11px] font-bold text-slate-700">Logo Size / Scale:</span>
+                    <span className="font-mono font-bold text-amber-700">{formData.logoScale ?? 100}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="50"
+                    max="160"
+                    step="5"
+                    value={formData.logoScale ?? 100}
+                    onChange={(e) => updateField("logoScale", parseInt(e.target.value, 10))}
+                    className="w-full accent-amber-600 cursor-pointer"
+                  />
+                </div>
+              )}
+
               {variant === "header_triple_logo" && (
                 <div className="space-y-3">
                   <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
@@ -2708,6 +2726,7 @@ export default function DocumentStudioPanel({
   }, []);
   const [watermarkOpacity, setWatermarkOpacity] = useState(4);
   const [watermarkScale, setWatermarkScale] = useState(100);
+  const [headerLogoScale, setHeaderLogoScale] = useState(100);
   const [activeTopToolbarTab, setActiveTopToolbarTab] = useState("formatting");
   const [isTopToolbarVisible, setIsTopToolbarVisible] = useState(false);
   const [isPaletteDrawerOpen, setIsPaletteDrawerOpen] = useState(false);
@@ -3526,6 +3545,23 @@ export default function DocumentStudioPanel({
       e.preventDefault();
       handleRedo();
       return;
+    }
+    if (e.key === "Backspace" && activeElementId) {
+      const target = e.target;
+      const isEditingText = target instanceof HTMLElement && (
+        target.isContentEditable || target.closest("input, textarea, select")
+      );
+      if (!isEditingText) {
+        const selectedElement = paperElements.find((el) => el.id === activeElementId);
+        if (selectedElement) {
+          e.preventDefault();
+          const defaultPaddingTop = selectedElement.category === "signatory" ? 16 : 4;
+          adjustElementLayout(selectedElement.id, {
+            paddingTop: Math.max(0, (selectedElement.data?.paddingTop ?? defaultPaddingTop) - 2)
+          });
+          return;
+        }
+      }
     }
     if (e.key === "Tab") {
       e.preventDefault();
@@ -5925,6 +5961,29 @@ export default function DocumentStudioPanel({
                   />
                   <span className="font-mono text-[11px] font-bold text-slate-700 w-9 text-right">{watermarkScale}%</span>
                 </div>
+                <div className="flex items-center gap-1.5 border-l border-slate-200 pl-2.5" title="Adjust Header Logo dimensions (scale)">
+                  <span className="text-[10px] font-semibold text-slate-400 uppercase">Logo:</span>
+                  <input
+                    type="range"
+                    min="50"
+                    max="160"
+                    step="5"
+                    value={headerLogoScale}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      setHeaderLogoScale(val);
+                      setPaperElements((prev) =>
+                        prev.map((item) =>
+                          item.category === "header"
+                            ? { ...item, data: { ...(item.data || {}), logoScale: val } }
+                            : item
+                        )
+                      );
+                    }}
+                    className="w-14 accent-amber-600 cursor-pointer"
+                  />
+                  <span className="font-mono text-[11px] font-bold text-slate-700 w-9 text-right">{headerLogoScale}%</span>
+                </div>
               </div>
             </div>
 
@@ -6131,17 +6190,22 @@ export default function DocumentStudioPanel({
               >
                 {paperElements.map((el, index) => {
                   const isSelected = activeElementId === el.id;
+                  const currentLogoScale = (el.data?.logoScale ?? headerLogoScale ?? 100) / 100;
 
                   return (
                     <div
                       key={el.id}
                       data-category={el.category}
+                      tabIndex={-1}
                       onClick={(e) => {
                         e.stopPropagation();
                         setActiveElementId(el.id);
+                        if (e.target === e.currentTarget) {
+                          e.currentTarget.focus();
+                        }
                       }}
                       style={{
-                        paddingTop: `${Math.max(el.data?.paddingTop ?? 4, el.category === "signatory" ? 16 : 0)}px`,
+                        paddingTop: `${el.data?.paddingTop ?? (el.category === "signatory" ? 16 : 4)}px`,
                         paddingBottom: `${el.data?.paddingBottom ?? 8}px`,
                         paddingLeft: `${el.data?.paddingLeft ?? 0}px`,
                         paddingRight: `${el.data?.paddingRight ?? 0}px`,
@@ -6211,13 +6275,14 @@ export default function DocumentStudioPanel({
                               type="button"
                               onClick={() => {
                                 const current = el.data?.paddingBottom ?? 8;
+                                const currentTop = el.data?.paddingTop ?? (el.category === "signatory" ? 16 : 4);
                                 adjustElementLayout(el.id, {
                                   paddingBottom: Math.max(0, current - 4),
-                                  paddingTop: Math.max(0, (el.data?.paddingTop ?? 4) - 2)
+                                  paddingTop: Math.max(0, currentTop - 2)
                                 });
                               }}
                               className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
-                              title="Decrease Spacing"
+                              title="Decrease spacing (Backspace also reduces top padding)"
                             >
                               −
                             </button>
@@ -6228,9 +6293,10 @@ export default function DocumentStudioPanel({
                               type="button"
                               onClick={() => {
                                 const current = el.data?.paddingBottom ?? 8;
+                                const currentTop = el.data?.paddingTop ?? (el.category === "signatory" ? 16 : 4);
                                 adjustElementLayout(el.id, {
                                   paddingBottom: Math.min(60, current + 4),
-                                  paddingTop: Math.min(30, (el.data?.paddingTop ?? 4) + 2)
+                                  paddingTop: Math.min(30, currentTop + 2)
                                 });
                               }}
                               className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
@@ -6239,6 +6305,42 @@ export default function DocumentStudioPanel({
                               +
                             </button>
                           </div>
+
+                          {/* Logo Size Control (Header blocks only) */}
+                          {el.category === "header" && (
+                            <div className="flex items-center gap-1 bg-slate-800 rounded-lg px-1.5 py-0.5" title="Adjust Header Logo Size">
+                              <span className="text-[10px] text-slate-400 font-bold uppercase">Logo:</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const currentScale = el.data?.logoScale ?? headerLogoScale ?? 100;
+                                  const newScale = Math.max(50, currentScale - 10);
+                                  adjustElementLayout(el.id, { logoScale: newScale });
+                                  setHeaderLogoScale(newScale);
+                                }}
+                                className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                                title="Smaller Logo (-10%)"
+                              >
+                                −
+                              </button>
+                              <span className="font-mono text-amber-400 text-[11px] font-bold min-w-[34px] text-center">
+                                {el.data?.logoScale ?? headerLogoScale ?? 100}%
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const currentScale = el.data?.logoScale ?? headerLogoScale ?? 100;
+                                  const newScale = Math.min(160, currentScale + 10);
+                                  adjustElementLayout(el.id, { logoScale: newScale });
+                                  setHeaderLogoScale(newScale);
+                                }}
+                                className="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                                title="Larger Logo (+10%)"
+                              >
+                                +
+                              </button>
+                            </div>
+                          )}
 
                           {/* Width Scale */}
                           <div className="flex items-center gap-1 bg-slate-800 rounded-lg px-1.5 py-0.5" title="Block Width Size">
@@ -6377,7 +6479,7 @@ export default function DocumentStudioPanel({
                           {el.variant === "header_dual_logo" && (
                             <div className="border-b-2 border-emerald-700 pb-4 mb-4 select-text">
                               <div className="flex items-center justify-between gap-4">
-                                <div className="w-18 h-18 sm:w-20 sm:h-20 flex items-center justify-center shrink-0" style={{ width: "5rem", height: "5rem", flexShrink: 0 }}>
+                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(80 * currentLogoScale).toFixed(1)}px`, height: `${(80 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
                                   <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }} className="max-h-full max-w-full object-contain" />
                                 </div>
                                 <div className="flex-1 text-center px-2">
@@ -6418,7 +6520,7 @@ export default function DocumentStudioPanel({
                                     {resolveCompanyTokens(el.data?.contact ?? (selectedCompany.contact || ""), selectedCompany)}
                                   </p>
                                 </div>
-                                <div className="w-18 h-18 sm:w-20 sm:h-20 flex items-center justify-center shrink-0" style={{ width: "5rem", height: "5rem", flexShrink: 0 }}>
+                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(80 * currentLogoScale).toFixed(1)}px`, height: `${(80 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
                                   <img src={selectedCompany.rightLogoUrl || "/logos/group_emblem.jpg"} alt="Corporate Emblem" style={{ maxHeight: "100%", maxWidth: "100%", objectFit: "contain" }} className="max-h-full max-w-full object-contain" />
                                 </div>
                               </div>
@@ -6428,7 +6530,7 @@ export default function DocumentStudioPanel({
                           {el.variant === "header_minimal_left" && (
                             <div className="border-b border-slate-300 pb-4 mb-4 flex items-center justify-between gap-4 select-text">
                               <div className="flex items-center gap-3">
-                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="w-14 h-14 object-contain" />
+                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ width: `${(56 * currentLogoScale).toFixed(1)}px`, height: `${(56 * currentLogoScale).toFixed(1)}px` }} className="object-contain shrink-0" />
                                 <div className="border-l-2 border-amber-600 pl-3">
                                   <h2
                                     contentEditable
@@ -6475,7 +6577,7 @@ export default function DocumentStudioPanel({
 
                           {el.variant === "header_formal_seal" && (
                             <div className="border-b-2 border-double border-slate-800 pb-4 mb-4 text-center space-y-1 select-text">
-                              <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="w-16 h-16 mx-auto object-contain mb-1" />
+                              <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ width: `${(64 * currentLogoScale).toFixed(1)}px`, height: `${(64 * currentLogoScale).toFixed(1)}px` }} className="mx-auto object-contain mb-1 shrink-0" />
                               <h2
                                 contentEditable
                                 suppressContentEditableWarning
@@ -6500,7 +6602,7 @@ export default function DocumentStudioPanel({
                           {el.variant === "header_compact_strip" && (
                             <div className="border-b border-emerald-600 pb-2 mb-3 flex items-center justify-between text-xs font-bold text-slate-800 select-text">
                               <div className="flex items-center gap-2">
-                                <img src={selectedCompany.logoUrl} alt={selectedCompany.code} className="w-7 h-7 object-contain" />
+                                <img src={selectedCompany.logoUrl} alt={selectedCompany.code} style={{ width: `${(28 * currentLogoScale).toFixed(1)}px`, height: `${(28 * currentLogoScale).toFixed(1)}px` }} className="object-contain shrink-0" />
                                 <span
                                   contentEditable
                                   suppressContentEditableWarning
@@ -6526,7 +6628,7 @@ export default function DocumentStudioPanel({
                           {el.variant === "header_aac_compliance" && (
                             <div className="border-b-2 border-slate-900 pb-3 mb-4 flex items-center justify-between gap-3 select-text">
                               <div className="flex items-center gap-3">
-                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} className="w-14 h-14 object-contain" />
+                                <img src={selectedCompany.logoUrl} alt={selectedCompany.name} style={{ width: `${(56 * currentLogoScale).toFixed(1)}px`, height: `${(56 * currentLogoScale).toFixed(1)}px` }} className="object-contain shrink-0" />
                                 <div>
                                   <h2
                                     contentEditable
@@ -6580,21 +6682,21 @@ export default function DocumentStudioPanel({
                           {el.variant === "header_triple_logo" && (
                             <div className="pb-3 mb-4 border-b border-slate-200 select-text">
                               <div className="flex items-center justify-between gap-4 px-2">
-                                <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shrink-0">
+                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(70 * currentLogoScale).toFixed(1)}px`, height: `${(70 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
                                   <img
                                     src={el.data?.leftLogo || selectedCompany.rightLogoUrl || "/id-assets/group_emblem.jpg"}
                                     alt="Corporate Group Emblem"
                                     className="max-h-full max-w-full object-contain"
                                   />
                                 </div>
-                                <div className="w-24 h-16 sm:w-28 sm:h-20 flex items-center justify-center shrink-0">
+                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(100 * currentLogoScale).toFixed(1)}px`, height: `${(70 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
                                   <img
                                     src={el.data?.centerLogo || selectedCompany.logoUrl}
                                     alt={selectedCompany.name}
                                     className="max-h-full max-w-full object-contain"
                                   />
                                 </div>
-                                <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center shrink-0">
+                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(70 * currentLogoScale).toFixed(1)}px`, height: `${(70 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
                                   <img
                                     src={el.data?.rightLogo || "/id-assets/pcso_logo.png"}
                                     alt="PCSO Authority Seal"
@@ -6617,7 +6719,7 @@ export default function DocumentStudioPanel({
                           {el.variant === "header_dual_clean" && (
                             <div className="pb-2 mb-4 select-text">
                               <div className="flex items-center justify-between gap-4">
-                                <div className="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center shrink-0" style={{ width: "5.5rem", height: "5.5rem", flexShrink: 0 }}>
+                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(88 * currentLogoScale).toFixed(1)}px`, height: `${(88 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
                                   <img
                                     src={el.data?.leftLogo || selectedCompany.logoUrl}
                                     alt={selectedCompany.name}
@@ -6653,7 +6755,7 @@ export default function DocumentStudioPanel({
                                     {resolveCompanyTokens(el.data?.address || selectedCompany.address || "", selectedCompany)}
                                   </div>
                                 </div>
-                                <div className="w-18 h-18 sm:w-20 sm:h-20 flex items-center justify-center shrink-0" style={{ width: "5rem", height: "5rem", flexShrink: 0 }}>
+                                <div className="flex items-center justify-center shrink-0" style={{ width: `${(80 * currentLogoScale).toFixed(1)}px`, height: `${(80 * currentLogoScale).toFixed(1)}px`, flexShrink: 0 }}>
                                   <img
                                     src={el.data?.rightLogo || selectedCompany.rightLogoUrl || "/logos/group_emblem.jpg"}
                                     alt="Corporate Group Emblem"
