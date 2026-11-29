@@ -193,8 +193,6 @@ export default function EmployeeDirectoryPanel({
     );
   }, [isHRMD, isSimpalGroupMember, currentProfile?.company]);
 
-  const isHeadOffice = isHRMD;
-  const isEntityAccount = !isHRMD;
   const userEntityCompany = currentProfile?.company || "Lucky Betplay Corporation";
 
   useEffect(() => {
