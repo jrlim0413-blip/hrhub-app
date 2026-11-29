@@ -176,6 +176,24 @@ export default function EmployeeDirectoryPanel({
     );
   }, [currentEmail, currentProfile]);
 
+  const isSimpalGroupMember = useMemo(() => {
+    const company = (currentProfile?.company || "").toLowerCase().trim();
+    return (
+      company.includes("simpal group") ||
+      company.includes("sgc") ||
+      company.includes("head office")
+    );
+  }, [currentProfile?.company]);
+
+  const canPreRegisterEmployee = useMemo(() => {
+    const role = (currentProfile?.role || "").toLowerCase().trim();
+    return (
+      isHRMD ||
+      isSimpalGroupMember ||
+      role === "hr administrator"
+    );
+  }, [isHRMD, isSimpalGroupMember, currentProfile?.role]);
+
   const isHeadOffice = isHRMD;
   const isEntityAccount = !isHRMD;
   const userEntityCompany = currentProfile?.company || "Lucky Betplay Corporation";
@@ -337,10 +355,11 @@ export default function EmployeeDirectoryPanel({
 
   const canPreRegister = useMemo(() => {
     return (
+      canPreRegisterEmployee ||
       isUserFeatureAllowed(currentUserRbacObj, "pre_register_employee", matrixData) ||
       isUserTabAllowed(currentUserRbacObj, "employee_pre_registration", matrixData)
     );
-  }, [currentUserRbacObj, matrixData]);
+  }, [canPreRegisterEmployee, currentUserRbacObj, matrixData]);
 
   const canAddEntityEmployee = useMemo(() => {
     return isUserFeatureAllowed(currentUserRbacObj, "comm_add_employee", matrixData);
@@ -581,7 +600,7 @@ export default function EmployeeDirectoryPanel({
     if (!canPreRegister) {
       setNotice({
         type: "warning",
-        message: "Access Restricted: Only HRMD administrator can pre-register accounts."
+        message: "Access Restricted: Only HRMD administrators and Simpal Group personnel can pre-register accounts."
       });
       return;
     }
@@ -820,7 +839,7 @@ export default function EmployeeDirectoryPanel({
             <RefreshCw size={13} className={loading ? "animate-spin text-emerald-600" : ""} />
           </button>
 
-          {isHeadOffice && onOpenPermissions && (
+          {canPreRegisterEmployee && onOpenPermissions && (
             <button
               type="button"
               onClick={onOpenPermissions}
@@ -832,7 +851,7 @@ export default function EmployeeDirectoryPanel({
             </button>
           )}
 
-          {isHeadOffice && (
+          {canPreRegisterEmployee && (
             <button
               type="button"
               onClick={handleOpenAddModal}
