@@ -37,6 +37,7 @@ import ApiHealthConfigurationPanel from "../components/ApiHealthConfigurationPan
 import SystemMaintenancePanel from "../components/SystemMaintenancePanel";
 import TabMaintenanceLockoutView from "../components/TabMaintenanceLockoutView";
 import MaintenanceCompletedModal from "../components/MaintenanceCompletedModal";
+import MaintenanceStartedModal from "../components/MaintenanceStartedModal";
 import {
   getMaintenanceRegistry,
   isTabUnderMaintenance,
@@ -47,6 +48,7 @@ import {
   getSystemNotifications,
   markNotificationsAsRead,
   fetchMaintenanceFromCloud,
+  subscribeToMaintenanceLive,
   getModuleMeta
 } from "../lib/maintenanceStorage";
 import AiAssistantDrawer from "../components/AiAssistantDrawer";
@@ -502,6 +504,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const [maintenanceRegistry, setMaintenanceRegistry] = useState(() => getMaintenanceRegistry());
   const [systemNotifs, setSystemNotifs] = useState(() => getSystemNotifications());
   const [activeRestoredModalTab, setActiveRestoredModalTab] = useState(null);
+  const [activeMaintenanceModalTab, setActiveMaintenanceModalTab] = useState(null);
 
   useEffect(() => {
     fetchMaintenanceFromCloud().then((cloudReg) => {
@@ -516,9 +519,14 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
       if (e.detail) setSystemNotifs(e.detail);
     };
 
+    const unsubscribeMaintenanceLive = subscribeToMaintenanceLive((nextRegistry) => {
+      setMaintenanceRegistry(nextRegistry);
+    });
+
     window.addEventListener("hrhub_maintenance_changed", handleMaintenanceChange);
     window.addEventListener("hrhub_notifications_changed", handleNotificationsChange);
     return () => {
+      unsubscribeMaintenanceLive();
       window.removeEventListener("hrhub_maintenance_changed", handleMaintenanceChange);
       window.removeEventListener("hrhub_notifications_changed", handleNotificationsChange);
     };
@@ -944,6 +952,37 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
       }
     }
   }, [activeView, communicationTab, workspaceTab, maintenanceRegistry]);
+
+  useEffect(() => {
+    if (isHRMD || isHoAdminDefault) return;
+
+    const currentActiveTab = activeView === "communication"
+      ? communicationTab
+      : (workspaceTab || "home");
+
+    let targetTab = currentActiveTab !== "home" && isTabUnderMaintenance(currentActiveTab)
+      ? currentActiveTab
+      : null;
+
+    if (!targetTab) {
+      const activeMaintenanceEntries = Object.entries(maintenanceRegistry?.maintenance || {})
+        .filter(([, info]) => info?.isUnderMaintenance)
+        .sort(([, a], [, b]) => new Date(b?.startedAt || 0).getTime() - new Date(a?.startedAt || 0).getTime());
+      if (activeMaintenanceEntries.length > 0) targetTab = activeMaintenanceEntries[0][0];
+    }
+
+    if (!targetTab) return;
+
+    const maintenanceInfo = getTabMaintenanceInfo(targetTab);
+    const noticeKey = `hrhub_maintenance_started:${targetTab}:${maintenanceInfo?.startedAt || "active"}`;
+
+    try {
+      if (sessionStorage.getItem(noticeKey) === "seen") return;
+      sessionStorage.setItem(noticeKey, "seen");
+    } catch {}
+
+    setActiveMaintenanceModalTab(targetTab);
+  }, [activeView, communicationTab, workspaceTab, maintenanceRegistry, isHRMD, isHoAdminDefault]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -3454,6 +3493,17 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
           onDeleteMessage={handleDeleteDirectMessage}
         />
       )}
+
+      <MaintenanceStartedModal
+        isOpen={Boolean(activeMaintenanceModalTab)}
+        onClose={() => setActiveMaintenanceModalTab(null)}
+        onNavigateHome={() => {
+          setActiveView("workspace");
+          setWorkspaceTab("home");
+        }}
+        moduleTitle={getModuleMeta(activeMaintenanceModalTab)?.title}
+        maintenanceInfo={getTabMaintenanceInfo(activeMaintenanceModalTab)}
+      />
 
       <MaintenanceCompletedModal
         isOpen={Boolean(activeRestoredModalTab)}

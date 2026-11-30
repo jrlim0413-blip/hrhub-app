@@ -14,6 +14,7 @@ import {
   Shield, Scale,
   Undo2, Redo2, Bold, Italic, Underline, Strikethrough, Highlighter,
   Palette, Shapes, List, ListOrdered, Heading, Minus, CaseUpper, Eraser,
+  Mail,
 } from "lucide-react";
 import {
   COMPANIES,
@@ -2845,7 +2846,7 @@ export default function DocumentStudioPanel({
   const [watermarkOpacity, setWatermarkOpacity] = useState(4);
   const [watermarkScale, setWatermarkScale] = useState(100);
   const [headerLogoScale, setHeaderLogoScale] = useState(100);
-  const [activeTopToolbarTab, setActiveTopToolbarTab] = useState("formatting");
+  const [activeTopToolbarTab, setActiveTopToolbarTab] = useState("home");
   const [isTopToolbarVisible, setIsTopToolbarVisible] = useState(false);
   const [isPaletteDrawerOpen, setIsPaletteDrawerOpen] = useState(false);
   const [isDraggingItem, setIsDraggingItem] = useState(false);
@@ -5373,7 +5374,7 @@ export default function DocumentStudioPanel({
           )}
           <div
             ref={topToolbarRef}
-            className="no-print fixed left-1/2 top-2 w-[calc(100%-1rem)] max-w-4xl doc-toolbar-container bg-white border border-slate-200 shadow-sm rounded-2xl p-2.5 sm:p-3 select-none z-[60] will-change-transform"
+            className="no-print fixed left-1/2 top-2 w-[calc(100%-2rem)] max-w-[1680px] doc-toolbar-container bg-white border border-slate-200 shadow-sm rounded-2xl p-2.5 sm:p-3 select-none z-[60] will-change-transform"
             style={{
               transform: `translate(-50%, ${isTopToolbarVisible ? "0" : "calc(-100% - 14px)"})`,
               opacity: isTopToolbarVisible ? 1 : 0,
@@ -5385,31 +5386,33 @@ export default function DocumentStudioPanel({
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100">
-              <div className="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 gap-1">
-                <button
-                  type="button"
-                  onClick={() => setActiveTopToolbarTab("formatting")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 ${
-                    activeTopToolbarTab === "formatting"
-                      ? "bg-white text-slate-900 shadow-2xs border border-slate-200"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  <CaseUpper size={14} className={activeTopToolbarTab === "formatting" ? "text-amber-600" : "text-slate-400"} />
-                  <span>Text &amp; Formatting</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTopToolbarTab("page_setup")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1.5 ${
-                    activeTopToolbarTab === "page_setup"
-                      ? "bg-white text-slate-900 shadow-2xs border border-slate-200"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  <Scissors size={14} className={activeTopToolbarTab === "page_setup" ? "text-amber-600" : "text-slate-400"} />
-                  <span>Paper Size &amp; Page Setup</span>
-                </button>
+              <div className="flex items-center gap-0.5 overflow-x-auto max-w-full rounded-xl bg-slate-100 p-0.5 border border-slate-200/80">
+                {[
+                  ["file", "File"],
+                  ["home", "Home"],
+                  ["insert", "Insert"],
+                  ["draw", "Draw"],
+                  ["design", "Design"],
+                  ["layout", "Layout"],
+                  ["references", "References"],
+                  ["mailings", "Mailings"],
+                  ["review", "Review"],
+                  ["view", "View"],
+                  ["help", "Help"]
+                ].map(([tabId, tabLabel]) => (
+                  <button
+                    key={tabId}
+                    type="button"
+                    onClick={() => setActiveTopToolbarTab(tabId)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-black whitespace-nowrap transition cursor-pointer ${
+                      activeTopToolbarTab === tabId
+                        ? "bg-white text-slate-900 shadow-2xs border border-slate-200"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    {tabLabel}
+                  </button>
+                ))}
               </div>
 
               <div className="flex items-center gap-2">
@@ -5422,7 +5425,7 @@ export default function DocumentStudioPanel({
               </div>
             </div>
 
-            {activeTopToolbarTab === "formatting" ? (
+            {activeTopToolbarTab === "home" || activeTopToolbarTab === "formatting" ? (
               <div className="space-y-2">
                 {/* Row 1: Undo/Redo, Font, Size, Bold/Italic/Underline/Strikethrough, Highlight, Color */}
             <div className="flex flex-wrap items-center gap-1.5">
@@ -6000,7 +6003,7 @@ export default function DocumentStudioPanel({
               </div>
             </div>
               </div>
-            ) : (
+            ) : activeTopToolbarTab === "layout" || activeTopToolbarTab === "page_setup" ? (
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs pt-1">
                 <div className="flex items-center gap-2">
               <span className="font-black text-slate-800 text-xs flex items-center gap-1.5">
@@ -6148,6 +6151,66 @@ export default function DocumentStudioPanel({
             <div className="text-[11px] font-extrabold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
               Elements placed: <span className="text-amber-700">{paperElements.length}</span>
             </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {activeTopToolbarTab === "file" && (
+                  <>
+                    <button type="button" onClick={() => triggerToast("Use the Save control in the document header.", "info")} className="ribbon-action">Save</button>
+                    <button type="button" onClick={() => handleCopyDocumentImage()} className="ribbon-action">Copy Image</button>
+                    <button type="button" onClick={() => handleDownloadPdf()} className="ribbon-action">Export PDF</button>
+                    <button type="button" onClick={() => window.print()} className="ribbon-action">Print</button>
+                  </>
+                )}
+                {activeTopToolbarTab === "insert" && (
+                  <>
+                    <button type="button" onClick={handleInsertParagraph} className="ribbon-action"><Plus size={14} /> Paragraph</button>
+                    <button type="button" onClick={() => insertHtmlAtCursor('<h4 style="font-weight:900;text-transform:uppercase;margin:14px 0 6px;border-bottom:2px solid #0f172a;">SECTION TITLE</h4><p><br></p>')} className="ribbon-action"><Heading size={14} /> Heading</button>
+                    <button type="button" onClick={() => insertHtmlAtCursor('<hr style="border:none;border-top:1.5px solid #cbd5e1;margin:14px 0;"><p><br></p>')} className="ribbon-action"><Minus size={14} /> Divider</button>
+                    <button type="button" onClick={() => setIsPaletteDrawerOpen(true)} className="ribbon-action"><Layers size={14} /> Elements</button>
+                  </>
+                )}
+                {activeTopToolbarTab === "draw" && (
+                  <>
+                    <button type="button" onClick={() => setShapesMenuOpen(true)} className="ribbon-action"><Shapes size={14} /> Shapes</button>
+                    <button type="button" onClick={() => executeCommand("backColor", "#fef08a")} className="ribbon-action"><Highlighter size={14} /> Highlight</button>
+                  </>
+                )}
+                {activeTopToolbarTab === "design" && (
+                  <>
+                    <button type="button" onClick={() => setActiveTopToolbarTab("layout")} className="ribbon-action"><Layout size={14} /> Page Theme</button>
+                    <button type="button" onClick={() => setPrintColorMode(printColorMode === "monochrome" ? "color" : "monochrome")} className="ribbon-action"><Palette size={14} /> {printColorMode === "monochrome" ? "Color" : "Monochrome"}</button>
+                  </>
+                )}
+                {activeTopToolbarTab === "references" && (
+                  <>
+                    <button type="button" onClick={() => insertHtmlAtCursor('<p><br></p><p style="font-size:10px;font-weight:700;">Reference:</p><p><br></p>')} className="ribbon-action"><Bookmark size={14} /> Insert Reference</button>
+                  </>
+                )}
+                {activeTopToolbarTab === "mailings" && (
+                  <>
+                    <button type="button" onClick={() => triggerToast("Mail merge fields use the selected company and employee data.", "info")} className="ribbon-action"><Mail size={14} /> Recipient Fields</button>
+                  </>
+                )}
+                {activeTopToolbarTab === "review" && (
+                  <>
+                    <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={handleUndo} className="ribbon-action"><Undo2 size={14} /> Undo</button>
+                    <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={handleRedo} className="ribbon-action"><Redo2 size={14} /> Redo</button>
+                    <button type="button" onClick={transformSelectedToUppercase} className="ribbon-action"><CaseUpper size={14} /> Uppercase</button>
+                  </>
+                )}
+                {activeTopToolbarTab === "view" && (
+                  <>
+                    <button type="button" onClick={() => setPreviewFitMode("fit-page")} className="ribbon-action"><Eye size={14} /> Fit Page</button>
+                    <button type="button" onClick={() => setPreviewFitMode("fit-width")} className="ribbon-action"><Columns size={14} /> Fit Width</button>
+                    <button type="button" onClick={() => setIsPaletteDrawerOpen(false)} className="ribbon-action"><Layers size={14} /> Hide Palette</button>
+                  </>
+                )}
+                {activeTopToolbarTab === "help" && (
+                  <>
+                    <button type="button" onClick={() => triggerToast("Select text, then use Home for formatting or Insert for document blocks.", "info")} className="ribbon-action"><AlertTriangle size={14} /> Editing Help</button>
+                  </>
+                )}
               </div>
             )}
             {isTopToolbarVisible && (

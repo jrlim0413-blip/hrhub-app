@@ -40,7 +40,8 @@ import {
   SYSTEM_MODULES_CATALOG,
   getMaintenanceRegistry,
   toggleTabMaintenance,
-  fetchMaintenanceFromCloud
+  fetchMaintenanceFromCloud,
+  subscribeToMaintenanceLive
 } from "../lib/maintenanceStorage";
 
 const ICON_MAP = {
@@ -93,8 +94,15 @@ export default function SystemMaintenancePanel({
       if (e.detail) setRegistry(e.detail);
     };
 
+    const unsubscribeMaintenanceLive = subscribeToMaintenanceLive((nextRegistry) => {
+      setRegistry(nextRegistry);
+    });
+
     window.addEventListener("hrhub_maintenance_changed", handleMaintenanceUpdate);
-    return () => window.removeEventListener("hrhub_maintenance_changed", handleMaintenanceUpdate);
+    return () => {
+      unsubscribeMaintenanceLive();
+      window.removeEventListener("hrhub_maintenance_changed", handleMaintenanceUpdate);
+    };
   }, []);
 
   const stats = useMemo(() => {

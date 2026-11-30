@@ -235,31 +235,45 @@ export function getModuleMeta(tabId) {
 let inMemoryRegistry = null;
 let inMemoryNotifications = null;
 
+const normalizeRegistry = (registry) => {
+  const normalized = registry && typeof registry === "object" ? { ...registry } : {};
+  if (!normalized.maintenance || typeof normalized.maintenance !== "object") normalized.maintenance = {};
+  if (!normalized.recentlyRestored || typeof normalized.recentlyRestored !== "object") normalized.recentlyRestored = {};
+  return normalized;
+};
+
+const getRegistrySyncTime = (registry) => {
+  const value = registry?.syncUpdatedAt;
+  const time = value ? new Date(value).getTime() : 0;
+  return Number.isFinite(time) ? time : 0;
+};
+
 export function getMaintenanceRegistry() {
   if (inMemoryRegistry) return inMemoryRegistry;
   try {
     const raw = localStorage.getItem(MAINTENANCE_STORAGE_KEY);
     if (raw) {
-      inMemoryRegistry = JSON.parse(raw);
-      if (!inMemoryRegistry.maintenance) inMemoryRegistry.maintenance = {};
-      if (!inMemoryRegistry.recentlyRestored) inMemoryRegistry.recentlyRestored = {};
+      inMemoryRegistry = normalizeRegistry(JSON.parse(raw));
       return inMemoryRegistry;
     }
   } catch (err) {
     console.debug("Maintenance registry read error:", err);
   }
 
-  inMemoryRegistry = {
+  inMemoryRegistry = normalizeRegistry({
     maintenance: {},
     recentlyRestored: {}
-  };
+  });
   return inMemoryRegistry;
 }
 
 export function saveMaintenanceRegistry(registry) {
-  inMemoryRegistry = registry;
+  inMemoryRegistry = normalizeRegistry({
+    ...registry,
+    syncUpdatedAt: new Date().toISOString()
+  });
   try {
-    localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(registry));
+    localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(inMemoryRegistry));
   } catch (e) {
     console.debug("LocalStorage error:", e);
   }
@@ -269,13 +283,51 @@ export function saveMaintenanceRegistry(registry) {
     .from("user_settings")
     .upsert({
       user_id: SUPABASE_SETTINGS_MAINTENANCE_KEY,
-      settings_json: registry,
+      settings_json: inMemoryRegistry,
       updated_at: new Date().toISOString()
     }, { onConflict: "user_id" })
     .catch((err) => console.debug("Supabase maintenance sync error:", err));
 
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: registry }));
+    window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: inMemoryRegistry }));
+  }
+}
+
+export function subscribeToMaintenanceLive(onChange) {
+  if (typeof onChange !== "function") return () => {};
+
+  const handleStorage = (event) => {
+    if (event.key !== MAINTENANCE_STORAGE_KEY || !event.newValue) return;
+    try {
+      const nextRegistry = normalizeRegistry(JSON.parse(event.newValue));
+      inMemoryRegistry = nextRegistry;
+      onChange(nextRegistry);
+    } catch (err) {
+      console.debug("Maintenance storage event error:", err);
+    }
+  };
+
+  window.addEventListener("storage", handleStorage);
+
+  const refresh = () => {
+    fetchMaintenanceFromCloud().then((nextRegistry) => {
+      if (nextRegistry) onChange(nextRegistry);
+    });
+  };
+
+  const handleVisibility = () => {
+    if (document.visibilityState === "visible") refresh();
+  };
+
+  window.addEventListener("focus", refresh);
+  document.addEventListener("visibilitychange", handleVisibility);
+  const pollingInterval = window.setInterval(refresh, 15000);
+
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener("focus", refresh);
+    document.removeEventListener("visibilitychange", handleVisibility);
+    window.clearInterval(pollingInterval);
   }
 }
 
@@ -283,22 +335,28 @@ export async function fetchMaintenanceFromCloud() {
   try {
     const { data, error } = await supabase
       .from("user_settings")
-      .select("settings_json")
+      .select("settings_json, updated_at")
       .eq("user_id", SUPABASE_SETTINGS_MAINTENANCE_KEY)
       .maybeSingle();
 
     if (!error && data?.settings_json) {
-      const cloudRegistry = data.settings_json;
-      if (!cloudRegistry.maintenance) cloudRegistry.maintenance = {};
-      if (!cloudRegistry.recentlyRestored) cloudRegistry.recentlyRestored = {};
-      inMemoryRegistry = cloudRegistry;
+      const cloudRegistry = normalizeRegistry({
+        ...data.settings_json,
+        syncUpdatedAt: data.settings_json.syncUpdatedAt || data.updated_at || null
+      });
+      const localRegistry = getMaintenanceRegistry();
+      const cloudTime = getRegistrySyncTime(cloudRegistry);
+      const localTime = getRegistrySyncTime(localRegistry);
+
+      const resolvedRegistry = cloudTime >= localTime ? cloudRegistry : localRegistry;
+      inMemoryRegistry = resolvedRegistry;
       try {
-        localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(cloudRegistry));
+        localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(resolvedRegistry));
       } catch {}
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: cloudRegistry }));
+        window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: resolvedRegistry }));
       }
-      return cloudRegistry;
+      return resolvedRegistry;
     }
   } catch (err) {
     console.debug("Cloud fetch maintenance error:", err);
