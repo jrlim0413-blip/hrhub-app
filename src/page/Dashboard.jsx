@@ -8,6 +8,7 @@ import {
   Bot, Layers, Home, X, CheckCheck, Menu, UserCheck, ShieldAlert,
   Lock, Wrench, MapPin, CloudSun, Scale, TrendingUp, Flame, Video,
   Calculator, Receipt, Banknote,
+  AlertTriangle,
   Headphones, Laptop, Wallet, BookOpen, Lightbulb, Trophy, BarChart2
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -49,6 +50,7 @@ import {
   markNotificationsAsRead,
   fetchMaintenanceFromCloud,
   subscribeToMaintenanceLive,
+  toggleTabMaintenance,
   getModuleMeta
 } from "../lib/maintenanceStorage";
 import AiAssistantDrawer from "../components/AiAssistantDrawer";
@@ -77,6 +79,7 @@ import { mergeProfilesWithStored, deleteStoredEmployee, fetchEmployeesFromDataba
 import {
   getChatThreadKey,
   getStoredChatMap,
+  saveStoredChatMap,
   fetchConversationMessages,
   fetchAllUserThreads,
   sendChatMessage,

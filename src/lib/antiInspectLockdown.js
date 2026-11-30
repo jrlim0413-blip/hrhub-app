@@ -103,9 +103,6 @@ function detectDevTools() {
 
   if (devToolsDetected) {
     isDevToolsOpen = true;
-    try {
-      console.clear();
-    } catch {}
   } else {
     isDevToolsOpen = false;
   }

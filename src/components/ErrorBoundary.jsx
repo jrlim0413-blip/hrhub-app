@@ -3,7 +3,7 @@ import React from "react";
 export class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false, error: null, errorInfo: null };
   }
 
   static getDerivedStateFromError(error) {
@@ -11,6 +11,7 @@ export class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
+    this.setState({ errorInfo });
     console.error("[HRHub ErrorBoundary] Uncaught render error:", error, errorInfo);
   }
 
@@ -53,9 +54,15 @@ export class ErrorBoundary extends React.Component {
             </button>
           </div>
           {this.state.error?.message && (
-            <p className="mt-6 text-[10px] text-slate-600 font-mono max-w-xs truncate">
-              {this.state.error.message}
-            </p>
+            <details className="mt-6 max-w-md rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-left">
+              <summary className="cursor-pointer text-[10px] font-bold text-slate-400">
+                Runtime error details
+              </summary>
+              <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words text-[9px] leading-relaxed text-rose-300 font-mono">
+                {this.state.error?.stack || this.state.error.message}
+                {this.state.errorInfo?.componentStack ? `\n${this.state.errorInfo.componentStack}` : ""}
+              </pre>
+            </details>
           )}
         </div>
       );
