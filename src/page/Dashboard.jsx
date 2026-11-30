@@ -957,37 +957,6 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   }, [activeView, communicationTab, workspaceTab, maintenanceRegistry]);
 
   useEffect(() => {
-    if (isHRMD || isHoAdminDefault) return;
-
-    const currentActiveTab = activeView === "communication"
-      ? communicationTab
-      : (workspaceTab || "home");
-
-    let targetTab = currentActiveTab !== "home" && isTabUnderMaintenance(currentActiveTab)
-      ? currentActiveTab
-      : null;
-
-    if (!targetTab) {
-      const activeMaintenanceEntries = Object.entries(maintenanceRegistry?.maintenance || {})
-        .filter(([, info]) => info?.isUnderMaintenance)
-        .sort(([, a], [, b]) => new Date(b?.startedAt || 0).getTime() - new Date(a?.startedAt || 0).getTime());
-      if (activeMaintenanceEntries.length > 0) targetTab = activeMaintenanceEntries[0][0];
-    }
-
-    if (!targetTab) return;
-
-    const maintenanceInfo = getTabMaintenanceInfo(targetTab);
-    const noticeKey = `hrhub_maintenance_started:${targetTab}:${maintenanceInfo?.startedAt || "active"}`;
-
-    try {
-      if (sessionStorage.getItem(noticeKey) === "seen") return;
-      sessionStorage.setItem(noticeKey, "seen");
-    } catch {}
-
-    setActiveMaintenanceModalTab(targetTab);
-  }, [activeView, communicationTab, workspaceTab, maintenanceRegistry, isHRMD, isHoAdminDefault]);
-
-  useEffect(() => {
     if (!currentUser) return;
     const userPayload = {
       name: profileName || currentUser.name || "HR Officer",
@@ -1235,6 +1204,37 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   }, [currentUserObj]);
 
   const isHoAdminDefault = isHeadOfficeHrAdminUser(currentUserObj, isHRMD);
+
+  useEffect(() => {
+    if (isHRMD || isHoAdminDefault) return;
+
+    const currentActiveTab = activeView === "communication"
+      ? communicationTab
+      : (workspaceTab || "home");
+
+    let targetTab = currentActiveTab !== "home" && isTabUnderMaintenance(currentActiveTab)
+      ? currentActiveTab
+      : null;
+
+    if (!targetTab) {
+      const activeMaintenanceEntries = Object.entries(maintenanceRegistry?.maintenance || {})
+        .filter(([, info]) => info?.isUnderMaintenance)
+        .sort(([, a], [, b]) => new Date(b?.startedAt || 0).getTime() - new Date(a?.startedAt || 0).getTime());
+      if (activeMaintenanceEntries.length > 0) targetTab = activeMaintenanceEntries[0][0];
+    }
+
+    if (!targetTab) return;
+
+    const maintenanceInfo = getTabMaintenanceInfo(targetTab);
+    const noticeKey = `hrhub_maintenance_started:${targetTab}:${maintenanceInfo?.startedAt || "active"}`;
+
+    try {
+      if (sessionStorage.getItem(noticeKey) === "seen") return;
+      sessionStorage.setItem(noticeKey, "seen");
+    } catch {}
+
+    setActiveMaintenanceModalTab(targetTab);
+  }, [activeView, communicationTab, workspaceTab, maintenanceRegistry, isHRMD, isHoAdminDefault]);
 
   const canAccessTab = useCallback(
     (tabId) => {
