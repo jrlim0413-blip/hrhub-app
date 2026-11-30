@@ -906,6 +906,12 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const handleOpenWorkspaceTab = (tabId) => {
     const targetId = tabId === "betting_ratio" ? "revenue_trends" : tabId;
     if (!targetId || !WORKSPACE_TAB_DEFS[targetId]) return;
+    if (targetId !== "system_maintenance" && isTabUnderMaintenance(targetId) && !isHRMD && !isHoAdminDefault) {
+      setActiveView("workspace");
+      setWorkspaceTab(targetId);
+      setActiveMaintenanceModalTab(targetId);
+      return;
+    }
     if (targetId === "system_maintenance") {
       if (!isHRMD && !isHoAdminDefault && !isUserTabAllowed(currentUserObj, "permission_matrix", matrixData)) {
         return;
@@ -943,6 +949,11 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const [communicationTab, setCommunicationTab] = useState("bulletin");
 
   const handleSelectCommunicationTab = (tabId) => {
+    if (isTabUnderMaintenance(tabId) && !isHRMD && !isHoAdminDefault) {
+      setCommunicationTab(tabId);
+      setActiveMaintenanceModalTab(tabId);
+      return;
+    }
     setCommunicationTab(tabId);
   };
 
@@ -1239,12 +1250,15 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const canAccessTab = useCallback(
     (tabId) => {
       if (!tabId) return true;
+      if (tabId !== "system_maintenance" && isTabUnderMaintenance(tabId) && !isHRMD && !isHoAdminDefault) {
+        return false;
+      }
       if (tabId === "system_maintenance") {
         return Boolean(isHRMD || isHoAdminDefault || isUserTabAllowed(currentUserObj, "permission_matrix", matrixData));
       }
       return isUserTabAllowed(currentUserObj, tabId, matrixData);
     },
-    [currentUserObj, matrixData, isHRMD, isHoAdminDefault]
+    [currentUserObj, matrixData, isHRMD, isHoAdminDefault, maintenanceRegistry]
   );
   const myAccountOverrideMap = useMemo(() => {
     const overrides = matrixData?.accountOverrides;
@@ -1335,16 +1349,24 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
 
   useEffect(() => {
     setOpenTabs((prev) => {
-      const filtered = prev.filter((id) => canAccessTab(id));
+      const filtered = prev.filter((id) => {
+        if (isTabUnderMaintenance(id) && !isHRMD && !isHoAdminDefault) return true;
+        return canAccessTab(id);
+      });
       return filtered.length !== prev.length ? filtered : prev;
     });
-    if (workspaceTab && workspaceTab !== "home" && !canAccessTab(workspaceTab)) {
+    if (
+      workspaceTab &&
+      workspaceTab !== "home" &&
+      !canAccessTab(workspaceTab) &&
+      !(isTabUnderMaintenance(workspaceTab) && !isHRMD && !isHoAdminDefault)
+    ) {
       const firstAllowedTab = Object.keys(WORKSPACE_TAB_DEFS).find(
         (id) => id !== "home" && canAccessTab(id)
       );
       setWorkspaceTab(canAccessTab("home") ? "home" : (firstAllowedTab || null));
     }
-  }, [canAccessTab, workspaceTab]);
+  }, [canAccessTab, workspaceTab, maintenanceRegistry, isHRMD, isHoAdminDefault]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -3038,6 +3060,11 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                         className={isActive ? tabDef.activeIconClass : tabDef.inactiveIconClass}
                       />
                       <span>{tabDef.label}</span>
+                      {isTabUnderMaintenance(tabId) && !isHRMD && !isHoAdminDefault && (
+                        <span className="rounded px-1 py-0.5 text-[8px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-300">
+                          Maint
+                        </span>
+                      )}
                       {tabId === "sops" && taskBoardBadgeCount > 0 && (
                         <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[9px] font-black animate-pulse">
                           {taskBoardBadgeCount}

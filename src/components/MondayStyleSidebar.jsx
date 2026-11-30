@@ -467,6 +467,10 @@ export default function MondayStyleSidebar({
 
   const isSidebarItemAllowed = (item) => {
     if (!item) return false;
+    const targetId = item.tabId || item.id;
+    if (targetId !== "system_maintenance" && isTabUnderMaintenance(targetId) && !isHRMD) {
+      return false;
+    }
     if (item.id === "system_maintenance") {
       return Boolean(isHRMD || isTabAllowed("system_maintenance") || isTabAllowed("permission_matrix"));
     }
