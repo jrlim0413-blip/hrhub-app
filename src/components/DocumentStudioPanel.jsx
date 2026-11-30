@@ -3298,11 +3298,19 @@ export default function DocumentStudioPanel({
   };
 
   const handleFieldInput = (elemId, key, value) => {
-    const target = paperElements.find((el) => el.id === elemId);
-    if (target) {
-      if (!target.data) target.data = {};
-      target.data[key] = value;
-    }
+    setPaperElements((prev) =>
+      prev.map((el) =>
+        el.id === elemId
+          ? {
+              ...el,
+              data: {
+                ...(el.data || {}),
+                [key]: value
+              }
+            }
+          : el
+      )
+    );
     recordCaret();
   };
   const handleTokenAwareBlur = (elemId, key, rawValue, editedText) => {
@@ -6348,12 +6356,30 @@ export default function DocumentStudioPanel({
                       key={el.id}
                       data-category={el.category}
                       tabIndex={-1}
+                      contentEditable={isSelected}
+                      suppressContentEditableWarning
                       onClick={(e) => {
                         e.stopPropagation();
                         setActiveElementId(el.id);
                         if (e.target === e.currentTarget) {
                           e.currentTarget.focus();
                         }
+                      }}
+                      onFocus={saveSelection}
+                      onInput={(e) => {
+                        const clone = e.currentTarget.cloneNode(true);
+                        clone.querySelectorAll(".no-print").forEach((node) => node.remove());
+                        const html = clone.innerHTML;
+                        const target = paperElements.find((item) => item.id === el.id);
+                        if (target) {
+                          target.data = { ...(target.data || {}), freeformHtml: html };
+                        }
+                        recordCaret();
+                      }}
+                      onBlur={(e) => {
+                        const clone = e.currentTarget.cloneNode(true);
+                        clone.querySelectorAll(".no-print").forEach((node) => node.remove());
+                        updateElementData(el.id, "freeformHtml", clone.innerHTML);
                       }}
                       style={{
                         paddingTop: `${el.data?.paddingTop ?? (el.category === "signatory" ? 16 : 4)}px`,
@@ -6599,6 +6625,17 @@ export default function DocumentStudioPanel({
                             <Trash2 size={13} />
                           </button>
 
+                          {el.data?.freeformHtml && (
+                            <button
+                              type="button"
+                              onClick={() => updateElementData(el.id, "freeformHtml", "")}
+                              className="px-1.5 py-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-amber-300 cursor-pointer"
+                              title="Reset this block to the original template"
+                            >
+                              <RotateCcw size={13} />
+                            </button>
+                          )}
+
                           {/* Close/Deselect button */}
                           <button
                             type="button"
@@ -6655,8 +6692,15 @@ export default function DocumentStudioPanel({
                         </div>
                       )}
 
-                      {/* 1. Header Designs */}
-                      {el.category === "header" && (
+                      {el.data?.freeformHtml ? (
+                        <div
+                          className="doc-freeform-content select-text"
+                          dangerouslySetInnerHTML={{ __html: el.data.freeformHtml }}
+                        />
+                      ) : (
+                        <>
+                          {/* 1. Header Designs */}
+                          {el.category === "header" && (
                         <div>
                           {el.variant === "header_dual_logo" && (
                             <div className="relative border-b-2 border-emerald-700 pb-4 mb-4 select-text min-h-[5.5rem] flex flex-col justify-start">
@@ -9021,6 +9065,8 @@ export default function DocumentStudioPanel({
                             </div>
                           )}
                         </div>
+                      )}
+                        </>
                       )}
                     </div>
                   );
