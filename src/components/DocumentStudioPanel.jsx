@@ -1,5 +1,5 @@
 /* eslint react-refresh/only-export-components: "off" -- This module exports reusable document-studio data alongside its component. */
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import jsPDF from "jspdf";
 import { toPng } from "html-to-image";
@@ -2639,6 +2639,71 @@ function TemplateEditorModal({
   );
 }
 
+function getCaretCharacterOffsetWithin(element) {
+  try {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return null;
+    const range = sel.getRangeAt(0);
+    if (!element.contains(range.startContainer)) return null;
+
+    const preCaretRange = range.cloneRange();
+    preCaretRange.selectNodeContents(element);
+    preCaretRange.setEnd(range.startContainer, range.startOffset);
+    return preCaretRange.toString().length;
+  } catch {
+    return null;
+  }
+}
+
+function setCaretCharacterOffsetWithin(element, offset) {
+  if (offset === null || offset === undefined || offset < 0) return;
+  try {
+    const sel = window.getSelection();
+    if (!sel) return;
+
+    let charCount = 0;
+    let targetNode = null;
+    let targetOffset = 0;
+    let lastTextNode = null;
+
+    const nodeIterator = document.createNodeIterator(
+      element,
+      NodeFilter.SHOW_TEXT,
+      null
+    );
+
+    let currentNode;
+    while ((currentNode = nodeIterator.nextNode())) {
+      lastTextNode = currentNode;
+      const nextCharCount = charCount + currentNode.length;
+      if (offset <= nextCharCount) {
+        targetNode = currentNode;
+        targetOffset = Math.max(0, offset - charCount);
+        break;
+      }
+      charCount = nextCharCount;
+    }
+
+    if (!targetNode && lastTextNode) {
+      targetNode = lastTextNode;
+      targetOffset = lastTextNode.length;
+    }
+
+    const range = document.createRange();
+    if (targetNode && targetNode.nodeType === Node.TEXT_NODE) {
+      range.setStart(targetNode, Math.min(targetOffset, targetNode.length));
+      range.collapse(true);
+    } else {
+      range.selectNodeContents(element);
+      range.collapse(false);
+    }
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } catch (err) {
+    console.warn("Could not set caret position:", err);
+  }
+}
+
 export default function DocumentStudioPanel({
   currentUser = null,
   onClose = () => { },
@@ -2701,6 +2766,59 @@ export default function DocumentStudioPanel({
   const [paletteDrawerWidth, setPaletteDrawerWidth] = useState("normal");
   const [printModalPreviewHtml, setPrintModalPreviewHtml] = useState("");
   const lastSelectionRangeRef = useRef(null);
+  const caretStateRef = useRef({ element: null, offset: null, timestamp: 0 });
+
+  const recordCaret = () => {
+    try {
+      const activeEl = document.activeElement;
+      if (!activeEl || !activeEl.isContentEditable) return;
+      const printable = document.getElementById("coupon-bond-printable");
+      if (!printable || !printable.contains(activeEl)) return;
+
+      const offset = getCaretCharacterOffsetWithin(activeEl);
+      if (offset !== null) {
+        caretStateRef.current = {
+          element: activeEl,
+          offset,
+          timestamp: Date.now()
+        };
+      }
+    } catch {
+      // Ignore selection tracking errors
+    }
+  };
+
+  useEffect(() => {
+    const handleSelectionChange = () => {
+      recordCaret();
+    };
+    document.addEventListener("selectionchange", handleSelectionChange);
+    return () => {
+      document.removeEventListener("selectionchange", handleSelectionChange);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const state = caretStateRef.current;
+    if (!state || !state.element) return;
+    if (!document.body.contains(state.element)) return;
+
+    const active = document.activeElement;
+    const isTargetFocused = active === state.element;
+
+    if (isTargetFocused || active === document.body || active?.id === "coupon-bond-printable" || (active && state.element.contains(active))) {
+      if (!isTargetFocused && active !== state.element) {
+        try {
+          state.element.focus();
+        } catch {}
+      }
+
+      const currentOffset = getCaretCharacterOffsetWithin(state.element);
+      if (state.offset > 0 && currentOffset !== state.offset) {
+        setCaretCharacterOffsetWithin(state.element, state.offset);
+      }
+    }
+  });
 
   useEffect(() => {
     const handleEscapePrint = (e) => {
@@ -3185,6 +3303,7 @@ export default function DocumentStudioPanel({
       if (!target.data) target.data = {};
       target.data[key] = value;
     }
+    recordCaret();
   };
   const handleTokenAwareBlur = (elemId, key, rawValue, editedText) => {
     updateElementData(elemId, key, editedText);
@@ -3302,6 +3421,7 @@ export default function DocumentStudioPanel({
     if (sel && sel.rangeCount > 0) {
       lastSelectionRangeRef.current = sel.getRangeAt(0);
     }
+    recordCaret();
   };
 
   const restoreSelection = () => {
@@ -3534,12 +3654,20 @@ export default function DocumentStudioPanel({
       ));
     };
 
-    const resizeObserver = new ResizeObserver(measureRequiredPageHeight);
+    let debounceTimer = null;
+    const debouncedMeasure = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        measureRequiredPageHeight();
+      }, 150);
+    };
+
+    const resizeObserver = new ResizeObserver(debouncedMeasure);
     resizeObserver.observe(flowEl);
     resizeObserver.observe(pageEl);
     Array.from(flowEl.children).forEach((child) => resizeObserver.observe(child));
 
-    const mutationObserver = new MutationObserver(measureRequiredPageHeight);
+    const mutationObserver = new MutationObserver(debouncedMeasure);
     mutationObserver.observe(flowEl, { childList: true, subtree: true, characterData: true });
 
     measureRequiredPageHeight();
@@ -3547,6 +3675,7 @@ export default function DocumentStudioPanel({
 
     return () => {
       clearTimeout(timer);
+      if (debounceTimer) clearTimeout(debounceTimer);
       resizeObserver.disconnect();
       mutationObserver.disconnect();
     };
@@ -6032,6 +6161,7 @@ export default function DocumentStudioPanel({
             onKeyUp={saveSelection}
             onMouseUp={saveSelection}
             onKeyDown={handleCanvasKeyDown}
+            onInput={saveSelection}
             onClick={(e) => {
               if (e.target.id === "coupon-bond-printable" || e.target === contentFlowRef.current) {
                 setActiveElementId(null);
