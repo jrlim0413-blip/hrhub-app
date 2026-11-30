@@ -242,12 +242,6 @@ const normalizeRegistry = (registry) => {
   return normalized;
 };
 
-const getRegistrySyncTime = (registry) => {
-  const value = registry?.syncUpdatedAt;
-  const time = value ? new Date(value).getTime() : 0;
-  return Number.isFinite(time) ? time : 0;
-};
-
 export function getMaintenanceRegistry() {
   if (inMemoryRegistry) return inMemoryRegistry;
   try {
@@ -295,6 +289,7 @@ export function saveMaintenanceRegistry(registry) {
 
 export function subscribeToMaintenanceLive(onChange) {
   if (typeof onChange !== "function") return () => {};
+  let realtimeChannel = null;
 
   const handleStorage = (event) => {
     if (event.key !== MAINTENANCE_STORAGE_KEY || !event.newValue) return;
@@ -321,13 +316,41 @@ export function subscribeToMaintenanceLive(onChange) {
 
   window.addEventListener("focus", refresh);
   document.addEventListener("visibilitychange", handleVisibility);
-  const pollingInterval = window.setInterval(refresh, 15000);
+  const pollingInterval = window.setInterval(refresh, 5000);
+
+  try {
+    realtimeChannel = supabase
+      .channel("hrhub-maintenance-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "user_settings" },
+        (payload) => {
+          if (payload?.new?.user_id !== SUPABASE_SETTINGS_MAINTENANCE_KEY) return;
+          const nextRegistry = normalizeRegistry({
+            ...(payload.new.settings_json || {}),
+            syncUpdatedAt: payload.new.settings_json?.syncUpdatedAt || payload.new.updated_at || new Date().toISOString()
+          });
+          inMemoryRegistry = nextRegistry;
+          try {
+            localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(nextRegistry));
+          } catch {}
+          onChange(nextRegistry);
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: nextRegistry }));
+          }
+        }
+      )
+      .subscribe();
+  } catch (err) {
+    console.debug("Maintenance realtime subscription unavailable:", err);
+  }
 
   return () => {
     window.removeEventListener("storage", handleStorage);
     window.removeEventListener("focus", refresh);
     document.removeEventListener("visibilitychange", handleVisibility);
     window.clearInterval(pollingInterval);
+    if (realtimeChannel) supabase.removeChannel(realtimeChannel);
   }
 }
 
@@ -344,11 +367,7 @@ export async function fetchMaintenanceFromCloud() {
         ...data.settings_json,
         syncUpdatedAt: data.settings_json.syncUpdatedAt || data.updated_at || null
       });
-      const localRegistry = getMaintenanceRegistry();
-      const cloudTime = getRegistrySyncTime(cloudRegistry);
-      const localTime = getRegistrySyncTime(localRegistry);
-
-      const resolvedRegistry = cloudTime >= localTime ? cloudRegistry : localRegistry;
+      const resolvedRegistry = cloudRegistry;
       inMemoryRegistry = resolvedRegistry;
       try {
         localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(resolvedRegistry));
