@@ -741,7 +741,11 @@ const App = () => {
   }
 
   if (isLoggedIn) {
-    return <Dashboard onLogout={handleLogout} currentUser={currentUser} />;
+    return (
+      <ErrorBoundary>
+        <Dashboard onLogout={handleLogout} currentUser={currentUser} />
+      </ErrorBoundary>
+    );
   }
 
   return (

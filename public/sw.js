@@ -1,4 +1,4 @@
-const CACHE_NAME = "hrhub-pwa-v3";
+const CACHE_NAME = "hrhub-pwa-v4";
 const MAP_TILE_CACHE = "hrhub-offline-map-tiles-v1";
 const TTS_AUDIO_CACHE = "hrhub-offline-tts-v1";
 const PRESERVED_CACHES = new Set([CACHE_NAME, MAP_TILE_CACHE, TTS_AUDIO_CACHE]);
