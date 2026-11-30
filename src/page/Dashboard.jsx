@@ -34,6 +34,21 @@ import BranchExpensesVouchersPanel from "../components/BranchExpensesVouchersPan
 import SalaryCompensationPanel from "../components/SalaryCompensationPanel";
 import RolePermissionMatrixPanel from "../components/RolePermissionMatrixPanel";
 import ApiHealthConfigurationPanel from "../components/ApiHealthConfigurationPanel";
+import SystemMaintenancePanel from "../components/SystemMaintenancePanel";
+import TabMaintenanceLockoutView from "../components/TabMaintenanceLockoutView";
+import MaintenanceCompletedModal from "../components/MaintenanceCompletedModal";
+import {
+  getMaintenanceRegistry,
+  isTabUnderMaintenance,
+  getTabMaintenanceInfo,
+  isTabRecentlyRestored,
+  getTabRestoredInfo,
+  isRestoredNoticeDismissed,
+  getSystemNotifications,
+  markNotificationsAsRead,
+  fetchMaintenanceFromCloud,
+  getModuleMeta
+} from "../lib/maintenanceStorage";
 import AiAssistantDrawer from "../components/AiAssistantDrawer";
 import AiAgentAvatar from "../components/AiAgentAvatar";
 import AiAssistantGirlWidget from "../components/AiAssistantGirlWidget";
@@ -476,6 +491,30 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const [memoNotice, setMemoNotice] = useState(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const [maintenanceRegistry, setMaintenanceRegistry] = useState(() => getMaintenanceRegistry());
+  const [systemNotifs, setSystemNotifs] = useState(() => getSystemNotifications());
+  const [activeRestoredModalTab, setActiveRestoredModalTab] = useState(null);
+
+  useEffect(() => {
+    fetchMaintenanceFromCloud().then((cloudReg) => {
+      if (cloudReg) setMaintenanceRegistry(cloudReg);
+    });
+
+    const handleMaintenanceChange = (e) => {
+      if (e.detail) setMaintenanceRegistry(e.detail);
+    };
+
+    const handleNotificationsChange = (e) => {
+      if (e.detail) setSystemNotifs(e.detail);
+    };
+
+    window.addEventListener("hrhub_maintenance_changed", handleMaintenanceChange);
+    window.addEventListener("hrhub_notifications_changed", handleNotificationsChange);
+    return () => {
+      window.removeEventListener("hrhub_maintenance_changed", handleMaintenanceChange);
+      window.removeEventListener("hrhub_notifications_changed", handleNotificationsChange);
+    };
+  }, []);
   const [activeView, setActiveView] = useState(() => {
     try {
       return localStorage.getItem("hrhub_active_view") || "communication";
@@ -883,6 +922,16 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const handleSelectCommunicationTab = (tabId) => {
     setCommunicationTab(tabId);
   };
+
+  useEffect(() => {
+    const currentActiveTab = activeView === "communication" ? communicationTab : (workspaceTab || "home");
+    if (currentActiveTab && currentActiveTab !== "home" && isTabRecentlyRestored(currentActiveTab)) {
+      const restoredInfo = getTabRestoredInfo(currentActiveTab);
+      if (restoredInfo?.restoredAt && !isRestoredNoticeDismissed(currentActiveTab, restoredInfo.restoredAt)) {
+        setActiveRestoredModalTab(currentActiveTab);
+      }
+    }
+  }, [activeView, communicationTab, workspaceTab, maintenanceRegistry]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -2332,26 +2381,90 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                 title="Notifications"
               >
                 <Bell size={17} />
-                <span className="absolute top-0 right-0 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-[#0d1b2a]"></span>
+                {systemNotifs.filter((n) => !n.read).length > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center ring-2 ring-[#0d1b2a] animate-pulse">
+                    {systemNotifs.filter((n) => !n.read).length}
+                  </span>
+                )}
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-80 max-w-[340px] bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 text-slate-900 z-50 animate-fade-in">
+                <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-88 max-w-[360px] bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 text-slate-900 z-50 animate-fade-in">
                   <div className="flex justify-between items-center mb-3 pb-2 border-b border-slate-100">
-                    <h4 className="font-bold text-sm">Notifications</h4>
-                    <span className="text-[10px] text-slate-500 cursor-pointer hover:underline">Mark all read</span>
+                    <div className="flex items-center gap-2">
+                      <h4 className="font-bold text-sm">Notifications</h4>
+                      {systemNotifs.filter((n) => !n.read).length > 0 && (
+                        <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700">
+                          {systemNotifs.filter((n) => !n.read).length} new
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => markNotificationsAsRead()}
+                      className="text-[10px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                    >
+                      Mark all read
+                    </button>
                   </div>
-                  <div className="space-y-2">
-                    <div className="p-2.5 bg-emerald-50/60 border border-emerald-100 rounded-xl text-xs space-y-1">
-                      <p className="font-semibold text-slate-800">Leave Request Approved</p>
-                      <p className="text-[11px] text-slate-600">Your leave for Friday has been approved by HR.</p>
-                      <span className="text-[10px] text-slate-400 block">30 mins ago</span>
-                    </div>
-                    <div className="p-2.5 hover:bg-slate-50 rounded-xl text-xs space-y-1 transition">
-                      <p className="font-semibold text-slate-800">New Memo Published</p>
-                      <p className="text-[11px] text-slate-600">Simpal Group updated the Q3 Safety Policy.</p>
-                      <span className="text-[10px] text-slate-400 block">2 hours ago</span>
-                    </div>
+                  <div className="space-y-2 max-h-[320px] overflow-y-auto custom-scrollbar pr-0.5">
+                    {systemNotifs.length > 0 ? (
+                      systemNotifs.map((notif) => {
+                        const isMaint = notif.type === "maintenance_completed";
+                        return (
+                          <div
+                            key={notif.id}
+                            onClick={() => {
+                              if (notif.tabId) {
+                                const modMeta = getModuleMeta(notif.tabId);
+                                if (modMeta?.category === "communication") {
+                                  setActiveView("communication");
+                                  handleSelectCommunicationTab(notif.tabId);
+                                } else {
+                                  setActiveView("workspace");
+                                  handleOpenWorkspaceTab(notif.tabId);
+                                }
+                                setNotificationsOpen(false);
+                              }
+                            }}
+                            className={`p-2.5 rounded-xl text-xs space-y-1 transition border ${
+                              !notif.read
+                                ? "bg-emerald-50/70 border-emerald-200/80 shadow-2xs"
+                                : "bg-slate-50/60 border-slate-100 hover:bg-slate-100"
+                            } ${notif.tabId ? "cursor-pointer" : ""}`}
+                          >
+                            <div className="flex items-start justify-between gap-1.5">
+                              <p className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                                {isMaint ? (
+                                  <span className="text-emerald-600">✅</span>
+                                ) : (
+                                  <span className="text-sky-600">📌</span>
+                                )}
+                                <span className="line-clamp-1">{notif.title}</span>
+                              </p>
+                              {!notif.read && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-1"></span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-slate-600 leading-relaxed font-normal">
+                              {notif.message}
+                            </p>
+                            <div className="flex items-center justify-between pt-1">
+                              <span className="text-[10px] text-slate-400">
+                                {formatTimeAgo(notif.timestamp)}
+                              </span>
+                              {notif.tabId && (
+                                <span className="text-[10px] font-bold text-emerald-700 hover:underline">
+                                  Open Tab &rarr;
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <p className="text-xs text-slate-400 text-center py-4">No notifications yet.</p>
+                    )}
                   </div>
                 </div>
               )}
@@ -2609,6 +2722,43 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
               </div>
 
               <div key={communicationTab} className="animate-tab-fade-in space-y-6">
+                {isTabUnderMaintenance(communicationTab) && (!isHRMD && !isHoAdminDefault) ? (
+                  <TabMaintenanceLockoutView
+                    tabId={communicationTab}
+                    moduleTitle={getModuleMeta(communicationTab)?.title}
+                    maintenanceInfo={getTabMaintenanceInfo(communicationTab)}
+                    onNavigateHome={() => {
+                      setActiveView("workspace");
+                      setWorkspaceTab("home");
+                    }}
+                    onNavigateComm={() => handleSelectCommunicationTab("bulletin")}
+                    isHRMD={isHRMD || isHoAdminDefault}
+                  />
+                ) : (
+                  <>
+                    {isTabUnderMaintenance(communicationTab) && (isHRMD || isHoAdminDefault) && (
+                      <div className="w-full p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <AlertTriangle size={15} className="text-amber-600 shrink-0" />
+                          <span className="text-xs font-bold text-amber-900">
+                            Administrator Maintenance Mode Active: This communication desk is currently locked for standard users.
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            toggleTabMaintenance(communicationTab, false, {
+                              reason: "Maintenance finalized and tested by HR Administrator.",
+                              toggledBy: currentUserObj?.name || "HR Administrator"
+                            });
+                          }}
+                          className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1 shrink-0"
+                        >
+                          <CheckCircle2 size={12} />
+                          <span>End Maintenance & Restore</span>
+                        </button>
+                      </div>
+                    )}
                 {[
                   "hr_helpdesk",
                   "it_helpdesk",
@@ -2750,6 +2900,8 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                       canPost={canPostBulletin}
                     />
                   )
+                )}
+                  </>
                 )}
               </div>
             </main>
@@ -2921,7 +3073,20 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
             </div>
           )}
 
-          {workspaceTab && workspaceTab !== "home" && !canAccessTab(workspaceTab) ? (
+          {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && (!isHRMD && !isHoAdminDefault) ? (
+            <TabMaintenanceLockoutView
+              tabId={workspaceTab}
+              moduleTitle={getModuleMeta(workspaceTab)?.title}
+              maintenanceInfo={getTabMaintenanceInfo(workspaceTab)}
+              onNavigateHome={() => setWorkspaceTab("home")}
+              onNavigateComm={() => {
+                setActiveView("communication");
+                handleSelectCommunicationTab("bulletin");
+              }}
+              isHRMD={isHRMD || isHoAdminDefault}
+              onOpenController={() => handleOpenWorkspaceTab("system_maintenance")}
+            />
+          ) : workspaceTab && workspaceTab !== "home" && !canAccessTab(workspaceTab) ? (
             <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
               <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
                 <Lock size={24} />
@@ -2942,6 +3107,38 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
             </div>
           ) : (
           <>
+          {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && (isHRMD || isHoAdminDefault) && (
+            <div className="w-full mb-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in">
+              <div className="flex items-center gap-2">
+                <AlertTriangle size={15} className="text-amber-600 shrink-0" />
+                <span className="text-xs font-bold text-amber-900">
+                  Administrator Maintenance Mode Active: This tab is currently locked for standard users.
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleTabMaintenance(workspaceTab, false, {
+                      reason: "Maintenance finalized and tested by HR Administrator.",
+                      toggledBy: currentUserObj?.name || "HR Administrator"
+                    });
+                  }}
+                  className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1"
+                >
+                  <CheckCircle2 size={12} />
+                  <span>End Maintenance & Restore</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenWorkspaceTab("system_maintenance")}
+                  className="px-2.5 py-1 bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 font-bold text-xs rounded-xl transition cursor-pointer"
+                >
+                  Controller
+                </button>
+              </div>
+            </div>
+          )}
           {workspaceTab === "meetings" && (
             <div className="animate-in fade-in">
               <HomeWorkspaceView
@@ -3042,6 +3239,42 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
               onClose={() => handleCloseWorkspaceTab(null, "supervisors_attendance")}
               currentUser={currentUserObj}
             />
+          )}
+
+          {workspaceTab === "system_maintenance" && (
+            (isHRMD || isHoAdminDefault || canAccessTab("system_maintenance") || canAccessTab("permission_matrix")) ? (
+              <SystemMaintenancePanel
+                currentUser={currentUserObj || currentUser}
+                onClose={() => handleCloseWorkspaceTab(null, "system_maintenance")}
+                onNavigateToTab={(targetTabId, category) => {
+                  if (category === "communication") {
+                    setActiveView("communication");
+                    handleSelectCommunicationTab(targetTabId);
+                  } else {
+                    handleOpenWorkspaceTab(targetTabId);
+                  }
+                }}
+              />
+            ) : (
+              <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+                  <Lock size={24} />
+                </div>
+                <h3 className="font-extrabold text-slate-800 text-lg">HRMD Master Account Access Required</h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  The System &amp; Tab Maintenance Controller is exclusively restricted to HR Administrators.
+                </p>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCloseWorkspaceTab(null, "system_maintenance")}
+                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                  >
+                    Close Tab
+                  </button>
+                </div>
+              </div>
+            )
           )}
 
           {workspaceTab === "permission_matrix" && (
@@ -3206,6 +3439,14 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
           onDeleteMessage={handleDeleteDirectMessage}
         />
       )}
+
+      <MaintenanceCompletedModal
+        isOpen={Boolean(activeRestoredModalTab)}
+        onClose={() => setActiveRestoredModalTab(null)}
+        tabId={activeRestoredModalTab}
+        moduleTitle={getModuleMeta(activeRestoredModalTab)?.title}
+        restoredInfo={getTabRestoredInfo(activeRestoredModalTab)}
+      />
     </div>
   );
 }

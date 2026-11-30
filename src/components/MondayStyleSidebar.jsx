@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import AiAgentAvatar from "./AiAgentAvatar";
+import { isTabUnderMaintenance } from "../lib/maintenanceStorage";
 import {
   ChevronLeft, ChevronRight, Layers, FileText, BarChart3,
   Bot, CloudSun, Sparkles, Search, Plus, Star, ShieldCheck, ShieldAlert,
@@ -153,6 +154,14 @@ export const FUNCTIONAL_WORKSPACE_TABS = [
     tag: "RBAC Matrix",
     category: "tools",
     color: "text-emerald-600"
+  },
+  {
+    id: "system_maintenance",
+    label: "Tab Maintenance Controller",
+    icon: Wrench,
+    tag: "Outages & Lockouts",
+    category: "tools",
+    color: "text-amber-600"
   }
 ];
 
@@ -426,6 +435,13 @@ export default function MondayStyleSidebar({
       title: "Tools",
       items: [
         {
+          id: "system_maintenance",
+          label: "Tab Maintenance Controller",
+          icon: Wrench,
+          tag: "Lockout & Outages",
+          tabId: "system_maintenance"
+        },
+        {
           id: "permission_matrix",
           label: "Role Permission Matrix",
           icon: ShieldCheck,
@@ -451,6 +467,9 @@ export default function MondayStyleSidebar({
 
   const isSidebarItemAllowed = (item) => {
     if (!item) return false;
+    if (item.id === "system_maintenance") {
+      return Boolean(isHRMD || isTabAllowed("system_maintenance") || isTabAllowed("permission_matrix"));
+    }
     if (item.tabId) {
       return Boolean(isTabAllowed(item.tabId));
     }
@@ -678,6 +697,11 @@ export default function MondayStyleSidebar({
                     {isOpenTab && (
                       <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
                         Tab
+                      </span>
+                    )}
+                    {isTabUnderMaintenance(item.tabId || item.id) && (
+                      <span className="text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 animate-pulse" title="Under Active Maintenance">
+                        Maint
                       </span>
                     )}
                     <span

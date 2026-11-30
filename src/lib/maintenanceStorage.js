@@ -1,0 +1,486 @@
+import { supabase } from "./supabase.js";
+
+export const MAINTENANCE_STORAGE_KEY = "hrhub_system_maintenance_registry";
+export const NOTIFICATIONS_STORAGE_KEY = "hrhub_system_notifications";
+export const DISMISSED_RESTORED_NOTICES_KEY = "hrhub_dismissed_restored_notices";
+export const SUPABASE_SETTINGS_MAINTENANCE_KEY = "system_maintenance_registry";
+export const SUPABASE_SETTINGS_NOTIFICATIONS_KEY = "system_notifications_registry";
+
+export const SYSTEM_MODULES_CATALOG = [
+  // Workspace Modules
+  {
+    id: "sops",
+    title: "Task Board & Operational SOPs",
+    category: "workspace",
+    group: "Home & Operations",
+    description: "Operational checklists, task dispatching, and branch standard operating procedures.",
+    icon: "Layers"
+  },
+  {
+    id: "incident_reports",
+    title: "Personnel Incident Reports & Due Process (IR/NTE)",
+    category: "workspace",
+    group: "HR Admin & Legal",
+    description: "Issuance of Notice to Explain (NTE), station cash shortage reports, and disciplinary hearings.",
+    icon: "AlertOctagon"
+  },
+  {
+    id: "memo",
+    title: "Official Memo & Announcements Generator",
+    category: "workspace",
+    group: "HR Admin & Legal",
+    description: "Creation, formatting, and issuance of official corporate memos with digital signatures.",
+    icon: "FileText"
+  },
+  {
+    id: "doc_studio",
+    title: "HR Document Studio & Compliance Certifications",
+    category: "workspace",
+    group: "HR Admin & Legal",
+    description: "Employment certificates, COE with compensation, recommendations, and compliance dossiers.",
+    icon: "FileCheck"
+  },
+  {
+    id: "geotagging",
+    title: "Operations Geo-Tagging & Terminal Verification",
+    category: "workspace",
+    group: "Operations & Terminals",
+    description: "Real-time field supervisor geotagging, lottery booth validation, and GPS territory mapping.",
+    icon: "MapPin"
+  },
+  {
+    id: "supervisors_attendance",
+    title: "Supervisors Timekeeping & Attendance",
+    category: "workspace",
+    group: "Operations & Terminals",
+    description: "Daily supervisor shift logs, biometric attendance sync, and operational monitoring.",
+    icon: "UserCheck"
+  },
+  {
+    id: "gross",
+    title: "Gross Daily Reports & STL Auditing",
+    category: "workspace",
+    group: "Finance & Auditing",
+    description: "Daily sales revenue, cashier gross calculations, teller reconciliations, and payout audits.",
+    icon: "DollarSign"
+  },
+  {
+    id: "hr_analytics",
+    title: "Executive HR Analytics & Workforce Metrics",
+    category: "workspace",
+    group: "Analytics & Executive",
+    description: "Headcount turnover, demographic breakdowns, active personnel ratios, and executive metrics.",
+    icon: "BarChart3"
+  },
+  {
+    id: "payroll_calc",
+    title: "13th Month & Statutory Payroll Calculator",
+    category: "workspace",
+    group: "Finance & Auditing",
+    description: "Prorated 13th-month computation, withholding tax, and SSS/PhilHealth/Pag-IBIG tables.",
+    icon: "Calculator"
+  },
+  {
+    id: "salary_compensation",
+    title: "Salary & Compensation Matrix",
+    category: "workspace",
+    group: "Finance & Auditing",
+    description: "Wage scales, salary tier structuring, position brackets, and compensation guidelines.",
+    icon: "Coins"
+  },
+  {
+    id: "petty_cash",
+    title: "Petty Cash & Station Vouchers",
+    category: "workspace",
+    group: "Finance & Auditing",
+    description: "Station emergency expense vouchers, petty cash replenishments, and receipt attachments.",
+    icon: "Receipt"
+  },
+  {
+    id: "dole_handbook",
+    title: "DOLE Legal Guidelines & Labor Code",
+    category: "workspace",
+    group: "HR Admin & Legal",
+    description: "Philippine Labor Code references, DOLE legal precedents, handbook guidelines, and statutory rights.",
+    icon: "BookOpen"
+  },
+  {
+    id: "meetings",
+    title: "Meetings & Video Conference Hub",
+    category: "workspace",
+    group: "Collaboration",
+    description: "Zoom video rooms, supervisor briefings, and virtual branch meeting scheduling.",
+    icon: "Video"
+  },
+  {
+    id: "weather",
+    title: "Weather Radar & News Monitoring",
+    category: "workspace",
+    group: "Operations & Terminals",
+    description: "Severe weather alerts, PAGASA typhoons, regional flood advisories, and disaster alerts.",
+    icon: "CloudRain"
+  },
+  {
+    id: "permission_matrix",
+    title: "Role Permission Matrix (RBAC)",
+    category: "workspace",
+    group: "Tools & System",
+    description: "Enterprise capabilities, module-level access control, and user role overrides.",
+    icon: "ShieldCheck"
+  },
+  {
+    id: "api_health",
+    title: "System Health & API Configuration",
+    category: "workspace",
+    group: "Tools & System",
+    description: "Live server uptime, endpoint latency, database connectivity, and backend diagnostics.",
+    icon: "Activity"
+  },
+
+  // Communication Modules
+  {
+    id: "bulletin",
+    title: "Company Bulletin & Official Feed",
+    category: "communication",
+    group: "Communication Hub",
+    description: "Central broadcast channel for corporate announcements, event memos, and executive notices.",
+    icon: "Megaphone"
+  },
+  {
+    id: "directory",
+    title: "201 Personnel Employee Directory",
+    category: "communication",
+    group: "Communication Hub",
+    description: "All-entity personnel database, 201 dossiers, contact records, and staff profiles.",
+    icon: "Users"
+  },
+  {
+    id: "attendance",
+    title: "My Attendance & Shift Timecard",
+    category: "communication",
+    group: "Communication Hub",
+    description: "Personal employee clock-in records, shift attendance logs, and timecard reviews.",
+    icon: "Calendar"
+  },
+  {
+    id: "hr_helpdesk",
+    title: "HR Employee Helpdesk & Inquiries",
+    category: "communication",
+    group: "Helpdesk & Desks",
+    description: "Staff inquiries on certificates, benefits, leave balances, and company policies.",
+    icon: "Headphones"
+  },
+  {
+    id: "it_helpdesk",
+    title: "IT Support & Terminal Equipment",
+    category: "communication",
+    group: "Helpdesk & Desks",
+    description: "Support tickets for POS terminal repairs, system logins, hardware, and network access.",
+    icon: "Laptop"
+  },
+  {
+    id: "finance_desk",
+    title: "Finance Desk & Reimbursements",
+    category: "communication",
+    group: "Helpdesk & Desks",
+    description: "Cashier discrepancies, ticket claim verifications, payout questions, and reimbursements.",
+    icon: "Wallet"
+  },
+  {
+    id: "knowledge_center",
+    title: "Corporate Knowledge & Onboarding",
+    category: "communication",
+    group: "Company Resources",
+    description: "Company FAQs, STL rules, POS operation manuals, and new employee onboarding guides.",
+    icon: "BookOpen"
+  },
+  {
+    id: "suggestion_box",
+    title: "Anonymous Employee Suggestion Box",
+    category: "communication",
+    group: "Company Resources",
+    description: "Confidential employee feedback, workplace suggestions, and branch improvement proposals.",
+    icon: "Lightbulb"
+  },
+  {
+    id: "leaderboards",
+    title: "Company Performance Leaderboards",
+    category: "communication",
+    group: "Engagement & Culture",
+    description: "Top-performing outlets, employee of the month rankings, and branch achievement badges.",
+    icon: "Trophy"
+  },
+  {
+    id: "polls_surveys",
+    title: "Employee Feedback & Pulse Polls",
+    category: "communication",
+    group: "Engagement & Culture",
+    description: "Staff satisfaction surveys, workplace votes, and employee engagement questionnaires.",
+    icon: "BarChart2"
+  }
+];
+
+export function getModuleMeta(tabId) {
+  if (!tabId) return null;
+  return SYSTEM_MODULES_CATALOG.find((m) => m.id === tabId) || {
+    id: tabId,
+    title: tabId.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    category: "workspace",
+    group: "System Modules",
+    description: "HRHub System Module",
+    icon: "Layers"
+  };
+}
+
+let inMemoryRegistry = null;
+let inMemoryNotifications = null;
+
+export function getMaintenanceRegistry() {
+  if (inMemoryRegistry) return inMemoryRegistry;
+  try {
+    const raw = localStorage.getItem(MAINTENANCE_STORAGE_KEY);
+    if (raw) {
+      inMemoryRegistry = JSON.parse(raw);
+      if (!inMemoryRegistry.maintenance) inMemoryRegistry.maintenance = {};
+      if (!inMemoryRegistry.recentlyRestored) inMemoryRegistry.recentlyRestored = {};
+      return inMemoryRegistry;
+    }
+  } catch (err) {
+    console.debug("Maintenance registry read error:", err);
+  }
+
+  inMemoryRegistry = {
+    maintenance: {},
+    recentlyRestored: {}
+  };
+  return inMemoryRegistry;
+}
+
+export function saveMaintenanceRegistry(registry) {
+  inMemoryRegistry = registry;
+  try {
+    localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(registry));
+  } catch (e) {
+    console.debug("LocalStorage error:", e);
+  }
+
+  // Cloud sync to Supabase user_settings
+  supabase
+    .from("user_settings")
+    .upsert({
+      user_id: SUPABASE_SETTINGS_MAINTENANCE_KEY,
+      settings_json: registry,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" })
+    .catch((err) => console.debug("Supabase maintenance sync error:", err));
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: registry }));
+  }
+}
+
+export async function fetchMaintenanceFromCloud() {
+  try {
+    const { data, error } = await supabase
+      .from("user_settings")
+      .select("settings_json")
+      .eq("user_id", SUPABASE_SETTINGS_MAINTENANCE_KEY)
+      .maybeSingle();
+
+    if (!error && data?.settings_json) {
+      const cloudRegistry = data.settings_json;
+      if (!cloudRegistry.maintenance) cloudRegistry.maintenance = {};
+      if (!cloudRegistry.recentlyRestored) cloudRegistry.recentlyRestored = {};
+      inMemoryRegistry = cloudRegistry;
+      try {
+        localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(cloudRegistry));
+      } catch {}
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: cloudRegistry }));
+      }
+      return cloudRegistry;
+    }
+  } catch (err) {
+    console.debug("Cloud fetch maintenance error:", err);
+  }
+  return getMaintenanceRegistry();
+}
+
+export function isTabUnderMaintenance(tabId) {
+  if (!tabId) return false;
+  const reg = getMaintenanceRegistry();
+  return Boolean(reg.maintenance && reg.maintenance[tabId]?.isUnderMaintenance);
+}
+
+export function getTabMaintenanceInfo(tabId) {
+  if (!tabId) return null;
+  const reg = getMaintenanceRegistry();
+  return reg.maintenance ? reg.maintenance[tabId] || null : null;
+}
+
+export function isTabRecentlyRestored(tabId) {
+  if (!tabId) return false;
+  const reg = getMaintenanceRegistry();
+  const info = reg.recentlyRestored ? reg.recentlyRestored[tabId] : null;
+  if (!info || !info.restoredAt) return false;
+
+  // Check if within 48 hours
+  const restoredTime = new Date(info.restoredAt).getTime();
+  const now = Date.now();
+  const isWithin48h = now - restoredTime < 48 * 60 * 60 * 1000;
+  return isWithin48h;
+}
+
+export function getTabRestoredInfo(tabId) {
+  if (!tabId) return null;
+  const reg = getMaintenanceRegistry();
+  return reg.recentlyRestored ? reg.recentlyRestored[tabId] || null : null;
+}
+
+export function toggleTabMaintenance(tabId, isUnderMaintenance, { reason = "", toggledBy = "HR Administrator" } = {}) {
+  if (!tabId) return;
+  const reg = { ...getMaintenanceRegistry() };
+  if (!reg.maintenance) reg.maintenance = {};
+  if (!reg.recentlyRestored) reg.recentlyRestored = {};
+
+  const modMeta = getModuleMeta(tabId);
+  const title = modMeta ? modMeta.title : tabId;
+
+  if (isUnderMaintenance) {
+    reg.maintenance[tabId] = {
+      isUnderMaintenance: true,
+      reason: reason.trim() || "Scheduled system enhancements and maintenance in progress.",
+      startedAt: new Date().toISOString(),
+      toggledBy: toggledBy || "HR Administrator"
+    };
+    // If it was previously marked as restored, remove from recentlyRestored
+    delete reg.recentlyRestored[tabId];
+  } else {
+    // Turning maintenance OFF -> Maintenance completed!
+    const previous = reg.maintenance[tabId];
+    delete reg.maintenance[tabId];
+
+    const completedAt = new Date().toISOString();
+    reg.recentlyRestored[tabId] = {
+      restoredAt: completedAt,
+      reason: reason.trim() || previous?.reason || "Maintenance completed successfully.",
+      restoredBy: toggledBy || "HR Administrator"
+    };
+
+    // Push system notification for notification icon on communication page
+    addSystemNotification({
+      type: "maintenance_completed",
+      title: `Maintenance Completed: ${title}`,
+      message: `The system maintenance for ${title} has completed successfully. All services and data under this module are now fully restored and ready for use.`,
+      tabId: tabId,
+      timestamp: completedAt
+    });
+  }
+
+  saveMaintenanceRegistry(reg);
+  return reg;
+}
+
+// -----------------------------------------------------------------------
+// Notifications Management
+// -----------------------------------------------------------------------
+
+export function getSystemNotifications() {
+  if (inMemoryNotifications) return inMemoryNotifications;
+  try {
+    const raw = localStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
+    if (raw) {
+      inMemoryNotifications = JSON.parse(raw);
+      if (Array.isArray(inMemoryNotifications)) return inMemoryNotifications;
+    }
+  } catch (e) {
+    console.debug("Notifications read error:", e);
+  }
+
+  inMemoryNotifications = [
+    {
+      id: "notif-default-1",
+      type: "system_notice",
+      title: "HRHub System Operational",
+      message: "Welcome to HRHub Enterprise Portal. All central modules and communication desks are active.",
+      timestamp: new Date(Date.now() - 3600000).toISOString(),
+      read: true
+    }
+  ];
+  return inMemoryNotifications;
+}
+
+export function saveSystemNotifications(notifs) {
+  inMemoryNotifications = notifs;
+  try {
+    localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notifs));
+  } catch (e) {
+    console.debug("Notifications save error:", e);
+  }
+
+  supabase
+    .from("user_settings")
+    .upsert({
+      user_id: SUPABASE_SETTINGS_NOTIFICATIONS_KEY,
+      settings_json: { notifications: notifs },
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" })
+    .catch(() => {});
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("hrhub_notifications_changed", { detail: notifs }));
+  }
+}
+
+export function addSystemNotification({ type = "maintenance_completed", title, message, tabId = null, timestamp = null }) {
+  const current = getSystemNotifications();
+  const newNotif = {
+    id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    type,
+    title,
+    message,
+    tabId,
+    timestamp: timestamp || new Date().toISOString(),
+    read: false
+  };
+
+  const updated = [newNotif, ...current.filter((n) => n.id !== newNotif.id)].slice(0, 30);
+  saveSystemNotifications(updated);
+  return newNotif;
+}
+
+export function markNotificationsAsRead() {
+  const current = getSystemNotifications();
+  const updated = current.map((n) => ({ ...n, read: true }));
+  saveSystemNotifications(updated);
+  return updated;
+}
+
+export function getUnreadNotificationCount() {
+  const current = getSystemNotifications();
+  return current.filter((n) => !n.read).length;
+}
+
+// -----------------------------------------------------------------------
+// Dismissed Restored Notices (Per User / Per Tab)
+// -----------------------------------------------------------------------
+
+export function isRestoredNoticeDismissed(tabId, restoredTimestamp) {
+  try {
+    const raw = localStorage.getItem(DISMISSED_RESTORED_NOTICES_KEY);
+    if (!raw) return false;
+    const map = JSON.parse(raw);
+    return map[tabId] === restoredTimestamp;
+  } catch {
+    return false;
+  }
+}
+
+export function dismissRestoredNotice(tabId, restoredTimestamp) {
+  try {
+    const raw = localStorage.getItem(DISMISSED_RESTORED_NOTICES_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[tabId] = restoredTimestamp || "dismissed";
+    localStorage.setItem(DISMISSED_RESTORED_NOTICES_KEY, JSON.stringify(map));
+  } catch {}
+}
