@@ -461,6 +461,14 @@ const WORKSPACE_TAB_DEFS = {
     activeClass: "bg-[#008559] text-white ring-2 ring-emerald-300",
     activeIconClass: "text-white",
     inactiveIconClass: "text-emerald-600"
+  },
+  system_maintenance: {
+    id: "system_maintenance",
+    label: "Tab Maintenance Controller",
+    icon: Wrench,
+    activeClass: "bg-amber-600 text-white ring-2 ring-amber-300",
+    activeIconClass: "text-white",
+    inactiveIconClass: "text-amber-600"
   }
 };
 
@@ -887,7 +895,11 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const handleOpenWorkspaceTab = (tabId) => {
     const targetId = tabId === "betting_ratio" ? "revenue_trends" : tabId;
     if (!targetId || !WORKSPACE_TAB_DEFS[targetId]) return;
-    if (!isUserTabAllowed(currentUserObj, targetId, matrixData)) {
+    if (targetId === "system_maintenance") {
+      if (!isHRMD && !isHoAdminDefault && !isUserTabAllowed(currentUserObj, "permission_matrix", matrixData)) {
+        return;
+      }
+    } else if (!isUserTabAllowed(currentUserObj, targetId, matrixData)) {
       return;
     }
     setActiveView("workspace");
@@ -1180,15 +1192,18 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
     );
   }, [currentUserObj]);
 
+  const isHoAdminDefault = isHeadOfficeHrAdminUser(currentUserObj, isHRMD);
+
   const canAccessTab = useCallback(
     (tabId) => {
       if (!tabId) return true;
+      if (tabId === "system_maintenance") {
+        return Boolean(isHRMD || isHoAdminDefault || isUserTabAllowed(currentUserObj, "permission_matrix", matrixData));
+      }
       return isUserTabAllowed(currentUserObj, tabId, matrixData);
     },
-    [currentUserObj, matrixData]
+    [currentUserObj, matrixData, isHRMD, isHoAdminDefault]
   );
-
-  const isHoAdminDefault = isHeadOfficeHrAdminUser(currentUserObj, isHRMD);
   const myAccountOverrideMap = useMemo(() => {
     const overrides = matrixData?.accountOverrides;
     if (!overrides) return null;
