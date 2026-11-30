@@ -2855,6 +2855,28 @@ export default function DocumentStudioPanel({
   const topToolbarRef = useRef(null);
 
   useEffect(() => {
+    if (!isTopToolbarVisible) return;
+
+    const handleOutsideToolbarPress = (event) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        topToolbarRef.current &&
+        !topToolbarRef.current.contains(target)
+      ) {
+        setIsTopToolbarVisible(false);
+        setHighlightMenuOpen(false);
+        setColorMenuOpen(false);
+        setShapesMenuOpen(false);
+        setClausesMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideToolbarPress);
+    return () => document.removeEventListener("mousedown", handleOutsideToolbarPress);
+  }, [isTopToolbarVisible]);
+
+  useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setIsTopToolbarVisible(false);
