@@ -1300,9 +1300,22 @@ export default function EmployeeDirectoryPanel({
               </h4>
             </div>
           </div>
-          <div className="text-xs text-slate-300 flex items-center gap-2 shrink-0 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/60">
-            <Mail size={13} className="text-emerald-400 shrink-0" />
-            <span className="font-mono text-[11px] text-slate-200">{assignedHrForOpenedEntity.email}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="text-xs text-slate-300 flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/60">
+              <Mail size={13} className="text-emerald-400 shrink-0" />
+              <span className="font-mono text-[11px] text-slate-200">{assignedHrForOpenedEntity.email}</span>
+            </div>
+            {(canManageProfiles || (currentEmail && (assignedHrForOpenedEntity.email || "").toLowerCase().trim() === currentEmail.toLowerCase().trim())) && (
+              <button
+                type="button"
+                onClick={() => handleOpenEdit(assignedHrForOpenedEntity)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-2xs transition cursor-pointer"
+                title="Edit / Update Assigned HR Profile"
+              >
+                <Edit3 size={12} />
+                <span>Edit Profile</span>
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -1411,7 +1424,11 @@ export default function EmployeeDirectoryPanel({
 
                 <div className="p-3 sm:p-3.5 pb-2.5 space-y-2 bg-white">
                   <div className={`flex items-end justify-between gap-2 ${hasCover ? "-mt-6" : ""}`}>
-                    <div className="relative shrink-0">
+                    <div
+                      onClick={() => (canManageProfiles || isCurrentUser) && handleOpenEdit(prof)}
+                      className={`relative shrink-0 ${(canManageProfiles || isCurrentUser) ? "cursor-pointer hover:opacity-90 transition" : ""}`}
+                      title={(canManageProfiles || isCurrentUser) ? `Click to view / edit ${displayName}` : undefined}
+                    >
                       {avatarUrl ? (
                         <img
                           src={avatarUrl}
@@ -1466,7 +1483,11 @@ export default function EmployeeDirectoryPanel({
                   </div>
 
                   <div className="min-w-0 pt-0.5">
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight truncate flex items-center gap-1.5" title={displayName}>
+                    <h4
+                      onClick={() => (canManageProfiles || isCurrentUser) && handleOpenEdit(prof)}
+                      className={`text-xs sm:text-sm font-bold text-slate-900 tracking-tight truncate flex items-center gap-1.5 ${(canManageProfiles || isCurrentUser) ? "cursor-pointer hover:text-emerald-700 transition" : ""}`}
+                      title={(canManageProfiles || isCurrentUser) ? `Click to view / edit ${displayName}'s profile` : displayName}
+                    >
                       <span className="truncate">{displayName}</span>
                       {isCurrentUser && (
                         <span className="text-[8px] font-black uppercase text-emerald-700 bg-emerald-100 px-1 py-0.2 rounded border border-emerald-200 shrink-0">
@@ -1494,9 +1515,13 @@ export default function EmployeeDirectoryPanel({
                       <MapPin size={12} className="text-emerald-600 shrink-0" />
                       <span className="truncate">{branch}</span>
                     </p>
-                    <p className="text-slate-600 truncate flex items-center gap-1.5 font-medium">
+                    <p
+                      onClick={() => (canManageProfiles || isCurrentUser) && handleOpenEdit(prof)}
+                      className={`text-slate-600 truncate flex items-center gap-1.5 font-medium ${(canManageProfiles || isCurrentUser) ? "cursor-pointer hover:text-emerald-700 transition" : ""}`}
+                      title={(canManageProfiles || isCurrentUser) ? "Click to edit birthday & employee details" : undefined}
+                    >
                       <Cake size={12} className="text-rose-500 shrink-0" />
-                      <span className="truncate">Birthday: <strong className={prof.birthday || prof.birthdate || prof.metadata?.birthday ? "text-slate-800" : "text-slate-400 font-normal italic"}>{prof.birthday || prof.birthdate || prof.metadata?.birthday || "Not set (Click Edit)"}</strong></span>
+                      <span className="truncate">Birthday: <strong className={prof.birthday || prof.birthdate || prof.metadata?.birthday ? "text-slate-800" : "text-emerald-600 font-semibold underline decoration-dotted underline-offset-2"}>{prof.birthday || prof.birthdate || prof.metadata?.birthday || "Not set (Click Edit)"}</strong></span>
                     </p>
                     {requirementsCount > 0 && (
                       <div className="pt-0.5 flex items-center gap-1.5">
@@ -1566,18 +1591,18 @@ export default function EmployeeDirectoryPanel({
                   ) : <div />}
 
                   <div className="flex items-center gap-1">
-                    {canManageProfiles && !isProfAssignedHr && (
+                    {(canManageProfiles || isCurrentUser) && (
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(prof)}
-                        title="Edit Profile"
+                        title={isCurrentUser ? "Edit / Update Your Profile" : "Edit Profile"}
                         className="p-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50/50 transition cursor-pointer"
                       >
                         <Edit3 size={12} />
                       </button>
                     )}
 
-                    {isLoginEnabled && !isProfAssignedHr && (
+                    {isLoginEnabled && !isProfAssignedHr && !isCurrentUser && (
                       <button
                         type="button"
                         onClick={() => setInviteEmployee(prof)}
@@ -1589,7 +1614,7 @@ export default function EmployeeDirectoryPanel({
                       </button>
                     )}
 
-                    {canManageProfiles && !isProfAssignedHr && (
+                    {canManageProfiles && !isProfAssignedHr && !isCurrentUser && (
                       <button
                         type="button"
                         onClick={() => handleDeleteEmployee(prof)}
@@ -1776,18 +1801,18 @@ export default function EmployeeDirectoryPanel({
                             </button>
                           ) : null}
 
-                          {canManageProfiles && !isProfAssignedHr && (
+                          {(canManageProfiles || isCurrentUser) && (
                             <button
                               type="button"
                               onClick={() => handleOpenEdit(prof)}
-                              title="Edit employee profile"
+                              title={isCurrentUser ? "Edit / Update Your Profile" : "Edit employee profile"}
                               className="p-1 rounded-md border border-slate-200 bg-white text-slate-500 hover:text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50 transition cursor-pointer"
                             >
                               <Edit3 size={11} />
                             </button>
                           )}
 
-                          {isLoginEnabled && !isProfAssignedHr && (
+                          {isLoginEnabled && !isProfAssignedHr && !isCurrentUser && (
                             <button
                               type="button"
                               onClick={() => setInviteEmployee(prof)}
@@ -1798,7 +1823,7 @@ export default function EmployeeDirectoryPanel({
                             </button>
                           )}
 
-                          {canManageProfiles && !isProfAssignedHr && (
+                          {canManageProfiles && !isProfAssignedHr && !isCurrentUser && (
                             <button
                               type="button"
                               onClick={() => handleDeleteEmployee(prof)}
