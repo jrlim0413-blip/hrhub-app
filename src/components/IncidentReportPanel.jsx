@@ -8797,7 +8797,7 @@ export default function IncidentReportPanel({
       {confirmDialog.isOpen && (
         <div className="fixed inset-0 z-[95] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
           <div
-            className="relative bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col"
+            className="relative bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col"
             role="dialog"
             aria-modal="true"
           >
@@ -8863,7 +8863,7 @@ export default function IncidentReportPanel({
                     </h3>
 
                     {confirmDialog.subtitle && (
-                      <p className="text-xs text-slate-400 truncate">
+                      <p className="text-xs text-slate-400">
                         {confirmDialog.subtitle}
                       </p>
                     )}
@@ -8958,7 +8958,7 @@ export default function IncidentReportPanel({
                     }
                   }}
                   disabled={confirmDialog.isProcessing}
-                  className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-black transition cursor-pointer inline-flex items-center justify-center gap-2 shadow-md active:scale-95 disabled:opacity-60 text-white ${
+                  className={`flex-1 sm:flex-none whitespace-nowrap px-5 py-2.5 rounded-xl text-xs font-black transition cursor-pointer inline-flex items-center justify-center gap-2 shadow-md active:scale-95 disabled:opacity-60 text-white ${
                     confirmDialog.confirmVariant === "danger"
                       ? "bg-rose-600 hover:bg-rose-700 shadow-rose-600/25"
                       : confirmDialog.confirmVariant === "emerald"
