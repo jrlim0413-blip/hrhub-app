@@ -670,6 +670,7 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
   const [leaveEntryTypeFilter, setLeaveEntryTypeFilter] = useState("ALL");
   const [leaveEmployeeFilter, setLeaveEmployeeFilter] = useState("");
   const [leaveFormModal, setLeaveFormModal] = useState(null);
+  const [preOcrLeaveModal, setPreOcrLeaveModal] = useState(null);
 
   const activeCompanyObj = useMemo(() => resolveCompanyEntity(selectedCompanyId), [selectedCompanyId]);
 
@@ -1088,7 +1089,7 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
     }
   };
 
-  const handleFileSelected = async (file, preferredSheet = "") => {
+  const executeFileParse = async (file, preferredSheet = "") => {
     if (!file) return;
     setIsParsing(true);
     setParseError("");
@@ -1123,6 +1124,137 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
     } finally {
       setIsParsing(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleFileSelected = (file, preferredSheet = "") => {
+    if (!file) return;
+    setPreOcrLeaveModal({
+      file,
+      preferredSheet,
+      step: "ask",
+      deductions: [
+        {
+          id: `ded-${Date.now()}`,
+          employeeName: "",
+          leaveType: LEAVE_CATEGORIES[0],
+          daysUsed: ""
+        }
+      ],
+      errorMessage: "",
+      isSubmitting: false
+    });
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleConfirmPreOcrLeaveDeduction = async (e) => {
+    e?.preventDefault();
+    if (!preOcrLeaveModal) return;
+
+    const rows = preOcrLeaveModal.deductions || [];
+    if (rows.length === 0) {
+      setPreOcrLeaveModal((prev) => ({
+        ...prev,
+        errorMessage: "Please select at least one employee or choose 'No Leave Credits Used'."
+      }));
+      return;
+    }
+
+    const totalRequestedByEmp = new Map();
+    for (const row of rows) {
+      const empName = String(row.employeeName || "").trim();
+      if (!empName) {
+        setPreOcrLeaveModal((prev) => ({
+          ...prev,
+          errorMessage: "Please select the employee name for each leave deduction row."
+        }));
+        return;
+      }
+
+      const days = Number(row.daysUsed || 0);
+      if (!Number.isFinite(days) || days <= 0) {
+        setPreOcrLeaveModal((prev) => ({
+          ...prev,
+          errorMessage: `Please enter valid leave credits used (> 0) for ${empName}.`
+        }));
+        return;
+      }
+
+      const empKey = empName.toUpperCase();
+      const empSummary = leaveSummaryByEmpKey.get(empKey) || null;
+      if (!empSummary || Number(empSummary.creditsTotal || 0) <= 0) {
+        setPreOcrLeaveModal((prev) => ({
+          ...prev,
+          errorMessage: `No Leave Credits have been added or saved yet for ${empName} in Leave Records. Please add their Leave Credits first before deducting.`
+        }));
+        return;
+      }
+
+      if (Number(empSummary.remainingDays || 0) <= 0) {
+        setPreOcrLeaveModal((prev) => ({
+          ...prev,
+          errorMessage: `Leave Credits for ${empName} are already exhausted (0 remaining out of ${formatLeaveDays(empSummary.creditsTotal)} total credits).`
+        }));
+        return;
+      }
+
+      const runningTotal = (totalRequestedByEmp.get(empKey) || 0) + days;
+      if (runningTotal > Number(empSummary.remainingDays || 0)) {
+        setPreOcrLeaveModal((prev) => ({
+          ...prev,
+          errorMessage: `Insufficient Leave Credits for ${empName}. Requested ${formatLeaveDays(runningTotal)} day(s), but only ${formatLeaveDays(empSummary.remainingDays)} day(s) remaining.`
+        }));
+        return;
+      }
+      totalRequestedByEmp.set(empKey, runningTotal);
+    }
+
+    setPreOcrLeaveModal((prev) => ({ ...prev, isSubmitting: true, errorMessage: "" }));
+    try {
+      const compObj = resolveCompanyEntity(selectedCompanyId);
+      const effectiveDate = payDate || new Date().toISOString().split("T")[0];
+      let latestEntries = leaveEntries;
+
+      for (const row of rows) {
+        const empName = String(row.employeeName || "").trim();
+        const empCandidate = employeeSuggestionDirectory.find(
+          (c) => String(c.employeeName || "").trim().toUpperCase() === empName.toUpperCase()
+        );
+        const res = await saveLeaveRecordToDb(
+          {
+            employeeName: empName,
+            employeeId: empCandidate?.employeeId || "",
+            position: empCandidate?.position || "",
+            department: empCandidate?.department || branchLocation || "",
+            companyId: empCandidate?.companyId || compObj.id,
+            companyName: resolveCompanyEntity(empCandidate?.companyId || compObj.id).name,
+            entryType: "leave_used",
+            leaveType: row.leaveType || LEAVE_CATEGORIES[0],
+            days: Number(row.daysUsed),
+            startDate: effectiveDate,
+            endDate: effectiveDate,
+            status: "Approved",
+            creditYear: Number(String(effectiveDate).slice(0, 4)) || new Date().getFullYear(),
+            reason: `Auto-deducted during Payroll Upload / OCR Scan (${preOcrLeaveModal.file?.name || "Payroll File"})`
+          },
+          currentUser
+        );
+        if (Array.isArray(res?.entries)) {
+          latestEntries = res.entries;
+        }
+      }
+
+      setLeaveEntries(latestEntries);
+      const { file, preferredSheet } = preOcrLeaveModal;
+      setPreOcrLeaveModal(null);
+      showToast(`Leave credits deducted for ${rows.length} employee(s). Proceeding to upload & OCR scan...`);
+      await executeFileParse(file, preferredSheet);
+    } catch (err) {
+      setPreOcrLeaveModal((prev) => ({
+        ...prev,
+        isSubmitting: false,
+        errorMessage: err?.message || "Failed to deduct leave credits. Please try again."
+      }));
     }
   };
 
@@ -6247,6 +6379,339 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
           </div>
         );
       })()}
+
+      {preOcrLeaveModal && (
+        <div className="fixed inset-0 z-[95] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col">
+            <div className="bg-slate-950 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                  <Calendar size={20} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-400">
+                    Pre-Upload &amp; OCR Leave Credits Check
+                  </p>
+                  <h3 className="text-sm sm:text-base font-black text-white truncate">
+                    {preOcrLeaveModal.file?.name || "Payroll / Payslip Document"}
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreOcrLeaveModal(null)}
+                disabled={preOcrLeaveModal.isSubmitting}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer disabled:opacity-40"
+                title="Cancel Upload"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {preOcrLeaveModal.step === "ask" ? (
+              <div className="p-6 space-y-5">
+                <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
+                  <h4 className="text-sm font-black text-slate-900">
+                    May nagamit ba na Leave Credits bago i-upload at i-scan sa OCR?
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Kung may empleyadong gumamit ng Leave Credits sa payroll period na ito, maaari mo nang piliin ang pangalan at bilang ng araw upang awtomatikong mabawas ito sa <strong>Leave Records</strong> bago mag-scan ang OCR.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const { file, preferredSheet } = preOcrLeaveModal;
+                      setPreOcrLeaveModal(null);
+                      executeFileParse(file, preferredSheet);
+                    }}
+                    className="p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 text-left transition cursor-pointer group space-y-1"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-slate-900 group-hover:text-emerald-800">
+                        Wala (No Leave Used)
+                      </span>
+                      <CheckCircle2 size={16} className="text-emerald-600" />
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      Diretso agad sa upload at OCR scanning nang walang bawas sa Leave Records.
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreOcrLeaveModal((prev) => ({
+                        ...prev,
+                        step: "deduct",
+                        errorMessage: ""
+                      }))
+                    }
+                    className="p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 hover:border-indigo-500 hover:bg-indigo-50 text-left transition cursor-pointer group space-y-1"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black text-indigo-950">
+                        Meron (Deduct Leave Credits)
+                      </span>
+                      <Calendar size={16} className="text-indigo-600" />
+                    </div>
+                    <p className="text-[11px] text-indigo-700">
+                      Piliin ang employee at ilagay kung ilang leave credits ang nagamit para awtomatikong mabawas.
+                    </p>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleConfirmPreOcrLeaveDeduction} className="flex flex-col">
+                <div className="p-6 space-y-4 max-h-[62vh] overflow-y-auto">
+                  {preOcrLeaveModal.errorMessage && (
+                    <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5">
+                      <AlertTriangle size={16} className="text-rose-600 shrink-0 mt-0.5" />
+                      <span className="font-bold leading-relaxed">{preOcrLeaveModal.errorMessage}</span>
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    {preOcrLeaveModal.deductions.map((row, idx) => {
+                      const empName = String(row.employeeName || "").trim();
+                      const empKey = empName.toUpperCase();
+                      const empLeave = empKey ? leaveSummaryByEmpKey.get(empKey) || null : null;
+                      const requested = Number(row.daysUsed || 0);
+                      const hasCreditsSaved = Boolean(empLeave && Number(empLeave.creditsTotal || 0) > 0);
+                      const remaining = Number(empLeave?.remainingDays || 0);
+                      const isExhausted = hasCreditsSaved && remaining <= 0;
+                      const isInsufficient = hasCreditsSaved && remaining > 0 && requested > remaining;
+
+                      return (
+                        <div key={row.id} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">
+                              Employee #{idx + 1}
+                            </span>
+                            {preOcrLeaveModal.deductions.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreOcrLeaveModal((prev) => ({
+                                    ...prev,
+                                    deductions: prev.deductions.filter((d) => d.id !== row.id),
+                                    errorMessage: ""
+                                  }))
+                                }
+                                className="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <div className="sm:col-span-5 space-y-1">
+                              <label className="block text-[11px] font-bold text-slate-700">Employee Name *</label>
+                              <select
+                                value={row.employeeName}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setPreOcrLeaveModal((prev) => ({
+                                    ...prev,
+                                    errorMessage: "",
+                                    deductions: prev.deductions.map((d) =>
+                                      d.id === row.id ? { ...d, employeeName: val } : d
+                                    )
+                                  }));
+                                }}
+                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none cursor-pointer"
+                              >
+                                <option value="">-- Select Employee --</option>
+                                {employeeSuggestionDirectory.map((cand) => {
+                                  const candLeave = leaveSummaryByEmpKey.get(cand.employeeName.toUpperCase());
+                                  const statusHint = !candLeave || candLeave.creditsTotal <= 0
+                                    ? "(No Saved Credits)"
+                                    : candLeave.remainingDays <= 0
+                                    ? "(0 Left - Exhausted)"
+                                    : `(${formatLeaveDays(candLeave.remainingDays)} Left)`;
+                                  return (
+                                    <option key={cand.employeeName} value={cand.employeeName}>
+                                      {cand.employeeName} {statusHint}
+                                    </option>
+                                  );
+                                })}
+                              </select>
+                            </div>
+
+                            <div className="sm:col-span-4 space-y-1">
+                              <label className="block text-[11px] font-bold text-slate-700">Leave Type</label>
+                              <select
+                                value={row.leaveType}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setPreOcrLeaveModal((prev) => ({
+                                    ...prev,
+                                    deductions: prev.deductions.map((d) =>
+                                      d.id === row.id ? { ...d, leaveType: val } : d
+                                    )
+                                  }));
+                                }}
+                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none cursor-pointer"
+                              >
+                                {LEAVE_CATEGORIES.map((cat) => (
+                                  <option key={cat} value={cat}>{cat}</option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div className="sm:col-span-3 space-y-1">
+                              <label className="block text-[11px] font-bold text-slate-700">Credits Used *</label>
+                              <input
+                                type="number"
+                                min="0.25"
+                                step="0.25"
+                                value={row.daysUsed}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setPreOcrLeaveModal((prev) => ({
+                                    ...prev,
+                                    errorMessage: "",
+                                    deductions: prev.deductions.map((d) =>
+                                      d.id === row.id ? { ...d, daysUsed: val } : d
+                                    )
+                                  }));
+                                }}
+                                placeholder="e.g. 1"
+                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 focus:border-indigo-500 focus:outline-none"
+                              />
+                            </div>
+                          </div>
+
+                          {empName && (
+                            !hasCreditsSaved ? (
+                              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-semibold">
+                                  ⚠️ Ang employee na si <strong>{empName}</strong> ay wala pang naka-add o naka-save na Leave Credits sa Leave Records.
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const cand = employeeSuggestionDirectory.find(
+                                      (c) => c.employeeName.toUpperCase() === empKey
+                                    );
+                                    setLeaveFormModal({
+                                      employeeName: empName,
+                                      employeeId: cand?.employeeId || "",
+                                      position: cand?.position || "",
+                                      department: cand?.department || branchLocation || "",
+                                      companyId: cand?.companyId || selectedCompanyId,
+                                      entryType: "credit_grant",
+                                      leaveType: LEAVE_CATEGORIES[0],
+                                      days: 5,
+                                      startDate: new Date().toISOString().split("T")[0],
+                                      endDate: new Date().toISOString().split("T")[0],
+                                      status: "Approved",
+                                      creditYear: new Date().getFullYear(),
+                                      reason: "Annual Leave Credit Allocation"
+                                    });
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] transition cursor-pointer shrink-0"
+                                >
+                                  + Add Leave Credits
+                                </button>
+                              </div>
+                            ) : isExhausted ? (
+                              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-[11px] font-semibold">
+                                🚫 Ubos na ang Leave Credits ni <strong>{empName}</strong> (0 natitira mula sa {formatLeaveDays(empLeave.creditsTotal)} total credits).
+                              </div>
+                            ) : isInsufficient ? (
+                              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-[11px] font-semibold">
+                                ⚠️ Hindi sapat ang Leave Credits ni <strong>{empName}</strong>. {formatLeaveDays(remaining)} day(s) na lang ang natitira.
+                              </div>
+                            ) : (
+                              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-semibold flex items-center justify-between gap-2">
+                                <span>
+                                  ✓ Available Leave Credits: <strong>{formatLeaveDays(remaining)} day(s)</strong> (out of {formatLeaveDays(empLeave.creditsTotal)})
+                                </span>
+                                {requested > 0 && (
+                                  <span className="font-mono font-bold text-emerald-800">
+                                    After Deduction: {formatLeaveDays(Math.max(0, remaining - requested))} day(s)
+                                  </span>
+                                )}
+                              </div>
+                            )
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreOcrLeaveModal((prev) => ({
+                        ...prev,
+                        deductions: [
+                          ...prev.deductions,
+                          {
+                            id: `ded-${Date.now()}-${prev.deductions.length}`,
+                            employeeName: "",
+                            leaveType: LEAVE_CATEGORIES[0],
+                            daysUsed: ""
+                          }
+                        ]
+                      }))
+                    }
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl border border-indigo-200 transition cursor-pointer"
+                  >
+                    <Plus size={14} />
+                    <span>Add Another Employee</span>
+                  </button>
+                </div>
+
+                <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreOcrLeaveModal((prev) => ({ ...prev, step: "ask", errorMessage: "" }))
+                    }
+                    disabled={preOcrLeaveModal.isSubmitting}
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"
+                  >
+                    ← Back
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPreOcrLeaveModal(null)}
+                      disabled={preOcrLeaveModal.isSubmitting}
+                      className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={preOcrLeaveModal.isSubmitting}
+                      className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md transition cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
+                    >
+                      {preOcrLeaveModal.isSubmitting ? (
+                        <>
+                          <RefreshCw size={14} className="animate-spin" />
+                          <span>Deducting &amp; Scanning...</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 size={14} />
+                          <span>Deduct Credits &amp; Proceed to OCR Scan</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
