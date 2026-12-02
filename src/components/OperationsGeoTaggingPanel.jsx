@@ -9,7 +9,7 @@ import {
   MoveRight, Navigation2, Crosshair, ListFilter, ArrowLeft,
   Bus, Factory, Warehouse, Users, Clock, Sparkles, Copy,
   Store, Phone, Wifi, Smartphone, Cloud, Ruler, Scale, CircleDollarSign, TrendingUp,
-  Volume2, VolumeX
+  Volume2, VolumeX, ChevronUp, ChevronDown
 } from "lucide-react";
 
 import {
@@ -1230,12 +1230,16 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
     }
   });
   const [isAutoFollowCamera, setIsAutoFollowCamera] = useState(true);
+  const [isNavCardMinimized, setIsNavCardMinimized] = useState(false);
+  const [isCompassHeadingUp, setIsCompassHeadingUp] = useState(false);
+  const [navHeadingDeg, setNavHeadingDeg] = useState(0);
   const [isOfflineRouteReady, setIsOfflineRouteReady] = useState(false);
   const [isDeviceOnline, setIsDeviceOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true
   );
   const trafficTileLayerRef = useRef(null);
   const navVehicleMarkerRef = useRef(null);
+  const navRoutePolylinesRef = useRef([]);
   const navHeadingRef = useRef(0);
   const lastKnownUserCoordsRef = useRef(null);
   const isAutoFollowCameraRef = useRef(true);
@@ -2573,12 +2577,15 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
     setIsAutoFollowCamera(true);
     setIsOfflineRouteReady(false);
     setNavErrorNotice("");
+    setIsNavCardMinimized(false);
+    setIsCompassHeadingUp(false);
+    navRoutePolylinesRef.current = [];
     if (navRouteGroupRef.current) {
       navRouteGroupRef.current.clearLayers();
     }
   }, [stopLiveGpsWatch]);
 
-  const recenterOnNavVehicle = useCallback((coordsOverride = null, zoomLevel = 18) => {
+  const recenterOnNavVehicle = useCallback((coordsOverride = null, zoomLevel = 18, minimizeCard = true) => {
     const map = leafletMapRef.current;
     const targetCoords =
       coordsOverride ||
@@ -2588,6 +2595,9 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
 
     setIsAutoFollowCamera(true);
     isAutoFollowCameraRef.current = true;
+    if (minimizeCard) {
+      setIsNavCardMinimized(true);
+    }
     isProgrammaticMapMoveRef.current = true;
     try {
       map.flyTo(targetCoords, zoomLevel, { animate: true, duration: 0.65 });
@@ -2635,8 +2645,9 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
     const nextPt = coordinates[Math.min(2, coordinates.length - 1)] || targetBooth?.coords;
     const initialHeading = calculateBearingDeg(startCoords, nextPt);
     navHeadingRef.current = initialHeading;
+    setNavHeadingDeg(initialHeading);
 
-    window.L.polyline(coordinates, {
+    const outerLine = window.L.polyline(coordinates, {
       color: outerColor,
       weight: 12,
       opacity: 0.45,
@@ -2644,7 +2655,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
       lineJoin: "round"
     }).addTo(navGroup);
 
-    window.L.polyline(coordinates, {
+    const borderLine = window.L.polyline(coordinates, {
       color: borderColor,
       weight: 8,
       opacity: 0.92,
@@ -2652,7 +2663,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
       lineJoin: "round"
     }).addTo(navGroup);
 
-    window.L.polyline(coordinates, {
+    const coreLine = window.L.polyline(coordinates, {
       color: coreColor,
       weight: 5,
       opacity: 1,
@@ -2660,7 +2671,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
       lineJoin: "round"
     }).addTo(navGroup);
 
-    window.L.polyline(coordinates, {
+    const flowLine = window.L.polyline(coordinates, {
       color: "#ffffff",
       weight: 2.5,
       opacity: 0.9,
@@ -2668,6 +2679,8 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
       lineCap: "round",
       className: "nav-route-flow-line"
     }).addTo(navGroup);
+
+    navRoutePolylinesRef.current = [outerLine, borderLine, coreLine, flowLine];
 
     const vehicleLabel = isLiveGps
       ? (typeof navigator !== "undefined" && !navigator.onLine ? "📡 Offline GPS" : "📍 Live GPS")
@@ -2860,6 +2873,19 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
         }
         prevPosCoords = liveCoords;
         navHeadingRef.current = heading;
+        setNavHeadingDeg(heading);
+
+        // Trim already-traveled route behind the live GPS position so only the path ahead remains visible
+        if (navRoutePolylinesRef.current.length > 0 && route.coordinates.length >= 2) {
+          const remainingCoords = [liveCoords, ...route.coordinates.slice(progress.nearestIdx + 1)];
+          if (remainingCoords.length >= 2) {
+            navRoutePolylinesRef.current.forEach((line) => {
+              try {
+                line.setLatLngs(remainingCoords);
+              } catch { }
+            });
+          }
+        }
 
         if (navVehicleMarkerRef.current && window.L) {
           navVehicleMarkerRef.current.setLatLng(liveCoords);
@@ -4492,8 +4518,65 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
           <div className={`${isNavFocusMode ? "h-[calc(100vh-110px)] min-h-[640px]" : "h-[720px] md:h-[780px]"} rounded-3xl overflow-hidden border border-slate-800 shadow-2xl flex flex-col relative bg-slate-950 text-white font-sans select-none transition-all duration-200`}>
             <div
               ref={mapContainerRef}
+              style={
+                isCompassHeadingUp && isNavFocusMode
+                  ? {
+                      transform: `rotate(${-Math.round(navHeadingDeg)}deg) scale(1.42)`,
+                      transition: "transform 0.45s ease-out"
+                    }
+                  : { transition: "transform 0.35s ease-out" }
+              }
               className="absolute inset-0 w-full h-full bg-slate-950 z-0 cursor-crosshair"
             />
+
+            {isNavFocusMode && (
+              <button
+                type="button"
+                onClick={() => setIsCompassHeadingUp((prev) => !prev)}
+                title={
+                  isCompassHeadingUp
+                    ? "Compass Heading-Up Active (Click to switch to North-Up)"
+                    : "North-Up Active (Click to rotate map by Compass Heading)"
+                }
+                className={`absolute top-20 sm:top-24 right-3 z-40 w-14 h-14 sm:w-16 sm:h-16 rounded-full border shadow-2xl flex items-center justify-center cursor-pointer transition backdrop-blur-md ${
+                  isCompassHeadingUp
+                    ? "bg-slate-950/90 border-sky-400 ring-2 ring-sky-400/40"
+                    : "bg-slate-950/85 border-slate-700 hover:border-sky-400"
+                }`}
+              >
+                <div
+                  className="relative w-full h-full flex items-center justify-center transition-transform duration-300"
+                  style={{
+                    transform: isCompassHeadingUp
+                      ? `rotate(${-Math.round(navHeadingDeg)}deg)`
+                      : "rotate(0deg)"
+                  }}
+                >
+                  <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-black text-rose-400 leading-none">
+                    N
+                  </span>
+                  <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[8px] font-bold text-slate-300 leading-none">
+                    E
+                  </span>
+                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[8px] font-bold text-slate-300 leading-none">
+                    S
+                  </span>
+                  <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[8px] font-bold text-slate-300 leading-none">
+                    W
+                  </span>
+                </div>
+                <div
+                  className="absolute inset-0 flex items-center justify-center pointer-events-none transition-transform duration-300"
+                  style={{
+                    transform: isCompassHeadingUp
+                      ? "rotate(0deg)"
+                      : `rotate(${Math.round(navHeadingDeg)}deg)`
+                  }}
+                >
+                  <Navigation2 size={16} className="text-sky-400 fill-sky-400" />
+                </div>
+              </button>
+            )}
 
             {!leafletLoaded && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-300 gap-3 z-30">
@@ -4717,11 +4800,65 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
             )}
 
             {(activeNavRoute || focusedBooth?.booth) && !measuredPair && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl bg-slate-950/95 backdrop-blur-xl border border-sky-500/60 rounded-2xl shadow-2xl p-3 px-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
+              isNavCardMinimized && activeNavRoute ? (
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-[95vw] bg-slate-950/95 backdrop-blur-xl border border-sky-500/60 rounded-full shadow-2xl px-3 py-1.5 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Navigation size={14} className="text-sky-400 shrink-0" />
+                    <span className="text-xs font-black text-sky-300 whitespace-nowrap">
+                      {formatNavDuration(activeNavRoute.durationSec)}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-300 whitespace-nowrap">
+                      • {formatNavDistance(activeNavRoute.distanceMeters)}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => recenterOnNavVehicle(null, 18, true)}
+                    className="px-2 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-sky-300 text-[10px] font-bold border border-slate-700 transition cursor-pointer flex items-center gap-1 shrink-0"
+                    title="Re-center on live location"
+                  >
+                    <Crosshair size={11} />
+                    <span className="hidden xs:inline">Re-center</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsCompassHeadingUp((prev) => !prev)}
+                    className={`px-2 py-1 rounded-full text-[10px] font-bold border transition cursor-pointer flex items-center gap-1 shrink-0 ${
+                      isCompassHeadingUp
+                        ? "bg-sky-600 text-white border-sky-400"
+                        : "bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700"
+                    }`}
+                    title="Toggle Compass Heading-Up (N/S/E/W)"
+                  >
+                    <Compass size={11} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsNavCardMinimized(false)}
+                    className="p-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer shrink-0"
+                    title="Expand navigation controls"
+                  >
+                    <ChevronUp size={13} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleClearNavRoute}
+                    className="p-1 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white transition cursor-pointer shrink-0"
+                    title="End Navigation Route"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              ) : (
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] sm:w-auto sm:min-w-[440px] max-w-lg bg-slate-950/95 backdrop-blur-xl border border-sky-500/60 rounded-2xl shadow-2xl p-2.5 sm:p-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
                 {activeNavRoute ? (
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-slate-800/90">
-                      <div className="flex items-center gap-1 bg-slate-900 p-0.5 rounded-xl border border-slate-800">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-1.5 flex-wrap pb-1.5 border-b border-slate-800/90">
+                      <div className="flex items-center gap-0.5 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
                         {[
                           { id: "motor", label: "🏍️ Motor" },
                           { id: "car", label: "🚗 Car" },
@@ -4731,7 +4868,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                             key={v.id}
                             type="button"
                             onClick={() => setNavVehicleType(v.id)}
-                            className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer ${navVehicleType === v.id
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition cursor-pointer ${navVehicleType === v.id
                                 ? "bg-blue-600 text-white shadow-xs"
                                 : "text-slate-400 hover:text-white"
                               }`}
@@ -4741,90 +4878,114 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                         ))}
                       </div>
 
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="flex items-center gap-1 flex-wrap">
                         {!isDeviceOnline ? (
-                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
-                            📡 Offline GPS Active
+                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                            📡 Offline
                           </span>
                         ) : isOfflineRouteReady ? (
-                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hidden sm:inline">
                             ✓ Offline Ready
                           </span>
                         ) : null}
 
                         <button
                           type="button"
-                          onClick={() => (isAutoFollowCamera ? showNavRouteOverview() : recenterOnNavVehicle(null, 18))}
-                          className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[10.5px] font-bold border border-slate-700 transition cursor-pointer flex items-center gap-1"
-                          title={isAutoFollowCamera ? "Zoom out to see full route" : "Zoom in (18x) on your vehicle"}
+                          onClick={() => setIsCompassHeadingUp((prev) => !prev)}
+                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border transition cursor-pointer flex items-center gap-1 ${
+                            isCompassHeadingUp
+                              ? "bg-sky-600 text-white border-sky-400"
+                              : "bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700"
+                          }`}
+                          title="Set map to Compass Heading-Up (N/S/E/W)"
+                        >
+                          <Compass size={11} />
+                          <span>Compass</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => (isAutoFollowCamera ? showNavRouteOverview() : recenterOnNavVehicle(null, 18, true))}
+                          className="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[10px] font-bold border border-slate-700 transition cursor-pointer flex items-center gap-1"
+                          title={isAutoFollowCamera ? "Zoom out to see full route" : "Re-center & minimize"}
                         >
                           <Crosshair size={11} />
                           <span>{isAutoFollowCamera ? "Overview" : "Re-center"}</span>
                         </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setIsNavCardMinimized(true)}
+                          className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+                          title="Minimize navigation bar"
+                        >
+                          <ChevronDown size={12} />
+                        </button>
                       </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-10 h-10 rounded-xl text-white flex items-center justify-center shadow-lg shrink-0 ${activeNavRoute.traffic?.level === "heavy"
-                            ? "bg-gradient-to-br from-rose-600 to-red-500 shadow-rose-900/40"
-                            : activeNavRoute.traffic?.level === "moderate"
-                              ? "bg-gradient-to-br from-amber-600 to-orange-500 shadow-amber-900/40"
-                              : "bg-gradient-to-br from-blue-600 to-sky-500 shadow-blue-900/40"
-                          }`}>
-                          <Navigation size={19} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`text-base font-extrabold leading-none ${activeNavRoute.traffic?.level === "heavy"
-                                ? "text-rose-400"
-                                : activeNavRoute.traffic?.level === "moderate"
-                                  ? "text-amber-400"
-                                  : "text-sky-400"
-                              }`}>
-                              {formatNavDuration(activeNavRoute.durationSec)}
-                            </span>
-                            <span className="text-xs font-bold text-slate-300">
-                              ({formatNavDistance(activeNavRoute.distanceMeters)})
-                            </span>
-                            <span className="text-[10.5px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                              ETA {formatNavArrivalClock(activeNavRoute.durationSec)}
-                            </span>
-                            {activeNavRoute.traffic?.delaySec >= 60 && (
-                              <span className="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
-                                +{Math.round(activeNavRoute.traffic.delaySec / 60)}m traffic
-                              </span>
-                            )}
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className={`w-8 h-8 rounded-lg text-white flex items-center justify-center shadow-md shrink-0 ${activeNavRoute.traffic?.level === "heavy"
+                              ? "bg-gradient-to-br from-rose-600 to-red-500"
+                              : activeNavRoute.traffic?.level === "moderate"
+                                ? "bg-gradient-to-br from-amber-600 to-orange-500"
+                                : "bg-gradient-to-br from-blue-600 to-sky-500"
+                            }`}>
+                            <Navigation size={15} />
                           </div>
-                          <div className="text-xs font-semibold text-white truncate mt-1">
-                            To: <strong className="text-amber-300">Booth {activeNavRoute.targetBooth?.name || "001"}</strong>
-                            {activeNavRoute.agentName ? ` • ${activeNavRoute.agentName}` : ""}
-                            {activeNavRoute.targetBooth?.barangayName ? ` (Brgy. ${activeNavRoute.targetBooth.barangayName})` : ""}
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className={`text-sm font-extrabold leading-none ${activeNavRoute.traffic?.level === "heavy"
+                                  ? "text-rose-400"
+                                  : activeNavRoute.traffic?.level === "moderate"
+                                    ? "text-amber-400"
+                                    : "text-sky-400"
+                                }`}>
+                                {formatNavDuration(activeNavRoute.durationSec)}
+                              </span>
+                              <span className="text-[11px] font-bold text-slate-300">
+                                ({formatNavDistance(activeNavRoute.distanceMeters)})
+                              </span>
+                              <span className="text-[10px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 rounded-full">
+                                ETA {formatNavArrivalClock(activeNavRoute.durationSec)}
+                              </span>
+                              {activeNavRoute.traffic?.delaySec >= 60 && (
+                                <span className="text-[9.5px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.2 rounded-full">
+                                  +{Math.round(activeNavRoute.traffic.delaySec / 60)}m
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] font-semibold text-white truncate mt-0.5">
+                              To: <strong className="text-amber-300">Booth {activeNavRoute.targetBooth?.name || "001"}</strong>
+                              {activeNavRoute.agentName ? ` • ${activeNavRoute.agentName}` : ""}
+                            </div>
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                      <div className="flex items-center gap-1 flex-wrap">
                         <button
                           type="button"
                           onClick={handleToggleLiveGpsTracking}
-                          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5 border ${isLiveGpsTracking
-                              ? "bg-emerald-600 text-white border-emerald-400 shadow-md shadow-emerald-900/40"
+                          className={`px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer flex items-center gap-1 border ${isLiveGpsTracking
+                              ? "bg-emerald-600 text-white border-emerald-400"
                               : "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700"
                             }`}
-                          title="Auto-track your moving GPS position with automatic voice turns"
+                          title="Auto-track your moving GPS position"
                         >
-                          <LocateFixed size={13} className={isLiveGpsTracking ? "animate-pulse" : ""} />
-                          <span>{isLiveGpsTracking ? "Live GPS ON" : "Live GPS"}</span>
+                          <LocateFixed size={11} className={isLiveGpsTracking ? "animate-pulse" : ""} />
+                          <span>{isLiveGpsTracking ? "GPS ON" : "Live GPS"}</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => speakRouteStartSummary(activeNavRoute)}
-                          className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition cursor-pointer flex items-center gap-1"
-                          title="Replay voice summary & traffic briefing"
+                          className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold border border-slate-700 transition cursor-pointer flex items-center gap-1"
+                          title="Replay voice summary"
                         >
-                          <Volume2 size={12} className="text-sky-400" />
+                          <Volume2 size={11} className="text-sky-400" />
                           <span>Speak</span>
                         </button>
 
@@ -4832,31 +4993,31 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                           href={`https://www.google.com/maps/dir/?api=1&origin=${activeNavRoute.startCoords[0]},${activeNavRoute.startCoords[1]}&destination=${activeNavRoute.targetBooth.coords[0]},${activeNavRoute.targetBooth.coords[1]}&travelmode=driving&layer=t`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition flex items-center gap-1 shadow-md"
-                          title="Open turn-by-turn navigation & live traffic in Google Maps"
+                          className="px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold transition flex items-center gap-1"
+                          title="Open in Google Maps"
                         >
-                          <span>Google Maps</span>
-                          <ExternalLink size={11} />
+                          <span>Maps</span>
+                          <ExternalLink size={10} />
                         </a>
 
                         <a
                           href={`https://waze.com/ul?ll=${activeNavRoute.targetBooth.coords[0]},${activeNavRoute.targetBooth.coords[1]}&navigate=yes`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-extrabold transition flex items-center gap-1 shadow-md"
-                          title="Open turn-by-turn navigation & live traffic in Waze"
+                          className="px-2 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-[10px] font-extrabold transition flex items-center gap-1"
+                          title="Open in Waze"
                         >
                           <span>Waze</span>
-                          <ExternalLink size={11} />
+                          <ExternalLink size={10} />
                         </a>
 
                         <button
                           type="button"
                           onClick={handleClearNavRoute}
-                          className="px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-[11px] font-bold transition cursor-pointer flex items-center gap-1"
+                          className="ml-auto px-2 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white text-[10px] font-bold transition cursor-pointer flex items-center gap-1"
                           title="End Navigation Route"
                         >
-                          <X size={13} />
+                          <X size={11} />
                           <span>End</span>
                         </button>
                       </div>
@@ -4971,6 +5132,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                   </div>
                 )}
               </div>
+              )
             )}
 
             {!isNavFocusMode && measuringSourceKiosk && (
