@@ -170,26 +170,26 @@ export const COMPANY_LOGO_MAP = {
 export function resolveEntityLogo(companyName, fallback = null) {
   const norm = String(companyName || "").toLowerCase().trim();
   if (!norm) return fallback;
+  if (norm.includes("simcon") || norm.includes("construction")) return "/logos/SIM.png";
+  if (norm.includes("simpal") || norm.includes("sgc") || norm.includes("group of companies")) return "/logos/SGC.png";
   if (norm.includes("mc") || norm.includes("power gas") || norm.includes("mcpg")) return "/logos/mc_power_gas.png";
   if (norm.includes("5a") || norm.includes("royal gaming")) return "/logos/5A.png";
   if (norm.includes("glow") || norm.includes("glowing fortune")) return "/logos/GLOW.png";
-  if (norm.includes("imp") || norm.includes("imperial")) return "/logos/IMP.png";
-  if (norm.includes("lucky") || norm.includes("betplay") || norm.includes("lb")) return "/logos/LB.png";
-  if (norm.includes("simcon") || norm.includes("construction")) return "/logos/SIM.png";
-  if (norm.includes("simpal") || norm.includes("sgc") || norm.includes("group of companies")) return "/logos/SGC.png";
+  if (norm.includes("imperial") || /\bimp\b/.test(norm)) return "/logos/IMP.png";
+  if (norm.includes("lucky") || norm.includes("betplay") || /\blb\b/.test(norm)) return "/logos/LB.png";
   return fallback;
 }
 
 export function resolveCompanyOfficialName(companyName, fallback = "") {
   const norm = String(companyName || "").toLowerCase().trim();
   if (!norm) return String(fallback || "").toUpperCase();
-  if (norm.includes("5a") || norm.includes("royal gaming")) return "5A ROYAL GAMING OPC";
-  if (norm.includes("glow") || norm.includes("glowing fortune")) return "GLOWING FORTUNE OPC";
-  if (norm.includes("imp") || norm.includes("imperial")) return "IMPERIAL GAMING OPC";
-  if (norm.includes("lucky") || norm.includes("betplay") || norm.includes("lb")) return "LUCKY BETPLAY CORPORATION";
   if (norm.includes("simcon") || norm.includes("construction")) return "SIMPAL CONSTRUCTION (SIMCON)";
   if (norm.includes("simpal") || norm.includes("sgc") || norm.includes("group of companies")) return "SIMPAL GROUP OF COMPANIES";
   if (norm.includes("mc") || norm.includes("power gas") || norm.includes("mcpg")) return "MC POWER GAS";
+  if (norm.includes("5a") || norm.includes("royal gaming")) return "5A ROYAL GAMING OPC";
+  if (norm.includes("glow") || norm.includes("glowing fortune")) return "GLOWING FORTUNE OPC";
+  if (norm.includes("imperial") || /\bimp\b/.test(norm)) return "IMPERIAL GAMING OPC";
+  if (norm.includes("lucky") || norm.includes("betplay") || /\blb\b/.test(norm)) return "LUCKY BETPLAY CORPORATION";
   return String(companyName || fallback).toUpperCase();
 }
 
@@ -462,6 +462,16 @@ export default function IncidentReportPanel({
     return resolveUserHrRole(currentUser, profiles);
   }, [currentUser, profiles]);
 
+  const isHeadOfficeOrigin = (compName) => {
+    const norm = String(compName || "").toLowerCase().trim();
+    return norm.includes("simpal group") || norm.includes("head office") || /\bsgc\b/.test(norm);
+  };
+
+  const getIssuerVoiceSource = (report) => {
+    const comp = report?.company || report?.senderCompany || "";
+    return isHeadOfficeOrigin(comp) ? "Head Office" : "branch HR";
+  };
+
   const loggedInCompany = effectiveRole?.company || currentUser?.company || "";
 
   const getPaperLogo = (docCompany = null) => {
@@ -568,10 +578,12 @@ export default function IncidentReportPanel({
         setReports(data);
         setLastSyncedTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
 
-        const incomingCount = data.filter((r) => r.status === "SUBMITTED_TO_CENTRAL_HR").length;
+        const incomingReports = data.filter((r) => r.status === "SUBMITTED_TO_CENTRAL_HR");
+        const incomingCount = incomingReports.length;
         if (effectiveRole.isHeadOffice && prevPendingCountRef.current !== null) {
           if (incomingCount > prevPendingCountRef.current) {
-            playAiVoiceAnnouncement("New Incident Report incoming from branch HR! Awaiting Notice to Explain evaluation.");
+            const sourceLabel = getIssuerVoiceSource(incomingReports[0]);
+            playAiVoiceAnnouncement(`New Incident Report incoming from ${sourceLabel}! Awaiting Notice to Explain evaluation.`);
           }
         }
         prevPendingCountRef.current = incomingCount;
@@ -1017,7 +1029,9 @@ export default function IncidentReportPanel({
       setSelectedReport(saved || newReport);
       setIsIrViewerOpen(true);
 
-      const announcement = `Transmitted! Incident report for ${irForm.employeeName} has been officially sent from ${irForm.company} to Simpal Group of Companies Head Office for Notice to Explain evaluation.`;
+      const announcement = isHeadOfficeOrigin(irForm.company)
+        ? `Filed! Incident report for ${irForm.employeeName} has been submitted by Head Office (${irForm.company}) for Notice to Explain evaluation.`
+        : `Transmitted! Incident report for ${irForm.employeeName} has been officially sent from ${irForm.company} branch HR to Simpal Group of Companies Head Office for Notice to Explain evaluation.`;
       playAiVoiceAnnouncement(announcement);
     } catch (err) {
       console.error("Transmittal error:", err);
@@ -1816,7 +1830,8 @@ export default function IncidentReportPanel({
       setIsWarningModalOpen(false);
       setSelectedReport(updated);
       setIsWarningViewerOpen(true);
-      playAiVoiceAnnouncement(`Notice of Warning has been issued by Head Office for ${selectedReport.employeeName}. Returned to branch HR.`);
+      const originIsHo = isHeadOfficeOrigin(selectedReport.company || selectedReport.senderCompany);
+      playAiVoiceAnnouncement(`Notice of Warning has been issued by Head Office for ${selectedReport.employeeName}.${originIsHo ? " Filed under Head Office records." : " Returned to branch HR."}`);
     } catch (err) {
       console.error("Warning transmittal error:", err);
       alert("Failed to issue notice of warning. Please try again.");
@@ -2088,7 +2103,8 @@ export default function IncidentReportPanel({
       setIsAdminDecisionModalOpen(false);
       setSelectedReport(updated);
       setIsAdminDecisionViewerOpen(true);
-      playAiVoiceAnnouncement(`Decision on Administrative Case issued by Head Office for ${selectedReport.employeeName}. Returned to branch HR for serving and employee acknowledgment.`);
+      const originIsHo = isHeadOfficeOrigin(selectedReport.company || selectedReport.senderCompany);
+      playAiVoiceAnnouncement(`Decision on Administrative Case issued by Head Office for ${selectedReport.employeeName}.${originIsHo ? " Ready for Head Office serving and employee acknowledgment." : " Returned to branch HR for serving and employee acknowledgment."}`);
     } catch (err) {
       console.error("Admin decision error:", err);
       alert("Failed to promulgate decision. Please try again.");
@@ -2258,7 +2274,9 @@ export default function IncidentReportPanel({
       setIsNteDraftModalOpen(false);
       setSelectedReport(updated);
 
-      const announcement = `Approved and returned! Official Notice to Explain has been issued by Simpal Group of Companies Head Office and dispatched back to ${senderCompany} HR ${senderHrName}. Please serve the document to ${updated.employeeName}.`;
+      const announcement = isHeadOfficeOrigin(senderCompany)
+        ? `Approved! Official Notice to Explain has been issued by Simpal Group of Companies Head Office. Please serve the document to ${updated.employeeName}.`
+        : `Approved and returned! Official Notice to Explain has been issued by Simpal Group of Companies Head Office and dispatched back to ${senderCompany} branch HR ${senderHrName}. Please serve the document to ${updated.employeeName}.`;
       playAiVoiceAnnouncement(announcement);
     } catch (err) {
       console.error("NTE transmittal error:", err);
@@ -2297,7 +2315,8 @@ export default function IncidentReportPanel({
       await loadRecords();
       if (selectedReport?.id === report.id) setSelectedReport(updated);
 
-      const announcement = `Notice to Explain has been officially served to ${report.employeeName} by ${senderComp} HR. The one-working-day explanation period has commenced.`;
+      const servingSource = isHeadOfficeOrigin(senderComp) ? "Head Office" : `${senderComp} branch HR`;
+      const announcement = `Notice to Explain has been officially served to ${report.employeeName} by ${servingSource}. The one-working-day explanation period has commenced.`;
       playAiVoiceAnnouncement(announcement);
     } catch (err) {
       console.error("Serve NTE error:", err);
@@ -3177,7 +3196,9 @@ export default function IncidentReportPanel({
                                 : isPendingSgc
                                   ? "Awaiting Head Office SGC Notice to Explain issuance."
                                   : isNteIssued
-                                    ? "Notice to Explain has been issued by SGC and returned to branch HR for serving."
+                                    ? (isHeadOfficeOrigin(report.company || senderComp)
+                                      ? "Notice to Explain has been issued by Head Office for serving."
+                                      : "Notice to Explain has been issued by SGC and returned to branch HR for serving.")
                                     : isServed
                                       ? "Notice to Explain has been served to employee."
                                       : isExplanation
@@ -4986,7 +5007,9 @@ export default function IncidentReportPanel({
                 <button
                   type="button"
                   onClick={() => {
-                    const speech = `Official Incident Report for ${selectedReport.employeeName} of ${selectedReport.senderCompany || selectedReport.company}. Incident occurred on ${selectedReport.dateOfIncident || "September 24, 2026"} at ${selectedReport.branch || "Tacurong Branch"}. Transmitted to Simpal Group of Companies Head Office for Notice to Explain issuance.`;
+                    const irOriginComp = selectedReport.company || selectedReport.senderCompany;
+                    const originLabel = isHeadOfficeOrigin(irOriginComp) ? "Head Office" : `${irOriginComp} branch HR`;
+                    const speech = `Official Incident Report for ${selectedReport.employeeName} issued by ${originLabel}. Incident occurred on ${selectedReport.dateOfIncident || "September 24, 2026"} at ${selectedReport.branch || "Tacurong Branch"}. ${isHeadOfficeOrigin(irOriginComp) ? "Processed at Simpal Group of Companies Head Office for Notice to Explain issuance." : "Transmitted to Simpal Group of Companies Head Office for Notice to Explain issuance."}`;
                     playAiVoiceAnnouncement(speech);
                   }}
                   title="Listen to official document reading"
