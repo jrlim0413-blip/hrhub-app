@@ -1737,6 +1737,9 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
       const res = await saveLeaveRecordToDb(
         {
           ...leaveFormModal,
+          entryType: leaveFormModal.entryType || "credit_grant",
+          leaveType: leaveFormModal.leaveType || LEAVE_CATEGORIES[0],
+          status: leaveFormModal.status || "Approved",
           companyId: compObj.id,
           companyName: compObj.name,
           days: numDays
@@ -4077,15 +4080,6 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                   <Plus size={14} />
                   <span>Allocate Leave Credits</span>
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleOpenNewLeaveModal({ entryType: "leave_used" })}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-xs transition cursor-pointer"
-                >
-                  <Plus size={14} />
-                  <span>Record Leave Used</span>
-                </button>
               </div>
             </div>
 
@@ -4097,7 +4091,7 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                 <div>
                   <div className="font-extrabold text-emerald-950">Allocate Leave Credits</div>
                   <div className="text-[10px] text-emerald-800/80">
-                    Set each employee&apos;s annual leave entitlement (e.g. 5 Days SIL, VL, SL).
+                    Set each employee&apos;s annual leave entitlement (e.g. 5 Days SIL, 10 Days, 15 Days).
                   </div>
                 </div>
               </div>
@@ -4106,9 +4100,9 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                   2
                 </span>
                 <div>
-                  <div className="font-extrabold text-indigo-950">Record Filed Leaves Used</div>
+                  <div className="font-extrabold text-indigo-950">Auto-Deduct on Payroll Upload</div>
                   <div className="text-[10px] text-indigo-800/80">
-                    Log leave dates &amp; days taken to deduct automatically from leave credits.
+                    Leave credits used are automatically deducted when uploading Payroll / OCR.
                   </div>
                 </div>
               </div>
@@ -4119,25 +4113,12 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                 <div>
                   <div className="font-extrabold text-sky-950">Check Remaining Leaves</div>
                   <div className="text-[10px] text-sky-800/80">
-                    See exact remaining days, breakdown by leave type, and printable statements.
+                    See exact remaining days, usage history, and printable statements.
                   </div>
                 </div>
               </div>
             </div>
           </div>
-
-          {leaveErrorNotice && (
-            <DatabaseTableSetupBanner
-              title="Leave Records Table Notice"
-              tableName="employee_leave_records"
-              errorMessage={leaveErrorNotice}
-              sqlSnippet={LEAVE_TABLE_SETUP_SQL}
-              syncLabel="Sync Pending Leaves"
-              isSyncing={isSyncingLeave}
-              onSync={handleSyncLeaveToDatabase}
-              onDismiss={() => setLeaveErrorNotice("")}
-            />
-          )}
 
           <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/70">
@@ -4183,7 +4164,7 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                   No Employee Leave Records yet
                 </p>
                 <p className="text-xs text-slate-400 max-w-md mx-auto">
-                  Click <strong>Allocate Leave Credits</strong> to set an employee&apos;s starting leave entitlement (e.g., 5 Days SIL or 10 Days VL/SL), then click <strong>Record Leave Used</strong> whenever leave is filed.
+                  Click <strong>Allocate Leave Credits</strong> to set an employee&apos;s starting leave entitlement (e.g., 5 Days SIL or 10 Days). Leave deductions are applied automatically during Payroll / OCR upload.
                 </p>
               </div>
             ) : (
@@ -5748,38 +5729,7 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
         );
       })()}
 
-      {leaveFormModal && (() => {
-        const empKey = String(leaveFormModal.employeeName || "").trim().toUpperCase();
-        const existingEmpLeave = empKey ? leaveSummaryByEmpKey.get(empKey) || null : null;
-        const oldEntry = leaveFormModal.id
-          ? leaveEntries.find((x) => x.id === leaveFormModal.id) || null
-          : null;
-        const draftDays = Number.isFinite(Number(leaveFormModal.days))
-          ? Math.max(0, Number(leaveFormModal.days || 0))
-          : 0;
-        const oldAffectedCredits =
-          oldEntry && oldEntry.entryType === "credit_grant" && oldEntry.status !== "Cancelled"
-            ? Number(oldEntry.days || 0)
-            : 0;
-        const oldAffectedUsed =
-          oldEntry && oldEntry.entryType === "leave_used" && oldEntry.status === "Approved"
-            ? Number(oldEntry.days || 0)
-            : 0;
-        const baseCredits = Math.max(0, (existingEmpLeave?.creditsTotal || 0) - oldAffectedCredits);
-        const baseUsed = Math.max(0, (existingEmpLeave?.usedTotal || 0) - oldAffectedUsed);
-
-        const isDraftActive = leaveFormModal.status !== "Cancelled";
-        const isDraftApprovedLeave =
-          leaveFormModal.entryType === "leave_used" && leaveFormModal.status === "Approved";
-
-        const projCredits =
-          leaveFormModal.entryType === "credit_grant" && isDraftActive
-            ? baseCredits + draftDays
-            : baseCredits;
-        const projUsed = isDraftApprovedLeave ? baseUsed + draftDays : baseUsed;
-        const projRemaining = Math.max(0, Math.round((projCredits - projUsed) * 100) / 100);
-
-        return (
+      {leaveFormModal && (
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
             <form
               onSubmit={handleSaveLeaveForm}
@@ -5787,19 +5737,17 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-xl bg-indigo-100 text-indigo-700 border border-indigo-200">
+                  <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200">
                     <Calendar size={18} />
                   </div>
                   <div>
                     <h3 className="text-base font-black text-slate-900">
                       {leaveFormModal.id
-                        ? "Edit Employee Leave Record"
-                        : leaveFormModal.entryType === "credit_grant"
-                        ? "Allocate Employee Leave Credits"
-                        : "Record Filed / Approved Leave Used"}
+                        ? "Edit Employee Leave Credits"
+                        : "Allocate Employee Leave Credits"}
                     </h3>
                     <p className="text-[11px] text-slate-500">
-                      Grant leave entitlements or log leave dates taken to monitor exact remaining leave days.
+                      Grant and manage annual leave credit entitlements for employees.
                     </p>
                   </div>
                 </div>
@@ -5817,51 +5765,6 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                   <option key={cand.employeeName} value={cand.employeeName} />
                 ))}
               </datalist>
-
-              <div className="grid grid-cols-2 gap-2.5 text-xs">
-                {[
-                  {
-                    id: "credit_grant",
-                    title: "+ Allocate Leave Credits",
-                    desc: "Grant annual / SIL / VL / SL credits",
-                    activeCls: "bg-emerald-600 text-white border-emerald-700 shadow-xs"
-                  },
-                  {
-                    id: "leave_used",
-                    title: "- Record Leave Used",
-                    desc: "Deduct leave days taken by employee",
-                    activeCls: "bg-indigo-600 text-white border-indigo-700 shadow-xs"
-                  }
-                ].map((opt) => {
-                  const isActive = leaveFormModal.entryType === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() =>
-                        setLeaveFormModal((prev) => ({
-                          ...prev,
-                          entryType: opt.id,
-                          days:
-                            opt.id === "credit_grant"
-                              ? Number(prev.days || 0) <= 1 ? "5" : prev.days
-                              : String(computeInclusiveLeaveDays(prev.startDate, prev.endDate))
-                        }))
-                      }
-                      className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                        isActive
-                          ? opt.activeCls
-                          : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
-                      }`}
-                    >
-                      <div className="font-black leading-tight">{opt.title}</div>
-                      <div className={`text-[10px] mt-0.5 ${isActive ? "text-white/85" : "text-slate-500"}`}>
-                        {opt.desc}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="sm:col-span-2">
@@ -5890,25 +5793,8 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                           : {})
                       }));
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold focus:outline-none focus:border-emerald-500"
                   />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Leave Category *</label>
-                  <select
-                    value={leaveFormModal.leaveType}
-                    onChange={(e) =>
-                      setLeaveFormModal((prev) => ({ ...prev, leaveType: e.target.value }))
-                    }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold bg-white"
-                  >
-                    {LEAVE_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
                 </div>
 
                 <div>
@@ -5926,9 +5812,20 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    {leaveFormModal.entryType === "credit_grant" ? "Effective Date" : "Leave Start Date"}
-                  </label>
+                  <label className="block font-bold text-slate-700 mb-1">Leave Credits Granted (Days) *</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0.5"
+                    required
+                    value={leaveFormModal.days}
+                    onChange={(e) => setLeaveFormModal((prev) => ({ ...prev, days: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border-2 border-emerald-300 bg-emerald-50/30 font-black text-right text-slate-900 focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Effective Date</label>
                   <input
                     type="date"
                     value={leaveFormModal.startDate}
@@ -5941,10 +5838,7 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                           ...prev,
                           startDate: nextStart,
                           endDate: nextEnd,
-                          creditYear: nextStart ? Number(nextStart.slice(0, 4)) : prev.creditYear,
-                          ...(prev.entryType === "leave_used"
-                            ? { days: String(computeInclusiveLeaveDays(nextStart, nextEnd)) }
-                            : {})
+                          creditYear: nextStart ? Number(nextStart.slice(0, 4)) : prev.creditYear
                         };
                       });
                     }}
@@ -5953,9 +5847,7 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    {leaveFormModal.entryType === "credit_grant" ? "Expiry / Period End Date" : "Leave End Date"}
-                  </label>
+                  <label className="block font-bold text-slate-700 mb-1">Expiry / Period End Date</label>
                   <input
                     type="date"
                     value={leaveFormModal.endDate}
@@ -5964,112 +5856,31 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                       const nextEnd = e.target.value;
                       setLeaveFormModal((prev) => ({
                         ...prev,
-                        endDate: nextEnd,
-                        ...(prev.entryType === "leave_used"
-                          ? { days: String(computeInclusiveLeaveDays(prev.startDate, nextEnd)) }
-                          : {})
+                        endDate: nextEnd
                       }));
                     }}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold"
                   />
                 </div>
 
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    {leaveFormModal.entryType === "credit_grant"
-                      ? "Leave Credits Granted (Days) *"
-                      : "Leave Days Used *"}
-                  </label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0.5"
-                    required
-                    value={leaveFormModal.days}
-                    onChange={(e) => setLeaveFormModal((prev) => ({ ...prev, days: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl border-2 border-indigo-300 bg-indigo-50/30 font-black text-right text-slate-900 focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">Approval Status</label>
-                  <select
-                    value={leaveFormModal.status}
-                    onChange={(e) => setLeaveFormModal((prev) => ({ ...prev, status: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold bg-white"
-                  >
-                    <option value="Approved">Approved (Deducts from Balance)</option>
-                    <option value="Pending">Pending Approval</option>
-                    <option value="Cancelled">Cancelled / Rejected</option>
-                  </select>
-                </div>
-
                 <div className="sm:col-span-2 flex flex-wrap items-center gap-1.5">
                   <span className="text-[10.5px] font-bold text-slate-500 mr-1">Quick Presets:</span>
-                  {leaveFormModal.entryType === "credit_grant"
-                    ? [
-                        { label: "5 Days (DOLE SIL)", val: "5" },
-                        { label: "10 Days", val: "10" },
-                        { label: "12 Days", val: "12" },
-                        { label: "15 Days", val: "15" }
-                      ].map((p) => (
-                        <button
-                          key={p.val}
-                          type="button"
-                          onClick={() => setLeaveFormModal((prev) => ({ ...prev, days: p.val }))}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10.5px] font-bold cursor-pointer"
-                        >
-                          {p.label}
-                        </button>
-                      ))
-                    : [
-                        { label: "0.5 Day (Half-Day)", val: "0.5" },
-                        { label: "1 Day", val: "1" },
-                        { label: "2 Days", val: "2" },
-                        {
-                          label: "Match Date Range",
-                          val: String(computeInclusiveLeaveDays(leaveFormModal.startDate, leaveFormModal.endDate))
-                        }
-                      ].map((p) => (
-                        <button
-                          key={p.label}
-                          type="button"
-                          onClick={() => setLeaveFormModal((prev) => ({ ...prev, days: p.val }))}
-                          className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[10.5px] font-bold cursor-pointer"
-                        >
-                          {p.label}
-                        </button>
-                      ))}
+                  {[
+                    { label: "5 Days (DOLE SIL)", val: "5" },
+                    { label: "10 Days", val: "10" },
+                    { label: "12 Days", val: "12" },
+                    { label: "15 Days", val: "15" }
+                  ].map((p) => (
+                    <button
+                      key={p.val}
+                      type="button"
+                      onClick={() => setLeaveFormModal((prev) => ({ ...prev, days: p.val }))}
+                      className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10.5px] font-bold cursor-pointer"
+                    >
+                      {p.label}
+                    </button>
+                  ))}
                 </div>
-
-                {(existingEmpLeave || draftDays > 0) && (
-                  <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                      <span>Projected Remaining Leave Credits</span>
-                      <span>Year {leaveFormModal.creditYear}</span>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="rounded-lg bg-white border border-slate-200 p-2">
-                        <div className="text-[9.5px] font-bold text-slate-500">Total Credits</div>
-                        <div className="text-xs font-black text-emerald-700 mt-0.5">
-                          {formatLeaveDays(projCredits)} Day(s)
-                        </div>
-                      </div>
-                      <div className="rounded-lg bg-white border border-slate-200 p-2">
-                        <div className="text-[9.5px] font-bold text-slate-500">Approved Used</div>
-                        <div className="text-xs font-black text-amber-700 mt-0.5">
-                          -{formatLeaveDays(projUsed)} Day(s)
-                        </div>
-                      </div>
-                      <div className="rounded-lg bg-slate-900 text-white p-2">
-                        <div className="text-[9.5px] font-bold text-slate-300">Remaining Left</div>
-                        <div className="text-xs font-black text-indigo-300 mt-0.5">
-                          {formatLeaveDays(projRemaining)} Day(s)
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
 
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Company Entity</label>
@@ -6100,17 +5911,6 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                     className="w-full px-3 py-2 rounded-xl border border-slate-200"
                   />
                 </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block font-bold text-slate-700 mb-1">Reason / Remarks</label>
-                  <textarea
-                    rows={2}
-                    value={leaveFormModal.reason}
-                    onChange={(e) => setLeaveFormModal((prev) => ({ ...prev, reason: e.target.value }))}
-                    placeholder="e.g. Annual SIL credit grant or medical / personal leave reason..."
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 resize-none"
-                  />
-                </div>
               </div>
 
               <div className="pt-2 flex justify-end gap-2">
@@ -6124,22 +5924,15 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                 <button
                   type="submit"
                   disabled={isSavingLeave}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-black cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-black cursor-pointer"
                 >
                   <Check size={14} />
-                  <span>
-                    {isSavingLeave
-                      ? "Saving..."
-                      : leaveFormModal.entryType === "credit_grant"
-                      ? "Save Leave Credits"
-                      : "Save Leave Record"}
-                  </span>
+                  <span>{isSavingLeave ? "Saving..." : "Save Leave Credits"}</span>
                 </button>
               </div>
             </form>
           </div>
-        );
-      })()}
+      )}
 
       {leaveStatementEmployee && (() => {
         const stmtCompany = resolveCompanyEntity(leaveStatementEmployee.companyId || selectedCompanyId);
