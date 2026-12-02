@@ -1233,6 +1233,9 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
   const [isNavCardMinimized, setIsNavCardMinimized] = useState(false);
   const [isCompassHeadingUp, setIsCompassHeadingUp] = useState(false);
   const [navHeadingDeg, setNavHeadingDeg] = useState(0);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
   const [isTopHudExpanded, setIsTopHudExpanded] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 768 : true
   );
@@ -1242,6 +1245,23 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
   const [isLegendExpanded, setIsLegendExpanded] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 768 : true
   );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleViewportResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobileViewport((prev) => {
+        if (prev !== mobile) {
+          setIsTopHudExpanded(!mobile);
+          setIsBottomInspectorExpanded(!mobile);
+          setIsLegendExpanded(!mobile);
+        }
+        return mobile;
+      });
+    };
+    window.addEventListener("resize", handleViewportResize);
+    return () => window.removeEventListener("resize", handleViewportResize);
+  }, []);
   const [isOfflineRouteReady, setIsOfflineRouteReady] = useState(false);
   const [isDeviceOnline, setIsDeviceOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true
@@ -5306,7 +5326,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
 
             {!isNavFocusMode && (
               <div className="absolute top-3 left-3 right-3 md:left-4 md:right-4 z-20 pointer-events-auto space-y-2">
-                {!isTopHudExpanded ? (
+                {(isMobileViewport && !isTopHudExpanded) ? (
                   <div className="inline-flex items-center gap-1.5 bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-1.5 max-w-full overflow-x-auto scrollbar-none">
                     <button
                       type="button"
@@ -5656,8 +5676,8 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
               </button>
             </div>
 
-            {!isNavFocusMode && !focusedBooth?.booth && (
-              !isLegendExpanded ? (
+            {!isNavFocusMode && (!isMobileViewport || !focusedBooth?.booth) && (
+              (isMobileViewport && !isLegendExpanded) ? (
                 <button
                   type="button"
                   onClick={() => setIsLegendExpanded(true)}
@@ -5725,8 +5745,8 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
               )
             )}
 
-            {!isNavFocusMode && !focusedBooth?.booth && (
-              !isBottomInspectorExpanded ? (
+            {!isNavFocusMode && (!isMobileViewport || !focusedBooth?.booth) && (
+              (isMobileViewport && !isBottomInspectorExpanded) ? (
                 <button
                   type="button"
                   onClick={() => setIsBottomInspectorExpanded(true)}
