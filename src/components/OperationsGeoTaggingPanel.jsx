@@ -1233,6 +1233,15 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
   const [isNavCardMinimized, setIsNavCardMinimized] = useState(false);
   const [isCompassHeadingUp, setIsCompassHeadingUp] = useState(false);
   const [navHeadingDeg, setNavHeadingDeg] = useState(0);
+  const [isTopHudExpanded, setIsTopHudExpanded] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 768 : true
+  );
+  const [isBottomInspectorExpanded, setIsBottomInspectorExpanded] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 768 : true
+  );
+  const [isLegendExpanded, setIsLegendExpanded] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 768 : true
+  );
   const [isOfflineRouteReady, setIsOfflineRouteReady] = useState(false);
   const [isDeviceOnline, setIsDeviceOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true
@@ -1384,7 +1393,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
 
   const [selectedTerritory, setSelectedTerritory] = useState(() => {
     const scope = getUserAssignedStlEntity(activeUser);
-    return scope && !scope.isNonStl ? scope.territoryKey : "all";
+    return scope && !scope.isNonStl ? scope.territoryKey : "lucky_betplay";
   });
 
   useEffect(() => {
@@ -4255,6 +4264,12 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
     setFocusedBooth({ booth, agentName: agentName || booth.tellerName || "" });
     setNavErrorNotice("");
 
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setIsTopHudExpanded(false);
+      setIsBottomInspectorExpanded(false);
+      setIsLegendExpanded(false);
+    }
+
     if (viewMode === "barangay" && activeBarangayCircuit && booth.barangayId !== activeBarangayCircuit.id) {
       setViewMode("city");
       setActiveBarangayCircuit(null);
@@ -4345,7 +4360,9 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
             <span>Territory:</span>
           </span>
           {isGlobalUser ? (
-            Object.entries(TERRITORY_CONFIG).map(([key, cfg]) => {
+            Object.entries(TERRITORY_CONFIG)
+              .filter(([key]) => key !== "all")
+              .map(([key, cfg]) => {
               const isSelected = selectedTerritory === key;
               return (
                 <button
@@ -4420,7 +4437,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                 </div>
 
                 {isTopSearchOpen && topAgentSearchQuery.trim() && (
-                  <div className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden max-h-80 overflow-y-auto">
+                  <div className="absolute top-full left-0 right-0 mt-1.5 z-[60] bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden max-h-80 overflow-y-auto">
                     {topSearchResults.length > 0 ? (
                       <div className="py-1 divide-y divide-slate-100">
                         {topSearchResults.map((res, idx) => {
@@ -4432,7 +4449,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                                 key={`agent-${ag.id}-${idx}`}
                                 type="button"
                                 onClick={() => handleSelectAgentSearch(ag)}
-                                className="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50/70 transition flex items-center justify-between gap-3 group cursor-pointer"
+                                className="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 group cursor-pointer"
                               >
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${hasBooth ? "bg-emerald-100 text-emerald-800 border border-emerald-200" : "bg-slate-100 text-slate-600"
@@ -4469,7 +4486,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                                 key={`booth-${b.id}-${idx}`}
                                 type="button"
                                 onClick={() => handleSelectBoothSearch(b)}
-                                className="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50/70 transition flex items-center justify-between gap-3 group cursor-pointer"
+                                className="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 group cursor-pointer"
                               >
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center text-xs font-black shrink-0">
@@ -5038,25 +5055,40 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex items-start gap-2.5 min-w-0">
                         <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-400/40 flex items-center justify-center shrink-0">
                           <Store size={17} />
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-xs font-extrabold text-white">
                               Booth {focusedBooth.booth.name || "001"}
                             </span>
                             {focusedBooth.agentName && (
-                              <span className="text-[10.5px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full truncate max-w-[180px]">
+                              <span className="text-[10.5px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full truncate max-w-[200px]">
                                 {focusedBooth.agentName}
                               </span>
                             )}
                           </div>
-                          <p className="text-[10.5px] text-slate-400 truncate">
-                            Brgy. {focusedBooth.booth.barangayName || "Territory"} • {formatGPS(focusedBooth.booth.coords)}
-                          </p>
+                          {focusedBooth.booth.address && (
+                            <p className="text-[10.5px] text-slate-200 font-medium truncate mt-0.5">
+                              📍 {focusedBooth.booth.address}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 flex-wrap text-[10px] text-slate-400 mt-0.5">
+                            <span>Brgy. {focusedBooth.booth.barangayName || "Territory"}</span>
+                            <span>•</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyGPS(focusedBooth.booth.coords, `Booth ${focusedBooth.booth.name || "001"}`)}
+                              className="font-mono text-sky-300 hover:text-sky-200 inline-flex items-center gap-1 cursor-pointer"
+                              title="Copy GPS coordinates"
+                            >
+                              <span>{formatGPS(focusedBooth.booth.coords)}</span>
+                              <Copy size={10} />
+                            </button>
+                          </div>
                         </div>
                       </div>
 
@@ -5274,6 +5306,77 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
 
             {!isNavFocusMode && (
               <div className="absolute top-3 left-3 right-3 md:left-4 md:right-4 z-20 pointer-events-auto space-y-2">
+                {!isTopHudExpanded ? (
+                  <div className="inline-flex items-center gap-1.5 bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-1.5 max-w-full overflow-x-auto scrollbar-none">
+                    <button
+                      type="button"
+                      onClick={() => setIsTopHudExpanded(true)}
+                      className="p-2 rounded-xl bg-emerald-600 text-white shadow-sm cursor-pointer flex items-center gap-1.5 shrink-0"
+                      title="Expand Circuit & Map Controls"
+                    >
+                      <Navigation2 size={15} className="rotate-45" />
+                      <ChevronDown size={13} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowTerminals((v) => !v)}
+                      className={`p-2 rounded-xl border transition cursor-pointer shrink-0 ${
+                        showTerminals
+                          ? "bg-amber-500/20 border-amber-400 text-amber-300"
+                          : "bg-slate-800 border-slate-700 text-slate-300"
+                      }`}
+                      title={`Toggle Terminals (${currentTerritoryPOIs.terminals.length})`}
+                    >
+                      <Bus size={15} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowFactories((v) => !v)}
+                      className={`p-2 rounded-xl border transition cursor-pointer shrink-0 ${
+                        showFactories
+                          ? "bg-orange-500/20 border-orange-400 text-orange-300"
+                          : "bg-slate-800 border-slate-700 text-slate-300"
+                      }`}
+                      title={`Toggle Factories (${currentTerritoryPOIs.factories.length})`}
+                    >
+                      <Factory size={15} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCityInspectorTab("tagged_agents");
+                        setIsBottomInspectorExpanded(true);
+                      }}
+                      className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-300 hover:text-white transition cursor-pointer shrink-0"
+                      title={`Tagged Booths (${territoryTaggedBooths.length})`}
+                    >
+                      <MapPin size={15} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenBoothModal()}
+                      className="p-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer shrink-0 flex items-center gap-1"
+                      title="Tag Booth"
+                    >
+                      <Plus size={14} />
+                      <Store size={14} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700 shrink-0"
+                      title="Close GeoTagging View"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                <>
                 {viewMode === "city" && (
                   <div className="bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
                     <div className="flex items-center gap-3">
@@ -5375,8 +5478,17 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
 
                       <button
                         type="button"
+                        onClick={() => setIsTopHudExpanded(false)}
+                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer border border-slate-700"
+                        title="Minimize Top Controls"
+                      >
+                        <ChevronUp size={15} />
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={onClose}
-                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700 ml-1"
+                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700"
                         title="Close GeoTagging View"
                       >
                         <X size={16} />
@@ -5456,6 +5568,14 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                         <Store size={14} />
                         <span>Tag Booth</span>
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsTopHudExpanded(false)}
+                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer border border-slate-700"
+                        title="Minimize Top Controls"
+                      >
+                        <ChevronUp size={15} />
+                      </button>
                     </div>
                   </div>
                 )}
@@ -5486,6 +5606,8 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                     );
                   })}
                 </div>
+                </>
+                )}
               </div>
             )}
 
@@ -5534,16 +5656,31 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
               </button>
             </div>
 
-            {!isNavFocusMode && (
+            {!isNavFocusMode && !focusedBooth?.booth && (
+              !isLegendExpanded ? (
+                <button
+                  type="button"
+                  onClick={() => setIsLegendExpanded(true)}
+                  className="absolute bottom-3 left-3 z-20 p-2.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 text-emerald-400 shadow-xl pointer-events-auto cursor-pointer hover:bg-slate-800 transition"
+                  title="Show Map Legend"
+                >
+                  <Route size={16} />
+                </button>
+              ) : (
               <div className="absolute bottom-3 left-3 z-20 bg-slate-900/90 backdrop-blur-md p-2.5 rounded-2xl border border-slate-800 shadow-2xl max-w-xs text-xs pointer-events-auto space-y-1">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-1">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-1">
                   <span className="font-black text-slate-300 uppercase text-[9px] tracking-wider flex items-center gap-1.5">
                     <Route size={11} className="text-emerald-400" />
                     {viewMode === "barangay" ? `Brgy. ${activeBarangayCircuit?.name} Legend` : "Perimeter Circuit Legend"}
                   </span>
-                  <span className="text-[8.5px] text-cyan-400 font-bold">
-                    {viewMode === "barangay" ? "Precise Boundary" : "City Circuit"}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsLegendExpanded(false)}
+                    className="p-0.5 rounded text-slate-400 hover:text-white cursor-pointer"
+                    title="Minimize Legend"
+                  >
+                    <ChevronDown size={13} />
+                  </button>
                 </div>
 
                 <div className="space-y-1 text-[10px]">
@@ -5585,9 +5722,26 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                   </div>
                 </div>
               </div>
+              )
             )}
 
-            {!isNavFocusMode && (
+            {!isNavFocusMode && !focusedBooth?.booth && (
+              !isBottomInspectorExpanded ? (
+                <button
+                  type="button"
+                  onClick={() => setIsBottomInspectorExpanded(true)}
+                  className="absolute bottom-3 right-3 z-30 px-3 py-2 rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 text-white shadow-2xl pointer-events-auto cursor-pointer flex items-center gap-2 hover:bg-slate-800 transition"
+                  title="Open Sector & Booth Inspector"
+                >
+                  <Sliders size={14} className="text-cyan-400" />
+                  <span className="text-[11px] font-bold">
+                    {viewMode === "barangay" && activeBarangayCircuit
+                      ? `Brgy. ${activeBarangayCircuit.name}`
+                      : selectedEdgeBarangay?.name || "Inspector"}
+                  </span>
+                  <ChevronUp size={13} className="text-slate-400" />
+                </button>
+              ) : (
               <div className="absolute bottom-3 right-3 left-3 sm:left-auto sm:w-[430px] max-h-[390px] z-30 pointer-events-auto bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-3.5 text-xs animate-in slide-in-from-bottom duration-200 flex flex-col gap-2 overflow-hidden">
                 {viewMode === "barangay" && activeBarangayCircuit ? (
                   <>
@@ -5604,11 +5758,21 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                         </p>
                       </div>
 
-                      <div className="text-right shrink-0">
-                        <span className="text-[8.5px] uppercase font-bold text-slate-500 block">Circuit Length</span>
-                        <span className="text-xs font-mono font-black text-cyan-400">
-                          {activeBarangayData?.distanceKm || "7.84"} km
-                        </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="text-right">
+                          <span className="text-[8.5px] uppercase font-bold text-slate-500 block">Circuit Length</span>
+                          <span className="text-xs font-mono font-black text-cyan-400">
+                            {activeBarangayData?.distanceKm || "7.84"} km
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setIsBottomInspectorExpanded(false)}
+                          className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 cursor-pointer"
+                          title="Minimize Inspector"
+                        >
+                          <ChevronDown size={14} />
+                        </button>
                       </div>
                     </div>
 
@@ -6004,6 +6168,14 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                           <span>Tagged Booths ({territoryTaggedBooths.length})</span>
                         </button>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsBottomInspectorExpanded(false)}
+                        className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 cursor-pointer shrink-0"
+                        title="Minimize Inspector"
+                      >
+                        <ChevronDown size={14} />
+                      </button>
                     </div>
 
                     {cityInspectorTab === "waypoint" ? (
@@ -6209,6 +6381,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                   </>
                 )}
               </div>
+              )
             )}
 
             {isBoothModalOpen && (
