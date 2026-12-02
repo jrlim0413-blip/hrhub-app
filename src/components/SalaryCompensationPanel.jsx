@@ -6412,10 +6412,10 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
               <div className="p-6 space-y-5">
                 <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-1.5">
                   <h4 className="text-sm font-black text-slate-900">
-                    May nagamit ba na Leave Credits bago i-upload at i-scan sa OCR?
+                    Were any Leave Credits used before uploading and scanning via OCR?
                   </h4>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Kung may empleyadong gumamit ng Leave Credits sa payroll period na ito, maaari mo nang piliin ang pangalan at bilang ng araw upang awtomatikong mabawas ito sa <strong>Leave Records</strong> bago mag-scan ang OCR.
+                    If any employee used Leave Credits during this payroll period, select their name and enter the number of days used so they are automatically deducted from <strong>Leave Records</strong> prior to OCR scanning.
                   </p>
                 </div>
 
@@ -6431,12 +6431,12 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-black text-slate-900 group-hover:text-emerald-800">
-                        Wala (No Leave Used)
+                        None (No Leave Used)
                       </span>
                       <CheckCircle2 size={16} className="text-emerald-600" />
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      Diretso agad sa upload at OCR scanning nang walang bawas sa Leave Records.
+                      Proceed directly to file upload and OCR scanning without deducting from Leave Records.
                     </p>
                   </button>
 
@@ -6453,12 +6453,12 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-black text-indigo-950">
-                        Meron (Deduct Leave Credits)
+                        Yes (Deduct Leave Credits)
                       </span>
                       <Calendar size={16} className="text-indigo-600" />
                     </div>
                     <p className="text-[11px] text-indigo-700">
-                      Piliin ang employee at ilagay kung ilang leave credits ang nagamit para awtomatikong mabawas.
+                      Select the employee(s) and enter the number of leave credits used for automatic deduction.
                     </p>
                   </button>
                 </div>
@@ -6589,7 +6589,7 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                             !hasCreditsSaved ? (
                               <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex flex-wrap items-center justify-between gap-2">
                                 <span className="font-semibold">
-                                  ⚠️ Ang employee na si <strong>{empName}</strong> ay wala pang naka-add o naka-save na Leave Credits sa Leave Records.
+                                  ⚠️ No Leave Credits have been added or saved yet for <strong>{empName}</strong> in Leave Records.
                                 </span>
                                 <button
                                   type="button"
@@ -6620,11 +6620,11 @@ export default function SalaryCompensationPanel({ currentUser, profiles = [], on
                               </div>
                             ) : isExhausted ? (
                               <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-[11px] font-semibold">
-                                🚫 Ubos na ang Leave Credits ni <strong>{empName}</strong> (0 natitira mula sa {formatLeaveDays(empLeave.creditsTotal)} total credits).
+                                🚫 Leave Credits for <strong>{empName}</strong> are already exhausted (0 remaining out of {formatLeaveDays(empLeave.creditsTotal)} total credits).
                               </div>
                             ) : isInsufficient ? (
                               <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-[11px] font-semibold">
-                                ⚠️ Hindi sapat ang Leave Credits ni <strong>{empName}</strong>. {formatLeaveDays(remaining)} day(s) na lang ang natitira.
+                                ⚠️ Insufficient Leave Credits for <strong>{empName}</strong>. Only {formatLeaveDays(remaining)} day(s) remaining.
                               </div>
                             ) : (
                               <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-semibold flex items-center justify-between gap-2">
