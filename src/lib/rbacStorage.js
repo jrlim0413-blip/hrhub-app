@@ -234,6 +234,15 @@ export const WORKSPACE_TABS_CONFIG = [
     code: "WORKSPACE TAB: SECURITY • MANAGE_API_CONFIG",
     description: "Enterprise live API endpoints, latency diagnostics, and multi-entity stream configuration.",
     sidebarTabId: "api_health"
+  },
+  {
+    id: "system_maintenance",
+    label: "Tab Maintenance Controller",
+    shortLabel: "Tab Maintenance",
+    category: "Security",
+    code: "WORKSPACE TAB: SECURITY • MANAGE_MAINTENANCE",
+    description: "Toggle live tab maintenance lockouts, outage notices, and restoration alerts across Workspace & Communication.",
+    sidebarTabId: "system_maintenance"
   }
 ];
 
@@ -532,6 +541,7 @@ export const FACTORY_ROLE_TIER_PERMISSIONS = {
     hr_analytics: true,
     permission_matrix: true,
     api_health: true,
+    system_maintenance: true,
     comm_bulletin: true,
     comm_post_bulletin: true,
     comm_directory: true,
@@ -594,6 +604,7 @@ export const FACTORY_ROLE_TIER_PERMISSIONS = {
     hr_analytics: true,
     permission_matrix: false,
     api_health: false,
+    system_maintenance: false,
     comm_bulletin: true,
     comm_post_bulletin: true,
     comm_directory: true,
@@ -656,6 +667,7 @@ export const FACTORY_ROLE_TIER_PERMISSIONS = {
     hr_analytics: false,
     permission_matrix: false,
     api_health: false,
+    system_maintenance: false,
     comm_bulletin: true,
     comm_post_bulletin: false,
     comm_directory: true,
@@ -718,6 +730,7 @@ export const FACTORY_ROLE_TIER_PERMISSIONS = {
     hr_analytics: false,
     permission_matrix: false,
     api_health: false,
+    system_maintenance: false,
     comm_bulletin: true,
     comm_post_bulletin: false,
     comm_directory: true,
@@ -1111,7 +1124,7 @@ export function grantAllAccountCapabilities(email, excludeAdminOnly = true) {
 
   const nextOverrides = { overview: true };
   WORKSPACE_TABS_CONFIG.forEach((t) => {
-    if (excludeAdminOnly && (t.id === "permission_matrix" || t.id === "api_health")) {
+    if (excludeAdminOnly && (t.id === "permission_matrix" || t.id === "api_health" || t.id === "system_maintenance")) {
       nextOverrides[t.id] = false;
     } else {
       nextOverrides[t.id] = true;

@@ -410,10 +410,22 @@ export async function saveStoredEmployee(employee) {
         : targetEmail === "admin@hrhub.com";
 
   const bday = employee.birthday || existing.birthday || employee.birthdate || employee.metadata?.birthday || existing.metadata?.birthday || "";
+  const empIdNum = String(
+    employee.employee_id ??
+    employee.employeeId ??
+    employee.metadata?.employee_id ??
+    employee.metadata?.employeeId ??
+    existing.employee_id ??
+    existing.employeeId ??
+    existing.metadata?.employee_id ??
+    existing.metadata?.employeeId ??
+    ""
+  ).trim();
 
   const meta = {
     ...(existing.metadata || {}),
     ...(employee.metadata || {}),
+    employee_id: empIdNum,
     birthday: bday,
     login_enabled: isLogin,
     created_by: employee.created_by || existing.created_by || employee.metadata?.created_by || existing.metadata?.created_by || "",
@@ -426,6 +438,7 @@ export async function saveStoredEmployee(employee) {
     ...existing,
     ...employee,
     id: employee.id || existing.id || `emp-${Date.now()}`,
+    employee_id: empIdNum,
     email: targetEmail,
     name: employee.name || existing.name || targetEmail.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
     company: employee.company || existing.company || "Simpal Group of Companies",
@@ -771,13 +784,16 @@ export function mergeProfilesWithStored(supabaseProfiles = []) {
     }
 
     const bday = sp.birthday || sp.birthdate || sp.birth_date || existing?.birthday || meta.birthday || "";
+    const empIdNum = String(sp.employee_id || sp.employeeId || meta.employee_id || meta.employeeId || existing?.employee_id || existing?.metadata?.employee_id || "").trim();
     const mergedMeta = {
       ...meta,
+      employee_id: empIdNum,
       birthday: bday
     };
 
     mergedMap.set(emailKey, {
       id: sp.id || existing?.id || `db-${Date.now()}`,
+      employee_id: empIdNum,
       email: sp.email.trim(),
       name: existing?.name || sp.name || sp.email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
       company: existing?.company || sp.company || "Simpal Group of Companies",

@@ -167,8 +167,9 @@ export const COMPANY_LOGO_MAP = {
   "Simpal Construction (SIMCON)": "/logos/SIM.png"
 };
 
-export function resolveEntityLogo(companyName, fallback = "/logos/5A.png") {
+export function resolveEntityLogo(companyName, fallback = null) {
   const norm = String(companyName || "").toLowerCase().trim();
+  if (!norm) return fallback;
   if (norm.includes("mc") || norm.includes("power gas") || norm.includes("mcpg")) return "/logos/mc_power_gas.png";
   if (norm.includes("5a") || norm.includes("royal gaming")) return "/logos/5A.png";
   if (norm.includes("glow") || norm.includes("glowing fortune")) return "/logos/GLOW.png";
@@ -179,14 +180,16 @@ export function resolveEntityLogo(companyName, fallback = "/logos/5A.png") {
   return fallback;
 }
 
-export function resolveCompanyOfficialName(companyName, fallback = "5A ROYAL GAMING OPC") {
+export function resolveCompanyOfficialName(companyName, fallback = "") {
   const norm = String(companyName || "").toLowerCase().trim();
+  if (!norm) return String(fallback || "").toUpperCase();
   if (norm.includes("5a") || norm.includes("royal gaming")) return "5A ROYAL GAMING OPC";
   if (norm.includes("glow") || norm.includes("glowing fortune")) return "GLOWING FORTUNE OPC";
   if (norm.includes("imp") || norm.includes("imperial")) return "IMPERIAL GAMING OPC";
   if (norm.includes("lucky") || norm.includes("betplay") || norm.includes("lb")) return "LUCKY BETPLAY CORPORATION";
   if (norm.includes("simcon") || norm.includes("construction")) return "SIMPAL CONSTRUCTION (SIMCON)";
   if (norm.includes("simpal") || norm.includes("sgc") || norm.includes("group of companies")) return "SIMPAL GROUP OF COMPANIES";
+  if (norm.includes("mc") || norm.includes("power gas") || norm.includes("mcpg")) return "MC POWER GAS";
   return String(companyName || fallback).toUpperCase();
 }
 
@@ -459,30 +462,23 @@ export default function IncidentReportPanel({
     return resolveUserHrRole(currentUser, profiles);
   }, [currentUser, profiles]);
 
-  const loggedInCompany = effectiveRole?.company || currentUser?.company || "5A Royal Gaming OPC";
-  const loggedInLogo = resolveEntityLogo(loggedInCompany);
+  const loggedInCompany = effectiveRole?.company || currentUser?.company || "";
 
   const getPaperLogo = (docCompany = null) => {
-    if (!effectiveRole.isHeadOffice) {
-      return loggedInLogo;
-    }
     if (docCompany) {
-      return resolveEntityLogo(docCompany, loggedInLogo);
+      return resolveEntityLogo(docCompany, null);
     }
-    return loggedInLogo;
+    return null;
   };
 
   const getPaperCompanyName = (docCompany = null) => {
-    if (!effectiveRole.isHeadOffice) {
-      return resolveCompanyOfficialName(loggedInCompany);
-    }
     if (docCompany) {
-      return resolveCompanyOfficialName(docCompany, loggedInCompany);
+      return resolveCompanyOfficialName(docCompany, "");
     }
-    return resolveCompanyOfficialName(loggedInCompany);
+    return resolveCompanyOfficialName(loggedInCompany, "");
   };
 
-  const initialCompany = effectiveRole.isHeadOffice ? "5A Royal Gaming OPC" : effectiveRole.company;
+  const initialCompany = effectiveRole.isHeadOffice ? "Simpal Group of Companies" : effectiveRole.company;
   const initialSenderHr = lookupAssignedHrForCompany(initialCompany, profiles);
   const initialSgcHr = lookupSgcCentralHr(profiles);
 
@@ -3204,12 +3200,14 @@ export default function IncidentReportPanel({
                       </div>
 
                       <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 border border-slate-200">
-                        <img
-                          src={getPaperLogo(report.company || senderComp)}
-                          alt={report.company || senderComp}
-                          className="w-3.5 h-3.5 object-contain"
-                          onError={(e) => { e.target.style.display = "none"; }}
-                        />
+                        {getPaperLogo(report.company || senderComp) && (
+                          <img
+                            src={getPaperLogo(report.company || senderComp)}
+                            alt={report.company || senderComp}
+                            className="w-3.5 h-3.5 object-contain"
+                            onError={(e) => { e.target.style.display = "none"; }}
+                          />
+                        )}
                         <span className="text-[11px] font-bold text-slate-800">{report.company || senderComp}</span>
                       </div>
 
@@ -4184,11 +4182,13 @@ export default function IncidentReportPanel({
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="bg-[#96c158] text-white px-6 py-4 flex items-center justify-between shrink-0 shadow-sm">
               <div className="flex items-center gap-3">
-                <img
-                  src={getPaperLogo(irForm.company || irForm.senderCompany)}
-                  alt="Company Logo"
-                  className="w-10 h-10 object-contain bg-white rounded-lg p-0.5 shadow-xs shrink-0"
-                />
+                {getPaperLogo(irForm.company || irForm.senderCompany) && (
+                  <img
+                    src={getPaperLogo(irForm.company || irForm.senderCompany)}
+                    alt="Company Logo"
+                    className="w-10 h-10 object-contain bg-white rounded-lg p-0.5 shadow-xs shrink-0"
+                  />
+                )}
                 <div>
                   <h2 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-white leading-none">
                     INCIDENT REPORT
@@ -5056,7 +5056,9 @@ export default function IncidentReportPanel({
                 </div>
 
                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.035] pointer-events-none select-none">
-                  <img src={getPaperLogo(selectedReport?.senderCompany || selectedReport?.company)} alt="watermark" className="w-[110mm] max-w-[400px] h-auto object-contain" />
+                  {getPaperLogo(selectedReport?.company || selectedReport?.senderCompany) && (
+                    <img src={getPaperLogo(selectedReport?.company || selectedReport?.senderCompany)} alt="watermark" className="w-[110mm] max-w-[400px] h-auto object-contain" />
+                  )}
                 </div>
 
                 <div className={`relative z-10 ${irPaperFormat === "SHORT"
@@ -5067,15 +5069,17 @@ export default function IncidentReportPanel({
                   }`}>
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 pb-2 border-b border-slate-200">
                     <div className="flex items-center gap-2.5 sm:gap-3">
-                      <img
-                        src={getPaperLogo(selectedReport?.senderCompany || selectedReport?.company)}
-                        alt="Company Logo"
-                        className={`${irPaperFormat === "SHORT" ? "w-12 h-12" : "w-13 h-13 sm:w-15 sm:h-15"} object-contain shrink-0`}
-                      />
+                      {getPaperLogo(selectedReport?.company || selectedReport?.senderCompany) && (
+                        <img
+                          src={getPaperLogo(selectedReport?.company || selectedReport?.senderCompany)}
+                          alt="Company Logo"
+                          className={`${irPaperFormat === "SHORT" ? "w-12 h-12" : "w-13 h-13 sm:w-15 sm:h-15"} object-contain shrink-0`}
+                        />
+                      )}
 
                       <div>
                         <h2 className="text-sm sm:text-base font-black tracking-tight text-slate-900 uppercase leading-none">
-                          {getPaperCompanyName(selectedReport?.senderCompany || selectedReport?.company)}
+                          {getPaperCompanyName(selectedReport?.company || selectedReport?.senderCompany)}
                         </h2>
                         <div className="flex items-center gap-1 mt-1">
                           <span className="text-[9px] font-black uppercase tracking-wider text-slate-600">
@@ -5848,19 +5852,23 @@ export default function IncidentReportPanel({
                   }`}
               >
                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.035] pointer-events-none select-none">
-                  <img src={getPaperLogo(selectedReport?.senderCompany || selectedReport?.company)} alt="watermark" className="w-[110mm] max-w-[420px] h-auto object-contain" />
+                  {getPaperLogo(selectedReport?.company || selectedReport?.senderCompany) && (
+                    <img src={getPaperLogo(selectedReport?.company || selectedReport?.senderCompany)} alt="watermark" className="w-[110mm] max-w-[420px] h-auto object-contain" />
+                  )}
                 </div>
 
                 <div className="relative z-10 flex flex-col flex-1 justify-between">
                   <div>
                     <div className="flex items-center justify-between pb-3 border-b-2 border-slate-900">
                       <div className="flex items-center gap-2">
-                        <img src={getPaperLogo(selectedReport?.senderCompany || selectedReport?.company)} alt="Company Logo" className="h-16 w-auto object-contain" />
+                        {getPaperLogo(selectedReport?.company || selectedReport?.senderCompany) && (
+                          <img src={getPaperLogo(selectedReport?.company || selectedReport?.senderCompany)} alt="Company Logo" className="h-16 w-auto object-contain" />
+                        )}
                       </div>
 
                       <div className="text-center flex-1 px-4">
                         <h2 className="text-base sm:text-lg font-black tracking-wider uppercase text-slate-900 leading-tight">
-                          {getPaperCompanyName(selectedReport?.senderCompany || selectedReport?.company)}
+                          {getPaperCompanyName(selectedReport?.company || selectedReport?.senderCompany)}
                         </h2>
                         <p className="text-[11px] text-slate-700 mt-0.5">
                           Purok Daisy, New Isabela, Tacurong City, Sultan Kudarat, Philippines
@@ -7340,14 +7348,18 @@ export default function IncidentReportPanel({
                   }`}
               >
                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.045] pointer-events-none select-none">
-                  <img src={getPaperLogo(warningForm.companyName || selectedReport?.company)} alt="watermark" className="w-[110mm] max-w-[440px] h-auto object-contain" />
+                  {getPaperLogo(warningForm.companyName || selectedReport?.company) && (
+                    <img src={getPaperLogo(warningForm.companyName || selectedReport?.company)} alt="watermark" className="w-[110mm] max-w-[440px] h-auto object-contain" />
+                  )}
                 </div>
 
                 <div className="relative z-10 flex flex-col flex-1 justify-between">
                   <div>
                     <div className="flex items-center justify-between pb-3">
                       <div className="flex items-center gap-2">
-                        <img src={getPaperLogo(warningForm.companyName || selectedReport?.company)} alt="Company Logo" className="h-16 w-auto object-contain" />
+                        {getPaperLogo(warningForm.companyName || selectedReport?.company) && (
+                          <img src={getPaperLogo(warningForm.companyName || selectedReport?.company)} alt="Company Logo" className="h-16 w-auto object-contain" />
+                        )}
                       </div>
 
                       <div className="text-center flex-1 px-4">
@@ -7963,7 +7975,9 @@ export default function IncidentReportPanel({
                   }`}
               >
                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.045] pointer-events-none select-none">
-                  <img src={getPaperLogo(noiForm.signatoryCompany || selectedReport?.company)} alt="watermark" className="w-[110mm] max-w-[440px] h-auto object-contain" />
+                  {getPaperLogo(noiForm.signatoryCompany || selectedReport?.company) && (
+                    <img src={getPaperLogo(noiForm.signatoryCompany || selectedReport?.company)} alt="watermark" className="w-[110mm] max-w-[440px] h-auto object-contain" />
+                  )}
                 </div>
 
                 <div className="relative z-10 flex flex-col flex-1 justify-between">
@@ -7978,7 +7992,9 @@ export default function IncidentReportPanel({
                       </div>
 
                       <div className="flex items-center justify-center flex-1 px-4">
-                        <img src={getPaperLogo(noiForm.signatoryCompany || selectedReport?.company)} alt="Company Logo" className="h-16 w-auto object-contain" />
+                        {getPaperLogo(noiForm.signatoryCompany || selectedReport?.company) && (
+                          <img src={getPaperLogo(noiForm.signatoryCompany || selectedReport?.company)} alt="Company Logo" className="h-16 w-auto object-contain" />
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -8590,11 +8606,13 @@ export default function IncidentReportPanel({
                   }`}
               >
                 <div className="absolute inset-0 flex items-center justify-center opacity-[0.045] pointer-events-none select-none">
-                  <img
-                    src={getPaperLogo(adminDecisionForm.signatoryCompany || selectedReport?.company)}
-                    alt="watermark"
-                    className="w-[110mm] max-w-[440px] h-auto object-contain"
-                  />
+                  {getPaperLogo(adminDecisionForm.signatoryCompany || selectedReport?.company) && (
+                    <img
+                      src={getPaperLogo(adminDecisionForm.signatoryCompany || selectedReport?.company)}
+                      alt="watermark"
+                      className="w-[110mm] max-w-[440px] h-auto object-contain"
+                    />
+                  )}
                 </div>
 
                 <div className="relative z-10 flex flex-col flex-1 justify-between">
@@ -8609,11 +8627,13 @@ export default function IncidentReportPanel({
                       </div>
 
                       <div className="flex items-center justify-center flex-1 px-4">
-                        <img
-                          src={getPaperLogo(adminDecisionForm.signatoryCompany || selectedReport?.company)}
-                          alt={getPaperCompanyName(adminDecisionForm.signatoryCompany || selectedReport?.company)}
-                          className="h-16 w-auto object-contain"
-                        />
+                        {getPaperLogo(adminDecisionForm.signatoryCompany || selectedReport?.company) && (
+                          <img
+                            src={getPaperLogo(adminDecisionForm.signatoryCompany || selectedReport?.company)}
+                            alt={getPaperCompanyName(adminDecisionForm.signatoryCompany || selectedReport?.company)}
+                            className="h-16 w-auto object-contain"
+                          />
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2">

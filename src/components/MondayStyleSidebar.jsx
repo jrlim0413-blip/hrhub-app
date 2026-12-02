@@ -472,7 +472,13 @@ export default function MondayStyleSidebar({
       return false;
     }
     if (item.id === "system_maintenance") {
-      return Boolean(isHRMD || isTabAllowed("system_maintenance") || isTabAllowed("permission_matrix"));
+      return Boolean(isHRMD || isTabAllowed("system_maintenance"));
+    }
+    if (item.id === "permission_matrix") {
+      return Boolean(isHRMD || isTabAllowed("permission_matrix"));
+    }
+    if (item.id === "api_health") {
+      return Boolean(isHRMD || isTabAllowed("api_health"));
     }
     if (item.tabId) {
       return Boolean(isTabAllowed(item.tabId));
@@ -481,7 +487,7 @@ export default function MondayStyleSidebar({
       return Boolean(isTabAllowed("agents") || isTabAllowed("incident_reports"));
     }
     if (item.id === "email_webhook") {
-      return Boolean(isTabAllowed("api_health") || isTabAllowed("permission_matrix"));
+      return Boolean(isHRMD || isTabAllowed("api_health") || isTabAllowed("permission_matrix"));
     }
     if (item.id === "ai_sidekick_action") {
       return Boolean(isTabAllowed("hr_analytics") || isTabAllowed("memo") || isTabAllowed("home"));

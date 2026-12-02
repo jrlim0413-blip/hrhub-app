@@ -6,7 +6,7 @@ import {
   Sparkles, X, Edit3, MapPin,
   Sliders, LayoutGrid, List, User, UserCog, Send,
   FileText, Paperclip, KeyRound, Lock,
-  ChevronLeft, ChevronRight, Fuel, Cake, Calendar
+  ChevronLeft, ChevronRight, Fuel, Cake, Calendar, Hash
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import PreRegisterInviteModal from "./PreRegisterInviteModal";
@@ -147,6 +147,7 @@ export default function EmployeeDirectoryPanel({
   const [inviteEmployee, setInviteEmployee] = useState(null);
 
   const [newEmployee, setNewEmployee] = useState({
+    employeeId: "",
     email: "",
     name: "",
     company: "Simpal Group of Companies",
@@ -479,13 +480,15 @@ export default function EmployeeDirectoryPanel({
 
       const query = searchQuery.toLowerCase().trim();
       const empBday = String(p.birthday || p.birthdate || p.birth_date || p.metadata?.birthday || "").toLowerCase().trim();
+      const empIdNum = String(p.employee_id || p.employeeId || p.metadata?.employee_id || p.metadata?.employeeId || "").toLowerCase().trim();
       const matchesSearch = !query ||
         email.includes(query) ||
         name.includes(query) ||
         company.includes(query) ||
         role.includes(query) ||
         branch.includes(query) ||
-        empBday.includes(query);
+        empBday.includes(query) ||
+        empIdNum.includes(query);
 
       let matchesFilter = true;
       if (selectedFilter === "entity_enrolled") matchesFilter = isEntityEnrolledEmployee(p);
@@ -705,6 +708,7 @@ export default function EmployeeDirectoryPanel({
 
       const newRecord = {
         id: `prof-${Date.now()}`,
+        employee_id: (newEmployee.employeeId || "").trim(),
         email: trimmedEmail,
         is_approved: Boolean(newEmployee.isApproved),
         name: newEmployee.name.trim() || trimmedEmail.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
@@ -717,6 +721,7 @@ export default function EmployeeDirectoryPanel({
         created_by: "admin@hrhub.com",
         created_by_email: "admin@hrhub.com",
         metadata: {
+          employee_id: (newEmployee.employeeId || "").trim(),
           created_by: "admin@hrhub.com",
           birthday: newEmployee.birthday || "",
           pre_registered: true,
@@ -750,6 +755,7 @@ export default function EmployeeDirectoryPanel({
       setIsAddModalOpen(false);
       setInviteEmployee(newRecord);
       setNewEmployee({
+        employeeId: "",
         email: "",
         name: "",
         company: "Simpal Group of Companies",
@@ -1495,14 +1501,28 @@ export default function EmployeeDirectoryPanel({
                         </span>
                       )}
                     </h4>
-                    <div className="flex items-center gap-1.5 mt-0.5">
+                    <div className="flex items-center flex-wrap gap-1.5 mt-0.5">
                       <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded-md border border-emerald-200/60 truncate" title={role}>
                         {role}
                       </span>
+                      {(prof.employee_id || prof.employeeId || prof.metadata?.employee_id) && (
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-slate-700 bg-slate-100 px-1.5 py-0.2 rounded-md border border-slate-200/80 shrink-0" title="Employee ID Number">
+                          <Hash size={9} className="text-emerald-600" />
+                          {prof.employee_id || prof.employeeId || prof.metadata?.employee_id}
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <div className="pt-2 border-t border-slate-100 space-y-1 text-[11px]">
+                    <p
+                      onClick={() => (canManageProfiles || isCurrentUser) && handleOpenEdit(prof)}
+                      className={`text-slate-600 truncate flex items-center gap-1.5 font-medium ${(canManageProfiles || isCurrentUser) ? "cursor-pointer hover:text-emerald-700 transition" : ""}`}
+                      title={(canManageProfiles || isCurrentUser) ? "Click to edit Employee ID & details" : undefined}
+                    >
+                      <Hash size={12} className="text-emerald-600 shrink-0" />
+                      <span className="truncate">ID: <strong className={prof.employee_id || prof.employeeId || prof.metadata?.employee_id ? "font-mono text-slate-800" : "text-slate-400 font-normal italic"}>{prof.employee_id || prof.employeeId || prof.metadata?.employee_id || "Not set"}</strong></span>
+                    </p>
                     <p className="text-slate-500 truncate flex items-center gap-1.5">
                       <Mail size={12} className="text-slate-400 shrink-0" />
                       <span className="truncate">{prof.email}</span>
@@ -1637,6 +1657,7 @@ export default function EmployeeDirectoryPanel({
               <thead>
                 <tr className="bg-slate-50/90 border-b border-slate-200 text-[9px] font-bold uppercase tracking-wider text-slate-400">
                   <th className="py-2 px-3">Employee</th>
+                  <th className="py-2 px-3">ID No.</th>
                   <th className="py-2 px-3">Organization & Branch</th>
                   <th className="py-2 px-3">Role</th>
                   <th className="py-2 px-3">Birthday</th>
@@ -1702,6 +1723,16 @@ export default function EmployeeDirectoryPanel({
                             <p className="text-[10px] text-slate-400 truncate max-w-[150px]" title={prof.email}>{prof.email}</p>
                           </div>
                         </div>
+                      </td>
+
+                      <td className="py-2 px-3 font-mono text-[11px] font-semibold text-slate-700 whitespace-nowrap">
+                        {(prof.employee_id || prof.employeeId || prof.metadata?.employee_id) ? (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-800">
+                            {prof.employee_id || prof.employeeId || prof.metadata?.employee_id}
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-sans text-slate-400 italic">Not set</span>
+                        )}
                       </td>
 
                       <td className="py-2 px-3 font-medium text-slate-600">
@@ -1879,15 +1910,27 @@ export default function EmployeeDirectoryPanel({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700">Full Name</label>
-                <input
-                  type="text"
-                  value={newEmployee.name}
-                  onChange={(e) => setNewEmployee({ ...newEmployee, name: e.target.value })}
-                  placeholder="e.g. Juan Dela Cruz"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-100 transition"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700">Full Name</label>
+                  <input
+                    type="text"
+                    value={newEmployee.name}
+                    onChange={(e) => setNewEmployee({ ...newEmployee, name: e.target.value })}
+                    placeholder="e.g. Juan Dela Cruz"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-100 transition"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700">Employee ID Number</label>
+                  <input
+                    type="text"
+                    value={newEmployee.employeeId || ""}
+                    onChange={(e) => setNewEmployee({ ...newEmployee, employeeId: e.target.value })}
+                    placeholder="e.g. EMP-001"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-100 transition"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

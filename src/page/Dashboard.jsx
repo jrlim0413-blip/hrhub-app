@@ -912,8 +912,8 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
       setActiveMaintenanceModalTab(targetId);
       return;
     }
-    if (targetId === "system_maintenance") {
-      if (!isHRMD && !isHoAdminDefault && !isUserTabAllowed(currentUserObj, "permission_matrix", matrixData)) {
+    if (targetId === "system_maintenance" || targetId === "permission_matrix" || targetId === "api_health") {
+      if (!isHRMD && !isUserTabAllowed(currentUserObj, targetId, matrixData)) {
         return;
       }
     } else if (!isUserTabAllowed(currentUserObj, targetId, matrixData)) {
@@ -1253,8 +1253,9 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
       if (tabId !== "system_maintenance" && isTabUnderMaintenance(tabId) && !isHRMD && !isHoAdminDefault) {
         return false;
       }
-      if (tabId === "system_maintenance") {
-        return Boolean(isHRMD || isHoAdminDefault || isUserTabAllowed(currentUserObj, "permission_matrix", matrixData));
+      if (tabId === "system_maintenance" || tabId === "permission_matrix" || tabId === "api_health") {
+        if (isHRMD) return true;
+        return isUserTabAllowed(currentUserObj, tabId, matrixData);
       }
       return isUserTabAllowed(currentUserObj, tabId, matrixData);
     },
@@ -3326,7 +3327,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
           )}
 
           {workspaceTab === "system_maintenance" && (
-            (isHRMD || isHoAdminDefault || canAccessTab("system_maintenance") || canAccessTab("permission_matrix")) ? (
+            (isHRMD || canAccessTab("system_maintenance")) ? (
               <SystemMaintenancePanel
                 currentUser={currentUserObj || currentUser}
                 onClose={() => handleCloseWorkspaceTab(null, "system_maintenance")}

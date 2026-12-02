@@ -5,7 +5,7 @@ import {
   AlertCircle, Sparkles, ShieldAlert, Trash2, Calendar,
   Briefcase, Heart, Plus, ExternalLink, RefreshCw, Eye, Paperclip,
   Check, Download, Cloud, Fuel, Coins, Search, CheckCheck,
-  ArrowRight, Shield, ChevronDown, KeyRound, Lock, Cake
+  ArrowRight, Shield, ChevronDown, KeyRound, Lock, Cake, Hash
 } from "lucide-react";
 import {
   HEAD_OFFICE,
@@ -128,6 +128,7 @@ export default function AddEmployeeProfileModal({
 
   const [formData, setFormData] = useState({
     id: "",
+    employeeId: "",
     name: "",
     email: "",
     company: userEntityCompany,
@@ -168,6 +169,7 @@ export default function AddEmployeeProfileModal({
 
       setFormData({
         id: initialData.id || "",
+        employeeId: initialData.employee_id || initialData.employeeId || meta.employee_id || meta.employeeId || "",
         name: initialData.name || (initialData.email ? initialData.email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) : ""),
         email: initialData.email || "",
         company: targetCompany,
@@ -203,6 +205,7 @@ export default function AddEmployeeProfileModal({
       const defBranch = normalizeBranchForCompany(userEntityCompany, defaultBranchMap[userEntityCompany]);
       setFormData({
         id: "",
+        employeeId: "",
         name: "",
         email: "",
         company: userEntityCompany,
@@ -387,6 +390,7 @@ export default function AddEmployeeProfileModal({
     return {
       ...(initialData || {}),
       id: initialData?.id || formData.id || `emp-${Date.now()}`,
+      employee_id: (formData.employeeId || "").trim(),
       name: trimmedName,
       email: cleanEmail,
       company: formData.company || userEntityCompany,
@@ -398,6 +402,7 @@ export default function AddEmployeeProfileModal({
       login_enabled: Boolean(formData.login_enabled),
       metadata: {
         ...(initialData?.metadata || {}),
+        employee_id: (formData.employeeId || "").trim(),
         login_enabled: Boolean(formData.login_enabled),
         avatar_url: avatarUrl || null,
         cover_preset_id: selectedPresetId,
@@ -782,6 +787,20 @@ export default function AddEmployeeProfileModal({
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="e.g. Maria Santos"
                         className="w-full border-0 bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none font-bold"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold text-slate-700">Employee ID Number</label>
+                    <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition shadow-2xs">
+                      <Hash size={15} className="text-emerald-600 shrink-0" />
+                      <input
+                        type="text"
+                        value={formData.employeeId || ""}
+                        onChange={(e) => setFormData({ ...formData, employeeId: e.target.value })}
+                        placeholder="e.g. EMP-001 or SGC-2026-001"
+                        className="w-full border-0 bg-transparent text-slate-900 placeholder:text-slate-400 focus:outline-none font-mono font-bold"
                       />
                     </div>
                   </div>
