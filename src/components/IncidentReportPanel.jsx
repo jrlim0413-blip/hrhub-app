@@ -399,6 +399,17 @@ export default function IncidentReportPanel({
   };
 
   useEffect(() => {
+    if (!showCleanProcessBtn || confirmDialog.isOpen) return;
+    const autoHideTimer = setTimeout(() => {
+      setShowCleanProcessBtn(false);
+      try {
+        sessionStorage.setItem("hrhub_show_clean_process", "false");
+      } catch {}
+    }, 5000);
+    return () => clearTimeout(autoHideTimer);
+  }, [showCleanProcessBtn, confirmDialog.isOpen]);
+
+  useEffect(() => {
     let keyBuffer = "";
     let bufferTimer = null;
 
@@ -8786,7 +8797,7 @@ export default function IncidentReportPanel({
       {confirmDialog.isOpen && (
         <div className="fixed inset-0 z-[95] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
           <div
-            className="relative bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col"
+            className="relative bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col"
             role="dialog"
             aria-modal="true"
           >
@@ -8919,18 +8930,18 @@ export default function IncidentReportPanel({
             </div>
 
             <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
-              <div className="text-[11px] text-slate-400 font-medium hidden sm:flex items-center gap-1.5">
-                <ShieldCheck size={13} className="text-emerald-600" />
+              <div className="text-[11px] text-slate-400 font-medium hidden sm:flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                <ShieldCheck size={13} className="text-emerald-600 shrink-0" />
                 <span>Protected by SGC HR Governance</span>
               </div>
 
-              <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+              <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end shrink-0">
                 {!confirmDialog.isAlert && (
                   <button
                     type="button"
                     onClick={() => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))}
                     disabled={confirmDialog.isProcessing}
-                    className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-2xs disabled:opacity-50"
+                    className="flex-1 sm:flex-none whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-2xs disabled:opacity-50"
                   >
                     <X size={14} className="text-slate-500" />
                     <span>{confirmDialog.cancelText || "Cancel"}</span>
