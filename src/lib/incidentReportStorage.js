@@ -250,7 +250,7 @@ export function normalizeIncidentReport(d) {
     nteIssuedDate,
     nteExplanationDeadlineDays,
     employeeExplanation,
-    explanationReceivedAt,
+    explanationReceivedAt: explanationReceivedAt || metaFromLog.explanationReceivedAt || "",
     activityLog: displayLogs,
 
     respondentSignature: d.respondentSignature || d.respondent_signature || metaFromLog.respondentSignature || "",
@@ -283,7 +283,6 @@ export function normalizeIncidentReport(d) {
     explanationProofKey: d.explanationProofKey || d.explanation_proof_key || metaFromLog.explanationProofKey || "",
     hasExplanationProof: Boolean(d.hasExplanationProof || metaFromLog.hasExplanationProof || d.explanationProof || d.explanation_proof || d.explanationProofKey),
     explanationText: d.explanationText || d.explanation_text || metaFromLog.explanationText || "",
-    explanationReceivedAt: d.explanationReceivedAt || d.explanation_received_at || metaFromLog.explanationReceivedAt || "",
     explanationSubmittedBy: d.explanationSubmittedBy || d.explanation_submitted_by || metaFromLog.explanationSubmittedBy || "",
 
     warningNoticeSubject: d.warningNoticeSubject || d.warning_notice_subject || metaFromLog.warningNoticeSubject || "",

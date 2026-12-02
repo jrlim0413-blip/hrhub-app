@@ -18,6 +18,7 @@ import {
   fetchFieldMonitoringAccounts
 } from "../lib/fieldMonitoringStorage";
 import { getStlSupervisors } from "../lib/stlApiLiveService";
+import { supabase } from "../lib/supabase";
 
 const SUPERVISORS = getStlSupervisors();
 

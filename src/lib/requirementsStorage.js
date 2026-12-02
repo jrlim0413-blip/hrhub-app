@@ -3,7 +3,12 @@ import { jsPDF } from "jspdf";
 import JSZip from "jszip";
 import { supabase } from "./supabase";
 import { API_CONFIG } from "../config/apiConfig";
-import { sortRequirementsBySlotSequence, getItemSlotRank } from "../config/registrationRequirementsConfig";
+import {
+  sortRequirementsBySlotSequence,
+  getItemSlotRank,
+  getSlotOrder,
+  compareFileNamesNaturally
+} from "../config/registrationRequirementsConfig";
 
 const DB_NAME = "hrhub_requirements_db";
 const DB_VERSION = 1;

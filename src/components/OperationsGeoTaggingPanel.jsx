@@ -209,8 +209,8 @@ function toTaglishVoiceInstruction(step) {
     step.distanceMeters >= 1000
       ? `Sa loob ng ${(step.distanceMeters / 1000).toFixed(1)} kilometers, `
       : step.distanceMeters >= 50
-      ? `Sa loob ng ${Math.round(step.distanceMeters / 10) * 10} meters, `
-      : "";
+        ? `Sa loob ng ${Math.round(step.distanceMeters / 10) * 10} meters, `
+        : "";
 
   switch (step.dir) {
     case "arrive":
@@ -288,7 +288,7 @@ function unlockNavAudioPlayback() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx) {
       const ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      if (ctx.state === "suspended") ctx.resume().catch(() => { });
       const buf = ctx.createBuffer(1, 1, 22050);
       const src = ctx.createBufferSource();
       src.buffer = buf;
@@ -326,11 +326,11 @@ function speakBrowserNeuralFallback(text, lang = "tl") {
     const preferred =
       lang === "tl"
         ? voices.find((v) => /fil|tl-ph/i.test(v.lang) && isNatural(v)) ||
-          voices.find((v) => /en-ph/i.test(v.lang) && isNatural(v)) ||
-          voices.find((v) => /fil|tl-ph|en-ph/i.test(v.lang)) ||
-          voices.find((v) => /en/i.test(v.lang) && isNatural(v))
+        voices.find((v) => /en-ph/i.test(v.lang) && isNatural(v)) ||
+        voices.find((v) => /fil|tl-ph|en-ph/i.test(v.lang)) ||
+        voices.find((v) => /en/i.test(v.lang) && isNatural(v))
         : voices.find((v) => /en-(us|ph|gb)/i.test(v.lang) && isNatural(v)) ||
-          voices.find((v) => /en/i.test(v.lang) && isNatural(v));
+        voices.find((v) => /en/i.test(v.lang) && isNatural(v));
 
     if (preferred) utter.voice = preferred;
     utter.lang = preferred?.lang || (lang === "tl" ? "fil-PH" : "en-US");
@@ -563,7 +563,7 @@ async function precacheRouteForOffline(routePayload, lang = "tl") {
                 navTtsCacheKeys.push(cacheKey);
               }
             })
-            .catch(() => {});
+            .catch(() => { });
         }
       }
     }
@@ -596,7 +596,7 @@ async function precacheRouteForOffline(routePayload, lang = "tl") {
             const exists = await tileCache.match(u);
             if (!exists) {
               const r = await fetch(u, { mode: "no-cors" }).catch(() => null);
-              if (r) await tileCache.put(u, r).catch(() => {});
+              if (r) await tileCache.put(u, r).catch(() => { });
             }
           })
         );
@@ -638,8 +638,8 @@ async function analyzeRouteTraffic(startCoords, endCoords, baseDistanceMeters, b
               level === "heavy"
                 ? `Heavy live traffic detected (+${Math.max(1, Math.round(delaySec / 60))} min delay).`
                 : level === "moderate"
-                ? `Moderate traffic along route (+${Math.max(1, Math.round(delaySec / 60))} min delay).`
-                : "Roads are mostly clear with smooth live traffic flow."
+                  ? `Moderate traffic along route (+${Math.max(1, Math.round(delaySec / 60))} min delay).`
+                  : "Roads are mostly clear with smooth live traffic flow."
           };
         }
       }
@@ -705,8 +705,8 @@ async function analyzeRouteTraffic(startCoords, endCoords, baseDistanceMeters, b
       level === "heavy"
         ? `Peak-hour heavy traffic expected${corridorNote}${delayMin > 0 ? ` (+${delayMin} min est.)` : ""}.`
         : level === "moderate"
-        ? `Moderate urban traffic${corridorNote}${delayMin > 0 ? ` (+${delayMin} min est.)` : ""}.`
-        : `Roads appear clear${corridorNote}. Normal travel speed expected.`
+          ? `Moderate urban traffic${corridorNote}${delayMin > 0 ? ` (+${delayMin} min est.)` : ""}.`
+          : `Roads appear clear${corridorNote}. Normal travel speed expected.`
   };
 }
 
@@ -767,31 +767,31 @@ export async function fetchRoadRouteBetweenPoints(startCoords, endCoords, includ
 
   const fallbackSteps = includeSteps
     ? [
-        {
-          instruction: "Head toward nearest main road from your coordinates",
-          street: "Starting Point",
-          distanceMeters: Math.round(estimatedRoadDistance * 0.4),
-          durationSec: Math.round(estDuration * 0.4),
-          dir: "depart",
-          location: [lat1, lng1]
-        },
-        {
-          instruction: `Continue along local corridor toward ${destinationLabel}`,
-          street: "Main Road",
-          distanceMeters: Math.round(estimatedRoadDistance * 0.6),
-          durationSec: Math.round(estDuration * 0.6),
-          dir: "straight",
-          location: roadWaypoints[2]
-        },
-        {
-          instruction: `Arrive at ${destinationLabel}`,
-          street: destinationLabel,
-          distanceMeters: 0,
-          durationSec: 0,
-          dir: "arrive",
-          location: [lat2, lng2]
-        }
-      ]
+      {
+        instruction: "Head toward nearest main road from your coordinates",
+        street: "Starting Point",
+        distanceMeters: Math.round(estimatedRoadDistance * 0.4),
+        durationSec: Math.round(estDuration * 0.4),
+        dir: "depart",
+        location: [lat1, lng1]
+      },
+      {
+        instruction: `Continue along local corridor toward ${destinationLabel}`,
+        street: "Main Road",
+        distanceMeters: Math.round(estimatedRoadDistance * 0.6),
+        durationSec: Math.round(estDuration * 0.6),
+        dir: "straight",
+        location: roadWaypoints[2]
+      },
+      {
+        instruction: `Arrive at ${destinationLabel}`,
+        street: destinationLabel,
+        distanceMeters: 0,
+        durationSec: 0,
+        dir: "arrive",
+        location: [lat2, lng2]
+      }
+    ]
     : [];
 
   return {
@@ -1437,10 +1437,10 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
       key === "five_a"
         ? MAGUINDANAO_CHECKPOINTS
         : key === "glowing"
-        ? ILIGAN_CHECKPOINTS
-        : key === "imperial"
-        ? COTABATO_CHECKPOINTS
-        : EDGE_BARANGAYS_CIRCUIT;
+          ? ILIGAN_CHECKPOINTS
+          : key === "imperial"
+            ? COTABATO_CHECKPOINTS
+            : EDGE_BARANGAYS_CIRCUIT;
     setSelectedEdgeBarangay(nextCheckpoints[0]);
     setActiveBarangayCircuit(null);
     setViewMode("city");
@@ -2519,8 +2519,8 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
       lang === "tl"
         ? toTaglishVoiceInstruction(step)
         : step.distanceMeters >= 50 && step.dir !== "arrive" && step.dir !== "depart"
-        ? `In ${formatNavDistance(step.distanceMeters)}, ${step.instruction}.`
-        : `${step.instruction}.`;
+          ? `In ${formatNavDistance(step.distanceMeters)}, ${step.instruction}.`
+          : `${step.instruction}.`;
     speakWazeVoice(phrase, lang);
   }, []);
 
@@ -2940,11 +2940,11 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
         setActiveNavRoute((prev) =>
           prev
             ? {
-                ...prev,
-                currentCoords: liveCoords,
-                distanceMeters: progress.remainingMeters,
-                durationSec: estRemainingSec
-              }
+              ...prev,
+              currentCoords: liveCoords,
+              distanceMeters: progress.remainingMeters,
+              durationSec: estRemainingSec
+            }
             : prev
         );
 
@@ -3003,8 +3003,8 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
               err?.code === 1
                 ? "Location permission denied. Allow browser GPS or click 'Pick Start on Map' below."
                 : err?.code === 3
-                ? "GPS signal took too long. Try again or click 'Pick Start on Map' below."
-                : "Unable to detect device GPS. Click 'Pick Start on Map' below to set your coordinates.";
+                  ? "GPS signal took too long. Try again or click 'Pick Start on Map' below."
+                  : "Unable to detect device GPS. Click 'Pick Start on Map' below to set your coordinates.";
             setNavErrorNotice(reason);
           },
           { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
@@ -3624,8 +3624,8 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
     if (shouldRenderTerminals) {
       const terminalsToRender = viewMode === "barangay" && activeBarangayCircuit
         ? (activeBarangayData?.terminals && activeBarangayData.terminals.length > 0
-            ? activeBarangayData.terminals
-            : currentPOIs.terminals.filter(t => t.barangayId === activeBarangayCircuit.id))
+          ? activeBarangayData.terminals
+          : currentPOIs.terminals.filter(t => t.barangayId === activeBarangayCircuit.id))
         : currentPOIs.terminals;
 
       terminalsToRender.forEach((term) => {
@@ -3633,10 +3633,10 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
         const authName = term.territoryKey === "five_a"
           ? "5A Royal Gaming"
           : term.territoryKey === "glowing"
-          ? "Glowing Fortune"
-          : term.territoryKey === "imperial"
-          ? "Imperial Gaming"
-          : "Lucky Betplay";
+            ? "Glowing Fortune"
+            : term.territoryKey === "imperial"
+              ? "Imperial Gaming"
+              : "Lucky Betplay";
 
         const termIcon = window.L.divIcon({
           className: "terminal-pin",
@@ -3720,8 +3720,8 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
     if (shouldRenderFactories) {
       const factoriesToRender = viewMode === "barangay" && activeBarangayCircuit
         ? (activeBarangayData?.factories && activeBarangayData.factories.length > 0
-            ? activeBarangayData.factories
-            : currentPOIs.factories.filter(f => f.barangayId === activeBarangayCircuit.id))
+          ? activeBarangayData.factories
+          : currentPOIs.factories.filter(f => f.barangayId === activeBarangayCircuit.id))
         : currentPOIs.factories;
 
       factoriesToRender.forEach((fact) => {
@@ -3729,10 +3729,10 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
         const authName = fact.territoryKey === "five_a"
           ? "5A Royal Gaming"
           : fact.territoryKey === "glowing"
-          ? "Glowing Fortune"
-          : fact.territoryKey === "imperial"
-          ? "Imperial Gaming"
-          : "Lucky Betplay";
+            ? "Glowing Fortune"
+            : fact.territoryKey === "imperial"
+              ? "Imperial Gaming"
+              : "Lucky Betplay";
 
         const factIcon = window.L.divIcon({
           className: "factory-pin",
@@ -4313,42 +4313,41 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
   return (
     <div className="space-y-3 antialiased">
       {!isNavFocusMode && (
-      <div className="bg-white rounded-xl border border-slate-200/80 p-1.5 sm:p-2 shadow-2xs flex items-center gap-1.5 overflow-x-auto custom-scrollbar">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-1 pr-1 shrink-0 flex items-center gap-1">
-          <Globe size={11} className="text-emerald-600" />
-          <span>Territory:</span>
-        </span>
-        {isGlobalUser ? (
-          Object.entries(TERRITORY_CONFIG).map(([key, cfg]) => {
-            const isSelected = selectedTerritory === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => handleSelectTerritory(key)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap shadow-2xs shrink-0 cursor-pointer ${
-                  isSelected
-                    ? "bg-slate-900 text-white ring-1 ring-slate-800 shadow-2xs"
-                    : "bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100"
-                }`}
-              >
-                <Building2 size={11} className={isSelected ? "text-emerald-400" : "text-slate-400"} />
-                <span>{cfg.short}</span>
-              </button>
-            );
-          })
-        ) : (
-          userEntityScope && !userEntityScope.isNonStl && (
-            <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold shadow-2xs shrink-0">
-              <Building2 size={11} className="text-emerald-400" />
-              <span>{TERRITORY_CONFIG[userEntityScope.territoryKey]?.name || userEntityScope.canonicalName}</span>
-              <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.2 rounded font-bold">
-                Branch Scope
-              </span>
-            </div>
-          )
-        )}
-      </div>
+        <div className="bg-white rounded-xl border border-slate-200/80 p-1.5 sm:p-2 shadow-2xs flex items-center gap-1.5 overflow-x-auto custom-scrollbar">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-1 pr-1 shrink-0 flex items-center gap-1">
+            <Globe size={11} className="text-emerald-600" />
+            <span>Territory:</span>
+          </span>
+          {isGlobalUser ? (
+            Object.entries(TERRITORY_CONFIG).map(([key, cfg]) => {
+              const isSelected = selectedTerritory === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleSelectTerritory(key)}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap shadow-2xs shrink-0 cursor-pointer ${isSelected
+                      ? "bg-slate-900 text-white ring-1 ring-slate-800 shadow-2xs"
+                      : "bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100"
+                    }`}
+                >
+                  <Building2 size={11} className={isSelected ? "text-emerald-400" : "text-slate-400"} />
+                  <span>{cfg.short}</span>
+                </button>
+              );
+            })
+          ) : (
+            userEntityScope && !userEntityScope.isNonStl && (
+              <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold shadow-2xs shrink-0">
+                <Building2 size={11} className="text-emerald-400" />
+                <span>{TERRITORY_CONFIG[userEntityScope.territoryKey]?.name || userEntityScope.canonicalName}</span>
+                <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.2 rounded font-bold">
+                  Branch Scope
+                </span>
+              </div>
+            )
+          )}
+        </div>
       )}
 
       {userEntityScope?.isNonStl ? (
@@ -4362,2559 +4361,2543 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
       ) : (
         <>
 
-      {!isNavFocusMode && (
-      <div className="flex items-center justify-between border-b border-slate-200 pb-3 flex-wrap gap-2.5">
-        <div ref={searchContainerRef} className="relative flex-1 min-w-[260px] sm:min-w-[340px] max-w-md">
-          <div className="relative flex items-center">
-            <Search size={15} className="absolute left-3.5 text-slate-400 pointer-events-none" />
-            <input
-              type="text"
-              value={topAgentSearchQuery}
-              onChange={(e) => {
-                setTopAgentSearchQuery(e.target.value);
-                setIsTopSearchOpen(true);
-              }}
-              onFocus={() => setIsTopSearchOpen(true)}
-              onKeyDown={handleSearchKeyDown}
-              placeholder="Search Booth Code, Agent Name, address, or barangay..."
-              className="w-full pl-9 pr-9 py-2 bg-white rounded-2xl border border-slate-200/90 shadow-2xs text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"
+          {!isNavFocusMode && (
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3 flex-wrap gap-2.5">
+              <div ref={searchContainerRef} className="relative flex-1 min-w-[260px] sm:min-w-[340px] max-w-md">
+                <div className="relative flex items-center">
+                  <Search size={15} className="absolute left-3.5 text-slate-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={topAgentSearchQuery}
+                    onChange={(e) => {
+                      setTopAgentSearchQuery(e.target.value);
+                      setIsTopSearchOpen(true);
+                    }}
+                    onFocus={() => setIsTopSearchOpen(true)}
+                    onKeyDown={handleSearchKeyDown}
+                    placeholder="Search Booth Code, Agent Name, address, or barangay..."
+                    className="w-full pl-9 pr-9 py-2 bg-white rounded-2xl border border-slate-200/90 shadow-2xs text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"
+                  />
+                  {topAgentSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTopAgentSearchQuery("");
+                        setIsTopSearchOpen(false);
+                      }}
+                      className="absolute right-3 p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition cursor-pointer"
+                      title="Clear search"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+
+                {isTopSearchOpen && topAgentSearchQuery.trim() && (
+                  <div className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden max-h-80 overflow-y-auto">
+                    {topSearchResults.length > 0 ? (
+                      <div className="py-1 divide-y divide-slate-100">
+                        {topSearchResults.map((res, idx) => {
+                          if (res.type === "agent") {
+                            const ag = res.agent;
+                            const hasBooth = !!res.assignedBooth;
+                            return (
+                              <button
+                                key={`agent-${ag.id}-${idx}`}
+                                type="button"
+                                onClick={() => handleSelectAgentSearch(ag)}
+                                className="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50/70 transition flex items-center justify-between gap-3 group cursor-pointer"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${hasBooth ? "bg-emerald-100 text-emerald-800 border border-emerald-200" : "bg-slate-100 text-slate-600"
+                                    }`}>
+                                    {hasBooth ? <MapPin size={15} className="text-emerald-600" /> : <Users size={15} />}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 truncate">
+                                      {ag.fullName || ag.username}
+                                    </p>
+                                    <p className="text-[10px] text-slate-500 truncate">
+                                      @{ag.username || "agent"} {ag.supervisor ? `• Sup: ${ag.supervisor}` : ""}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="shrink-0 text-right">
+                                  {hasBooth ? (
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-2xs">
+                                      <span>🏪</span> Booth {res.assignedBooth.name} ({res.assignedBooth.barangayName})
+                                    </span>
+                                  ) : (
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-400">
+                                      No booth assigned
+                                    </span>
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          } else {
+                            const b = res.booth;
+                            return (
+                              <button
+                                key={`booth-${b.id}-${idx}`}
+                                type="button"
+                                onClick={() => handleSelectBoothSearch(b)}
+                                className="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50/70 transition flex items-center justify-between gap-3 group cursor-pointer"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center text-xs font-black shrink-0">
+                                    <Store size={15} />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 truncate">
+                                      Booth {b.name} {b.tellerName ? `• ${b.tellerName}` : ""}
+                                    </p>
+                                    <p className="text-[10px] text-slate-500 truncate">
+                                      Brgy. {b.barangayName} {b.address ? `• ${b.address}` : ""}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="shrink-0">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-200">
+                                    Plotted Booth
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          }
+                        })}
+                      </div>
+                    ) : (
+                      <div className="p-4 text-center text-xs text-slate-400">
+                        No registered agent or plotted booth matching "<strong>{topAgentSearchQuery}</strong>".
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-500 hidden sm:inline">
+                  Active Franchise Area:
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  {TERRITORY_CONFIG[selectedTerritory]?.name || "All STL Operating Entities"}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div className={`${isNavFocusMode ? "h-[calc(100vh-110px)] min-h-[640px]" : "h-[720px] md:h-[780px]"} rounded-3xl overflow-hidden border border-slate-800 shadow-2xl flex flex-col relative bg-slate-950 text-white font-sans select-none transition-all duration-200`}>
+            <div
+              ref={mapContainerRef}
+              className="absolute inset-0 w-full h-full bg-slate-950 z-0 cursor-crosshair"
             />
-            {topAgentSearchQuery && (
+
+            {!leafletLoaded && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-300 gap-3 z-30">
+                <RefreshCw size={28} className="animate-spin text-emerald-400" />
+                <p className="text-xs font-bold tracking-wide">Loading {TERRITORY_CONFIG[selectedTerritory]?.short || "Territory"} Boundary Maps...</p>
+              </div>
+            )}
+
+            {copiedText && (
+              <div className="absolute top-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white font-mono text-xs font-bold px-3 py-1.5 rounded-xl shadow-xl flex items-center gap-1.5 animate-in fade-in duration-150">
+                <Check size={14} />
+                <span>Copied {copiedText}</span>
+              </div>
+            )}
+
+            {isPickingNavOrigin && focusedBooth?.booth && (
+              <div className="absolute top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 backdrop-blur-xl border-2 border-sky-400 rounded-2xl shadow-2xl p-3 px-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-200 max-w-[94vw]">
+                <div className="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/40 flex items-center justify-center shrink-0 animate-pulse">
+                  <Crosshair size={18} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
+                    Select Starting Coordinates
+                  </div>
+                  <div className="text-xs text-white font-semibold">
+                    Click anywhere on the map to route to <strong>Booth {focusedBooth.booth.name}</strong>{focusedBooth.agentName ? ` (${focusedBooth.agentName})` : ""}.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsPickingNavOrigin(false)}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-semibold text-xs transition cursor-pointer border border-slate-700 shrink-0"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+
+            {activeNavRoute && !isPickingNavOrigin && (
+              <div className="absolute top-3.5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-xl animate-in fade-in slide-in-from-top-2 duration-200">
+                {(() => {
+                  const currentStep = activeNavRoute.steps?.[activeNavStepIdx] || activeNavRoute.steps?.[0];
+                  const traffic = activeNavRoute.traffic;
+                  const trafficBadgeClass =
+                    traffic?.level === "heavy"
+                      ? "bg-rose-500/25 text-rose-100 border-rose-400/50"
+                      : traffic?.level === "moderate"
+                        ? "bg-amber-500/25 text-amber-100 border-amber-400/50"
+                        : "bg-emerald-500/25 text-emerald-100 border-emerald-400/50";
+                  return (
+                    <div className="bg-gradient-to-r from-[#0f5132] via-[#0d6e47] to-[#0a5838] border border-emerald-400/50 rounded-2xl shadow-2xl overflow-hidden">
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => speakRouteStep(currentStep)}
+                          title="Click to replay voice instruction"
+                          className="flex items-center gap-3 min-w-0 text-left cursor-pointer group"
+                        >
+                          <div className="w-9 h-9 rounded-xl bg-white/15 group-hover:bg-white/25 border border-white/25 flex items-center justify-center text-white shrink-0 transition">
+                            {currentStep?.dir === "left" ? (
+                              <ArrowLeft size={19} />
+                            ) : currentStep?.dir === "right" ? (
+                              <ArrowRight size={19} />
+                            ) : currentStep?.dir === "uturn" ? (
+                              <RotateCcw size={18} />
+                            ) : (
+                              <Navigation size={18} />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[9.5px] font-bold uppercase tracking-wider text-emerald-100 bg-black/25 px-1.5 py-0.5 rounded">
+                                {activeNavRoute.isLiveGps ? "Live GPS" : "Road Nav"}
+                              </span>
+                              {currentStep?.distanceMeters > 0 && (
+                                <span className="text-[11px] font-bold text-white/95 font-mono">
+                                  {formatNavDistance(currentStep.distanceMeters)}
+                                </span>
+                              )}
+                              {traffic && (
+                                <span className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded border inline-flex items-center gap-1 ${trafficBadgeClass}`}>
+                                  <span>{traffic.level === "heavy" ? "🔴" : traffic.level === "moderate" ? "🟠" : "🟢"}</span>
+                                  <span>{traffic.label}</span>
+                                  <span className="opacity-75">({traffic.sourceLabel})</span>
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs sm:text-[13px] font-bold text-white truncate mt-0.5">
+                              {voiceLang === "tl" && currentStep
+                                ? toTaglishVoiceInstruction(currentStep)
+                                : currentStep?.instruction || `Proceed to Booth ${activeNavRoute.targetBooth?.name}`}
+                            </p>
+                          </div>
+                        </button>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = !voiceGuidanceEnabled;
+                              setVoiceGuidanceEnabled(next);
+                              if (next && currentStep) {
+                                speakRouteStep(currentStep);
+                              }
+                            }}
+                            className={`p-1.5 rounded-xl border transition cursor-pointer ${voiceGuidanceEnabled
+                                ? "bg-white/20 hover:bg-white/30 text-white border-white/30"
+                                : "bg-black/30 hover:bg-black/45 text-emerald-200/70 border-white/10"
+                              }`}
+                            title={voiceGuidanceEnabled ? "Voice Guidance ON (click to mute)" : "Voice Muted (click to unmute)"}
+                          >
+                            {voiceGuidanceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextLang = voiceLang === "tl" ? "en" : "tl";
+                              setVoiceLang(nextLang);
+                              if (voiceGuidanceEnabled && currentStep) {
+                                speakRouteStep(currentStep, nextLang);
+                              }
+                            }}
+                            className="px-2 py-1 rounded-xl bg-black/25 hover:bg-black/40 text-emerald-100 text-[10px] font-extrabold border border-white/15 transition cursor-pointer uppercase"
+                            title="Switch Voice Language (Taglish / English)"
+                          >
+                            {voiceLang === "tl" ? "TL" : "EN"}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setIsNavStepsExpanded((prev) => !prev)}
+                            className="px-2.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-white text-[11px] font-semibold border border-white/15 transition cursor-pointer flex items-center gap-1"
+                          >
+                            <Route size={12} />
+                            <span>Steps ({activeNavRoute.steps?.length || 0})</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {traffic?.advisoryText && (
+                        <div className="px-3.5 py-1.5 bg-black/25 border-t border-white/10 flex items-center justify-between gap-2 text-[10.5px] text-emerald-50/95">
+                          <span className="truncate">{traffic.advisoryText}</span>
+                          {Boolean((API_CONFIG?.TOMTOM_API_KEY || "").trim()) && (
+                            <button
+                              type="button"
+                              onClick={() => setShowLiveTrafficTiles((prev) => !prev)}
+                              className={`px-2 py-0.5 rounded-md text-[9.5px] font-bold border transition cursor-pointer shrink-0 ${showLiveTrafficTiles
+                                  ? "bg-amber-400 text-slate-950 border-amber-300"
+                                  : "bg-white/10 hover:bg-white/20 text-white border-white/20"
+                                }`}
+                            >
+                              {showLiveTrafficTiles ? "Traffic Map ON" : "Traffic Map"}
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {isNavStepsExpanded && activeNavRoute.steps && activeNavRoute.steps.length > 0 && (
+                        <div className="bg-slate-950/95 border-t border-emerald-400/30 max-h-56 overflow-y-auto custom-scrollbar divide-y divide-slate-800/80">
+                          {activeNavRoute.steps.map((st, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => {
+                                setActiveNavStepIdx(idx);
+                                if (st.location && leafletMapRef.current) {
+                                  leafletMapRef.current.flyTo(st.location, 17, { duration: 0.7 });
+                                }
+                                if (voiceGuidanceEnabled) {
+                                  speakRouteStep(st);
+                                }
+                              }}
+                              className={`w-full px-3.5 py-2 text-left hover:bg-slate-900/90 transition flex items-center justify-between gap-2.5 cursor-pointer ${activeNavStepIdx === idx ? "bg-emerald-950/60 border-l-2 border-l-emerald-400" : ""
+                                }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold shrink-0 ${st.dir === "arrive"
+                                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                                    : st.dir === "depart"
+                                      ? "bg-sky-500/20 text-sky-300 border border-sky-500/40"
+                                      : "bg-slate-800 text-slate-300 border border-slate-700"
+                                  }`}>
+                                  {st.dir === "left" ? "↰" : st.dir === "right" ? "↱" : st.dir === "uturn" ? "↺" : st.dir === "roundabout" ? "⟳" : st.dir === "arrive" ? "🏁" : st.dir === "depart" ? "📍" : "↑"}
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="text-[11.5px] font-semibold text-slate-100 truncate">
+                                    {voiceLang === "tl" ? toTaglishVoiceInstruction(st) : st.instruction}
+                                  </p>
+                                  <p className="text-[10px] text-slate-400 truncate">{st.street}</p>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                {st.distanceMeters > 0 && (
+                                  <span className="text-[10.5px] font-mono font-bold text-sky-300">
+                                    {formatNavDistance(st.distanceMeters)}
+                                  </span>
+                                )}
+                                <Volume2 size={11} className="text-slate-500" />
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {isNavFocusMode && !isAutoFollowCamera && (
+              <button
+                type="button"
+                onClick={() => recenterOnNavVehicle(null, 18)}
+                className="absolute bottom-36 sm:bottom-28 left-4 z-40 px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 shadow-2xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-150"
+                title="Zoom back in to your live vehicle location"
+              >
+                <LocateFixed size={14} className="text-blue-600" />
+                <span>Re-center</span>
+              </button>
+            )}
+
+            {(activeNavRoute || focusedBooth?.booth) && !measuredPair && (
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl bg-slate-950/95 backdrop-blur-xl border border-sky-500/60 rounded-2xl shadow-2xl p-3 px-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                {activeNavRoute ? (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-slate-800/90">
+                      <div className="flex items-center gap-1 bg-slate-900 p-0.5 rounded-xl border border-slate-800">
+                        {[
+                          { id: "motor", label: "🏍️ Motor" },
+                          { id: "car", label: "🚗 Car" },
+                          { id: "arrow", label: "🧭 GPS" }
+                        ].map((v) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => setNavVehicleType(v.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer ${navVehicleType === v.id
+                                ? "bg-blue-600 text-white shadow-xs"
+                                : "text-slate-400 hover:text-white"
+                              }`}
+                          >
+                            {v.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {!isDeviceOnline ? (
+                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                            📡 Offline GPS Active
+                          </span>
+                        ) : isOfflineRouteReady ? (
+                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            ✓ Offline Ready
+                          </span>
+                        ) : null}
+
+                        <button
+                          type="button"
+                          onClick={() => (isAutoFollowCamera ? showNavRouteOverview() : recenterOnNavVehicle(null, 18))}
+                          className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[10.5px] font-bold border border-slate-700 transition cursor-pointer flex items-center gap-1"
+                          title={isAutoFollowCamera ? "Zoom out to see full route" : "Zoom in (18x) on your vehicle"}
+                        >
+                          <Crosshair size={11} />
+                          <span>{isAutoFollowCamera ? "Overview" : "Re-center"}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-10 h-10 rounded-xl text-white flex items-center justify-center shadow-lg shrink-0 ${activeNavRoute.traffic?.level === "heavy"
+                            ? "bg-gradient-to-br from-rose-600 to-red-500 shadow-rose-900/40"
+                            : activeNavRoute.traffic?.level === "moderate"
+                              ? "bg-gradient-to-br from-amber-600 to-orange-500 shadow-amber-900/40"
+                              : "bg-gradient-to-br from-blue-600 to-sky-500 shadow-blue-900/40"
+                          }`}>
+                          <Navigation size={19} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`text-base font-extrabold leading-none ${activeNavRoute.traffic?.level === "heavy"
+                                ? "text-rose-400"
+                                : activeNavRoute.traffic?.level === "moderate"
+                                  ? "text-amber-400"
+                                  : "text-sky-400"
+                              }`}>
+                              {formatNavDuration(activeNavRoute.durationSec)}
+                            </span>
+                            <span className="text-xs font-bold text-slate-300">
+                              ({formatNavDistance(activeNavRoute.distanceMeters)})
+                            </span>
+                            <span className="text-[10.5px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                              ETA {formatNavArrivalClock(activeNavRoute.durationSec)}
+                            </span>
+                            {activeNavRoute.traffic?.delaySec >= 60 && (
+                              <span className="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                                +{Math.round(activeNavRoute.traffic.delaySec / 60)}m traffic
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs font-semibold text-white truncate mt-1">
+                            To: <strong className="text-amber-300">Booth {activeNavRoute.targetBooth?.name || "001"}</strong>
+                            {activeNavRoute.agentName ? ` • ${activeNavRoute.agentName}` : ""}
+                            {activeNavRoute.targetBooth?.barangayName ? ` (Brgy. ${activeNavRoute.targetBooth.barangayName})` : ""}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                        <button
+                          type="button"
+                          onClick={handleToggleLiveGpsTracking}
+                          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5 border ${isLiveGpsTracking
+                              ? "bg-emerald-600 text-white border-emerald-400 shadow-md shadow-emerald-900/40"
+                              : "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700"
+                            }`}
+                          title="Auto-track your moving GPS position with automatic voice turns"
+                        >
+                          <LocateFixed size={13} className={isLiveGpsTracking ? "animate-pulse" : ""} />
+                          <span>{isLiveGpsTracking ? "Live GPS ON" : "Live GPS"}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => speakRouteStartSummary(activeNavRoute)}
+                          className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition cursor-pointer flex items-center gap-1"
+                          title="Replay voice summary & traffic briefing"
+                        >
+                          <Volume2 size={12} className="text-sky-400" />
+                          <span>Speak</span>
+                        </button>
+
+                        <a
+                          href={`https://www.google.com/maps/dir/?api=1&origin=${activeNavRoute.startCoords[0]},${activeNavRoute.startCoords[1]}&destination=${activeNavRoute.targetBooth.coords[0]},${activeNavRoute.targetBooth.coords[1]}&travelmode=driving&layer=t`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition flex items-center gap-1 shadow-md"
+                          title="Open turn-by-turn navigation & live traffic in Google Maps"
+                        >
+                          <span>Google Maps</span>
+                          <ExternalLink size={11} />
+                        </a>
+
+                        <a
+                          href={`https://waze.com/ul?ll=${activeNavRoute.targetBooth.coords[0]},${activeNavRoute.targetBooth.coords[1]}&navigate=yes`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-extrabold transition flex items-center gap-1 shadow-md"
+                          title="Open turn-by-turn navigation & live traffic in Waze"
+                        >
+                          <span>Waze</span>
+                          <ExternalLink size={11} />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={handleClearNavRoute}
+                          className="px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-[11px] font-bold transition cursor-pointer flex items-center gap-1"
+                          title="End Navigation Route"
+                        >
+                          <X size={13} />
+                          <span>End</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {navErrorNotice && (
+                      <div className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+                        <span>{navErrorNotice}</span>
+                        <button
+                          type="button"
+                          onClick={() => setIsPickingNavOrigin(true)}
+                          className="text-sky-300 font-bold underline shrink-0 cursor-pointer"
+                        >
+                          Pick Start on Map
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-400/40 flex items-center justify-center shrink-0">
+                          <Store size={17} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-xs font-extrabold text-white">
+                              Booth {focusedBooth.booth.name || "001"}
+                            </span>
+                            {focusedBooth.agentName && (
+                              <span className="text-[10.5px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full truncate max-w-[180px]">
+                                {focusedBooth.agentName}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[10.5px] text-slate-400 truncate">
+                            Brgy. {focusedBooth.booth.barangayName || "Territory"} • {formatGPS(focusedBooth.booth.coords)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                        <button
+                          type="button"
+                          disabled={isCalculatingNavRoute}
+                          onClick={() => handleRouteFromMyLocation(focusedBooth.booth, focusedBooth.agentName)}
+                          className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5 shadow-lg shadow-blue-900/40 disabled:opacity-60"
+                        >
+                          {isCalculatingNavRoute ? (
+                            <RefreshCw size={14} className="animate-spin" />
+                          ) : (
+                            <Navigation size={14} />
+                          )}
+                          <span>{isCalculatingNavRoute ? "Getting GPS & Route..." : "Route From My Location"}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNavErrorNotice("");
+                            setIsPickingNavOrigin(true);
+                          }}
+                          className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition cursor-pointer flex items-center gap-1"
+                          title="Click anywhere on the map to set custom starting coordinates"
+                        >
+                          <Crosshair size={13} className="text-sky-400" />
+                          <span>Pick Start</span>
+                        </button>
+
+                        <a
+                          href={`https://waze.com/ul?ll=${focusedBooth.booth.coords[0]},${focusedBooth.booth.coords[1]}&navigate=yes`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 text-[11px] font-bold transition flex items-center gap-1"
+                          title="Navigate directly in Waze app"
+                        >
+                          <span>Waze</span>
+                          <ExternalLink size={11} />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFocusedBooth(null);
+                            setNavErrorNotice("");
+                            setIsPickingNavOrigin(false);
+                          }}
+                          className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 transition cursor-pointer"
+                          title="Dismiss"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {navErrorNotice && (
+                      <div className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+                        <span>{navErrorNotice}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNavErrorNotice("");
+                            setIsPickingNavOrigin(true);
+                          }}
+                          className="text-sky-300 font-bold underline shrink-0 cursor-pointer"
+                        >
+                          Pick Start on Map
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!isNavFocusMode && measuringSourceKiosk && (
+              <div className="absolute top-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 backdrop-blur-xl border-2 border-teal-400 rounded-2xl shadow-2xl p-3 px-5 flex items-center gap-4 animate-in fade-in slide-in-from-top-2 duration-200 max-w-[94vw] border-teal-400 shadow-teal-950/60">
+                <div className="w-10 h-10 rounded-2xl bg-teal-500/20 text-teal-400 border border-teal-400/40 flex items-center justify-center shrink-0 animate-pulse">
+                  <Ruler size={22} />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/40">
+                      Distance Measurement
+                    </span>
+                    <span className="text-[11px] font-mono font-bold text-teal-300">
+                      Point A: Booth {measuringSourceKiosk.name}
+                    </span>
+                  </div>
+                  <div className="text-xs text-white font-bold mt-0.5">
+                    Click a <strong>second kiosk</strong> on the map to measure distance and view yesterday's gross sales.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMeasuringSourceKiosk(null);
+                    setCopiedText("Measurement cancelled");
+                    setTimeout(() => setCopiedText(null), 2000);
+                  }}
+                  className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs transition cursor-pointer border border-slate-700 shrink-0 ml-1"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+
+            {!isNavFocusMode && measuredPair && !isDistanceModalOpen && (
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-xl border border-teal-500/80 rounded-2xl shadow-2xl p-2.5 px-4 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 duration-150 max-w-[94vw]">
+                <div className="w-8 h-8 rounded-xl bg-teal-600 flex items-center justify-center text-white shadow-md shrink-0">
+                  <Ruler size={16} />
+                </div>
+                <div>
+                  <div className="text-[10px] font-black uppercase text-teal-400 flex items-center gap-1">
+                    <span>🚗</span>
+                    <span>Road Distance: {measuredPair.distanceMeters >= 1000 ? `${(measuredPair.distanceMeters / 1000).toFixed(2)} km` : `${Math.round(measuredPair.distanceMeters)} m`}</span>
+                  </div>
+                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span>Booth {measuredPair.source?.name}</span>
+                    <span className="text-teal-400">➔</span>
+                    <span>Booth {measuredPair.target?.name}</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 ml-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsDistanceModalOpen(true)}
+                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs transition cursor-pointer shadow-md flex items-center gap-1"
+                  >
+                    <CircleDollarSign size={13} />
+                    <span>View Yesterday's Gross</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClearMeasurement}
+                    className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700"
+                    title="Clear Line on Map"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {!isNavFocusMode && clickedPoint && (
+              <div className="absolute top-28 left-4 right-4 sm:left-auto sm:right-4 z-40 bg-slate-900/95 backdrop-blur-xl border border-sky-500/80 rounded-2xl shadow-2xl p-3 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-sky-600 flex items-center justify-center text-white shadow-md shrink-0">
+                    <MapPin size={20} />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-black uppercase text-sky-400 tracking-wider">
+                      Tagged Coordinates
+                    </div>
+                    <div className="text-xs font-mono font-black text-white">
+                      {formatGPS([clickedPoint.lat, clickedPoint.lng])}
+                    </div>
+                    <div className="text-[10px] font-mono text-slate-400">
+                      ({clickedPoint.lat.toFixed(6)}, {clickedPoint.lng.toFixed(6)})
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyGPS([clickedPoint.lat, clickedPoint.lng], "Tagged Point")}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs transition cursor-pointer flex items-center gap-1 border border-slate-700"
+                    title="Copy GPS coordinates"
+                  >
+                    <Copy size={13} />
+                    <span>Copy</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenBoothModal([clickedPoint.lat, clickedPoint.lng])}
+                    className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs transition cursor-pointer flex items-center gap-1.5 shadow-md shadow-purple-900/40"
+                    title="Register and tag a new booth at these exact coordinates"
+                  >
+                    <Plus size={13} />
+                    <span>Add Booth Here</span>
+                  </button>
+
+                  <a
+                    href={`https://www.google.com/maps?q=${clickedPoint.lat.toFixed(6)},${clickedPoint.lng.toFixed(6)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs transition cursor-pointer flex items-center gap-1.5 shadow-md shadow-blue-900/40"
+                  >
+                    <span>Proceed to Google Maps</span>
+                    <ExternalLink size={13} />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClickedPoint(null);
+                      if (clickedMarkerRef.current && leafletMapRef.current) {
+                        leafletMapRef.current.removeLayer(clickedMarkerRef.current);
+                        clickedMarkerRef.current = null;
+                      }
+                    }}
+                    className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700 ml-0.5"
+                    title="Clear Marker"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {!isNavFocusMode && (
+              <div className="absolute top-3 left-3 right-3 md:left-4 md:right-4 z-20 pointer-events-auto space-y-2">
+                {viewMode === "city" && (
+                  <div className="bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-lg shrink-0">
+                        <Navigation2 size={22} className="rotate-45" />
+                      </div>
+
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            City Perimeter Circuit
+                          </span>
+                          <span className="text-sm font-black text-white">
+                            Step {selectedEdgeBarangay.step}: Brgy. {selectedEdgeBarangay.name}
+                          </span>
+                          <span className="text-[11px] font-mono text-emerald-400 font-bold">
+                            ({formatGPS(selectedEdgeBarangay.coords)})
+                          </span>
+                        </div>
+
+                        <p className="text-xs text-slate-300 font-medium line-clamp-1 mt-0.5">
+                          💡 <em>Click anywhere on the map to pin exact GPS coordinates &amp; proceed directly to Google Maps!</em>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-end md:self-center shrink-0 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => setShowTerminals(v => !v)}
+                        className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border cursor-pointer ${showTerminals
+                          ? "bg-amber-500/20 border-amber-400 text-amber-300 shadow-md"
+                          : "bg-slate-800 border-slate-700 text-slate-400"
+                          }`}
+                        title="Toggle Transit Terminals & Commuter Stations"
+                      >
+                        <Bus size={13} />
+                        <span>Terminals ({currentTerritoryPOIs.terminals.length})</span>
+                        <span className={`w-1.5 h-1.5 rounded-full ${showTerminals ? "bg-amber-400 animate-pulse" : "bg-slate-600"}`} />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setShowFactories(v => !v)}
+                        className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border cursor-pointer ${showFactories
+                          ? "bg-orange-500/20 border-orange-400 text-orange-300 shadow-md"
+                          : "bg-slate-800 border-slate-700 text-slate-400"
+                          }`}
+                        title="Toggle Industrial Manufacturing Plants & Factories"
+                      >
+                        <Factory size={13} />
+                        <span>Factories ({currentTerritoryPOIs.factories.length})</span>
+                        <span className={`w-1.5 h-1.5 rounded-full ${showFactories ? "bg-orange-400 animate-pulse" : "bg-slate-600"}`} />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setCityInspectorTab("tagged_agents")}
+                        className="px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:text-white shadow-sm"
+                        title="View User-Tagged Booths & Stations on Map"
+                      >
+                        <MapPin size={13} className="text-emerald-400" />
+                        <span>Tagged Booths ({territoryTaggedBooths.length})</span>
+                      </button>
+
+                      <div
+                        className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border ${syncStatus === "syncing"
+                          ? "bg-amber-500/15 border-amber-500/30 text-amber-300"
+                          : syncStatus === "offline"
+                            ? "bg-rose-500/15 border-rose-500/30 text-rose-300"
+                            : "bg-sky-500/15 border-sky-500/30 text-sky-300"
+                          }`}
+                        title="Central Supabase Cloud Database: Plotted booths are synchronized in real-time across all users and devices"
+                      >
+                        <Cloud size={13} className={syncStatus === "syncing" ? "animate-pulse" : ""} />
+                        <span>
+                          {syncStatus === "syncing" ? "Syncing..." : syncStatus === "offline" ? "Offline" : "Cloud Synced"}
+                        </span>
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${syncStatus === "syncing"
+                            ? "bg-amber-400 animate-ping"
+                            : syncStatus === "offline"
+                              ? "bg-rose-400"
+                              : "bg-emerald-400 animate-pulse"
+                            }`}
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenBoothModal()}
+                        className="px-3.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 shadow-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-950/40"
+                        title="Tag Booth: Enter GPS Coordinates, Detect Barangay & Set Booth Address"
+                      >
+                        <Plus size={14} />
+                        <Store size={14} />
+                        <span>Tag Booth</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700 ml-1"
+                        title="Close GeoTagging View"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {viewMode === "barangay" && activeBarangayCircuit && (
+                  <div className="bg-slate-900/95 backdrop-blur-xl border border-cyan-500/60 rounded-2xl shadow-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5 animate-in fade-in duration-200">
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={handleReturnToCityView}
+                        className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-white font-black text-xs transition cursor-pointer flex items-center gap-1.5 border border-slate-700 shrink-0 shadow-md"
+                        title="Return to Whole Mandaue City Map"
+                      >
+                        <ArrowLeft size={16} />
+                        <span>Return to City Overview</span>
+                      </button>
+
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                            Full Barangay Boundary
+                          </span>
+                          <h2 className="text-base font-black text-white">
+                            Brgy. {activeBarangayCircuit.name}
+                          </h2>
+                          <span className="text-xs font-mono font-black text-cyan-400">
+                            • {activeBarangayData?.distanceKm || "7.84"} km Perimeter Route
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyGPS(activeBarangayCircuit.coords, `Brgy. ${activeBarangayCircuit.name}`)}
+                            className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 flex items-center gap-1 cursor-pointer"
+                            title="Click to copy GPS coordinates"
+                          >
+                            <span>{formatGPS(activeBarangayCircuit.coords)}</span>
+                            <Copy size={11} className="text-cyan-400" />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-3 text-xs text-slate-300 font-medium mt-0.5 flex-wrap">
+                          <span className="flex items-center gap-1 text-emerald-400 font-bold">
+                            <ShieldCheck size={13} />
+                            <span>100% Precise Boundary Covered</span>
+                          </span>
+                          <span className="flex items-center gap-1 text-amber-300 font-semibold">
+                            <Bus size={13} />
+                            <span>{activeBarangayData?.terminals?.length || 0} Transit Stations</span>
+                          </span>
+                          <span className="flex items-center gap-1 text-orange-300 font-semibold">
+                            <Factory size={13} />
+                            <span>{activeBarangayData?.factories?.length || 0} Industrial Facilities</span>
+                          </span>
+                          <span className="flex items-center gap-1 text-emerald-400 font-bold">
+                            <Store size={13} />
+                            <span>{activeBarangayTaggedBooths.length} Yellow Booths</span>
+                          </span>
+                          <span className="flex items-center gap-1 text-emerald-400 font-bold">
+                            <MapPin size={13} />
+                            <span>{activeBarangayTaggedAgents.length} Tagged Stations</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-end md:self-center shrink-0 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenBoothModal(null, activeBarangayCircuit)}
+                        className="px-3.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 shadow-lg bg-cyan-600 hover:bg-cyan-500 text-white shadow-cyan-950/40"
+                        title={`Tag Booth in Brgy. ${activeBarangayCircuit.name}`}
+                      >
+                        <Plus size={14} />
+                        <Store size={14} />
+                        <span>Tag Booth</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                  <span className="px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-800 text-[10px] font-black text-cyan-400 backdrop-blur-md shrink-0">
+                    Select Sector to Inspect:
+                  </span>
+                  {activeSectorsList.map((b) => {
+                    const isCurrent = activeBarangayCircuit?.id === b.id;
+                    const bAgentsCount = getAgentsForBarangayId(b.id).length;
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => handleSelectBarangayPerimeter(b.id)}
+                        className={`px-2.5 py-1 rounded-xl text-[10.5px] font-black transition cursor-pointer shrink-0 flex items-center gap-1.5 backdrop-blur-md border shadow-sm ${isCurrent
+                          ? "bg-cyan-600 text-white border-cyan-400 shadow-md ring-2 ring-cyan-400/40"
+                          : "bg-slate-900/90 text-slate-300 hover:text-white border-slate-800"
+                          }`}
+                      >
+                        <span>{b.isEdge ? "🛡️" : "🏛️"}</span>
+                        <span>{b.name}</span>
+                        <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-mono ${isCurrent ? 'bg-cyan-900 text-cyan-100' : 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/40'}`}>
+                          {bAgentsCount}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className={`absolute ${isNavFocusMode ? "top-28 right-3.5" : "top-36 right-4"} z-20 flex flex-col gap-2 pointer-events-auto`}>
               <button
                 type="button"
                 onClick={() => {
-                  setTopAgentSearchQuery("");
-                  setIsTopSearchOpen(false);
+                  if (leafletMapRef.current) leafletMapRef.current.zoomIn();
                 }}
-                className="absolute right-3 p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition cursor-pointer"
-                title="Clear search"
+                className="w-8 h-8 rounded-xl bg-slate-900/90 backdrop-blur-md text-white shadow-xl flex items-center justify-center font-bold text-base hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
+                title="Zoom In"
               >
-                <X size={13} />
+                +
               </button>
-            )}
-          </div>
-
-          {isTopSearchOpen && topAgentSearchQuery.trim() && (
-            <div className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden max-h-80 overflow-y-auto">
-              {topSearchResults.length > 0 ? (
-                <div className="py-1 divide-y divide-slate-100">
-                  {topSearchResults.map((res, idx) => {
-                    if (res.type === "agent") {
-                      const ag = res.agent;
-                      const hasBooth = !!res.assignedBooth;
-                      return (
-                        <button
-                          key={`agent-${ag.id}-${idx}`}
-                          type="button"
-                          onClick={() => handleSelectAgentSearch(ag)}
-                          className="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50/70 transition flex items-center justify-between gap-3 group cursor-pointer"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
-                              hasBooth ? "bg-emerald-100 text-emerald-800 border border-emerald-200" : "bg-slate-100 text-slate-600"
-                            }`}>
-                              {hasBooth ? <MapPin size={15} className="text-emerald-600" /> : <Users size={15} />}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 truncate">
-                                {ag.fullName || ag.username}
-                              </p>
-                              <p className="text-[10px] text-slate-500 truncate">
-                                @{ag.username || "agent"} {ag.supervisor ? `• Sup: ${ag.supervisor}` : ""}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="shrink-0 text-right">
-                            {hasBooth ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-2xs">
-                                <span>🏪</span> Booth {res.assignedBooth.name} ({res.assignedBooth.barangayName})
-                              </span>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-400">
-                                No booth assigned
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      );
+              <button
+                type="button"
+                onClick={() => {
+                  if (leafletMapRef.current) leafletMapRef.current.zoomOut();
+                }}
+                className="w-8 h-8 rounded-xl bg-slate-900/90 backdrop-blur-md text-white shadow-xl flex items-center justify-center font-bold text-base hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
+                title="Zoom Out"
+              >
+                -
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (leafletMapRef.current) {
+                    if (isNavFocusMode) {
+                      recenterOnNavVehicle(null, 18);
+                    } else if (viewMode === "barangay" && activeBarangayCircuit) {
+                      const bRoute = BARANGAY_PERIMETER_ROUTES[activeBarangayCircuit.id];
+                      if (bRoute && bRoute.points) {
+                        leafletMapRef.current.panTo(bRoute.points[brgyRouteIndex] || activeBarangayCircuit.coords, { animate: true });
+                      }
                     } else {
-                      const b = res.booth;
-                      return (
-                        <button
-                          key={`booth-${b.id}-${idx}`}
-                          type="button"
-                          onClick={() => handleSelectBoothSearch(b)}
-                          className="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50/70 transition flex items-center justify-between gap-3 group cursor-pointer"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center text-xs font-black shrink-0">
-                              <Store size={15} />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 truncate">
-                                Booth {b.name} {b.tellerName ? `• ${b.tellerName}` : ""}
-                              </p>
-                              <p className="text-[10px] text-slate-500 truncate">
-                                Brgy. {b.barangayName} {b.address ? `• ${b.address}` : ""}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="shrink-0">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-200">
-                              Plotted Booth
-                            </span>
-                          </div>
-                        </button>
-                      );
+                      leafletMapRef.current.panTo(SNAPPED_EDGE_ROUTE_COORDS[cityRouteIndex], { animate: true });
                     }
-                  })}
-                </div>
-              ) : (
-                <div className="p-4 text-center text-xs text-slate-400">
-                  No registered agent or plotted booth matching "<strong>{topAgentSearchQuery}</strong>".
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-bold text-slate-500 hidden sm:inline">
-            Active Franchise Area:
-          </span>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
-            {TERRITORY_CONFIG[selectedTerritory]?.name || "All STL Operating Entities"}
-          </span>
-        </div>
-      </div>
-      )}
-
-      <div className={`${isNavFocusMode ? "h-[calc(100vh-110px)] min-h-[640px]" : "h-[720px] md:h-[780px]"} rounded-3xl overflow-hidden border border-slate-800 shadow-2xl flex flex-col relative bg-slate-950 text-white font-sans select-none transition-all duration-200`}>
-      <div
-        ref={mapContainerRef}
-        className="absolute inset-0 w-full h-full bg-slate-950 z-0 cursor-crosshair"
-      />
-
-      {!leafletLoaded && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-slate-300 gap-3 z-30">
-          <RefreshCw size={28} className="animate-spin text-emerald-400" />
-          <p className="text-xs font-bold tracking-wide">Loading {TERRITORY_CONFIG[selectedTerritory]?.short || "Territory"} Boundary Maps...</p>
-        </div>
-      )}
-
-      {copiedText && (
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white font-mono text-xs font-bold px-3 py-1.5 rounded-xl shadow-xl flex items-center gap-1.5 animate-in fade-in duration-150">
-          <Check size={14} />
-          <span>Copied {copiedText}</span>
-        </div>
-      )}
-
-      {isPickingNavOrigin && focusedBooth?.booth && (
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 backdrop-blur-xl border-2 border-sky-400 rounded-2xl shadow-2xl p-3 px-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-200 max-w-[94vw]">
-          <div className="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/40 flex items-center justify-center shrink-0 animate-pulse">
-            <Crosshair size={18} />
-          </div>
-          <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
-              Select Starting Coordinates
-            </div>
-            <div className="text-xs text-white font-semibold">
-              Click anywhere on the map to route to <strong>Booth {focusedBooth.booth.name}</strong>{focusedBooth.agentName ? ` (${focusedBooth.agentName})` : ""}.
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsPickingNavOrigin(false)}
-            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-semibold text-xs transition cursor-pointer border border-slate-700 shrink-0"
-          >
-            Cancel
-          </button>
-        </div>
-      )}
-
-      {activeNavRoute && !isPickingNavOrigin && (
-        <div className="absolute top-3.5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-xl animate-in fade-in slide-in-from-top-2 duration-200">
-          {(() => {
-            const currentStep = activeNavRoute.steps?.[activeNavStepIdx] || activeNavRoute.steps?.[0];
-            const traffic = activeNavRoute.traffic;
-            const trafficBadgeClass =
-              traffic?.level === "heavy"
-                ? "bg-rose-500/25 text-rose-100 border-rose-400/50"
-                : traffic?.level === "moderate"
-                ? "bg-amber-500/25 text-amber-100 border-amber-400/50"
-                : "bg-emerald-500/25 text-emerald-100 border-emerald-400/50";
-            return (
-              <div className="bg-gradient-to-r from-[#0f5132] via-[#0d6e47] to-[#0a5838] border border-emerald-400/50 rounded-2xl shadow-2xl overflow-hidden">
-                <div className="px-3.5 py-2.5 flex items-center justify-between gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => speakRouteStep(currentStep)}
-                    title="Click to replay voice instruction"
-                    className="flex items-center gap-3 min-w-0 text-left cursor-pointer group"
-                  >
-                    <div className="w-9 h-9 rounded-xl bg-white/15 group-hover:bg-white/25 border border-white/25 flex items-center justify-center text-white shrink-0 transition">
-                      {currentStep?.dir === "left" ? (
-                        <ArrowLeft size={19} />
-                      ) : currentStep?.dir === "right" ? (
-                        <ArrowRight size={19} />
-                      ) : currentStep?.dir === "uturn" ? (
-                        <RotateCcw size={18} />
-                      ) : (
-                        <Navigation size={18} />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[9.5px] font-bold uppercase tracking-wider text-emerald-100 bg-black/25 px-1.5 py-0.5 rounded">
-                          {activeNavRoute.isLiveGps ? "Live GPS" : "Road Nav"}
-                        </span>
-                        {currentStep?.distanceMeters > 0 && (
-                          <span className="text-[11px] font-bold text-white/95 font-mono">
-                            {formatNavDistance(currentStep.distanceMeters)}
-                          </span>
-                        )}
-                        {traffic && (
-                          <span className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded border inline-flex items-center gap-1 ${trafficBadgeClass}`}>
-                            <span>{traffic.level === "heavy" ? "🔴" : traffic.level === "moderate" ? "🟠" : "🟢"}</span>
-                            <span>{traffic.label}</span>
-                            <span className="opacity-75">({traffic.sourceLabel})</span>
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs sm:text-[13px] font-bold text-white truncate mt-0.5">
-                        {voiceLang === "tl" && currentStep
-                          ? toTaglishVoiceInstruction(currentStep)
-                          : currentStep?.instruction || `Proceed to Booth ${activeNavRoute.targetBooth?.name}`}
-                      </p>
-                    </div>
-                  </button>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = !voiceGuidanceEnabled;
-                        setVoiceGuidanceEnabled(next);
-                        if (next && currentStep) {
-                          speakRouteStep(currentStep);
-                        }
-                      }}
-                      className={`p-1.5 rounded-xl border transition cursor-pointer ${
-                        voiceGuidanceEnabled
-                          ? "bg-white/20 hover:bg-white/30 text-white border-white/30"
-                          : "bg-black/30 hover:bg-black/45 text-emerald-200/70 border-white/10"
-                      }`}
-                      title={voiceGuidanceEnabled ? "Voice Guidance ON (click to mute)" : "Voice Muted (click to unmute)"}
-                    >
-                      {voiceGuidanceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextLang = voiceLang === "tl" ? "en" : "tl";
-                        setVoiceLang(nextLang);
-                        if (voiceGuidanceEnabled && currentStep) {
-                          speakRouteStep(currentStep, nextLang);
-                        }
-                      }}
-                      className="px-2 py-1 rounded-xl bg-black/25 hover:bg-black/40 text-emerald-100 text-[10px] font-extrabold border border-white/15 transition cursor-pointer uppercase"
-                      title="Switch Voice Language (Taglish / English)"
-                    >
-                      {voiceLang === "tl" ? "TL" : "EN"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setIsNavStepsExpanded((prev) => !prev)}
-                      className="px-2.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-white text-[11px] font-semibold border border-white/15 transition cursor-pointer flex items-center gap-1"
-                    >
-                      <Route size={12} />
-                      <span>Steps ({activeNavRoute.steps?.length || 0})</span>
-                    </button>
-                  </div>
-                </div>
-
-                {traffic?.advisoryText && (
-                  <div className="px-3.5 py-1.5 bg-black/25 border-t border-white/10 flex items-center justify-between gap-2 text-[10.5px] text-emerald-50/95">
-                    <span className="truncate">{traffic.advisoryText}</span>
-                    {Boolean((API_CONFIG?.TOMTOM_API_KEY || "").trim()) && (
-                      <button
-                        type="button"
-                        onClick={() => setShowLiveTrafficTiles((prev) => !prev)}
-                        className={`px-2 py-0.5 rounded-md text-[9.5px] font-bold border transition cursor-pointer shrink-0 ${
-                          showLiveTrafficTiles
-                            ? "bg-amber-400 text-slate-950 border-amber-300"
-                            : "bg-white/10 hover:bg-white/20 text-white border-white/20"
-                        }`}
-                      >
-                        {showLiveTrafficTiles ? "Traffic Map ON" : "Traffic Map"}
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {isNavStepsExpanded && activeNavRoute.steps && activeNavRoute.steps.length > 0 && (
-                  <div className="bg-slate-950/95 border-t border-emerald-400/30 max-h-56 overflow-y-auto custom-scrollbar divide-y divide-slate-800/80">
-                    {activeNavRoute.steps.map((st, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => {
-                          setActiveNavStepIdx(idx);
-                          if (st.location && leafletMapRef.current) {
-                            leafletMapRef.current.flyTo(st.location, 17, { duration: 0.7 });
-                          }
-                          if (voiceGuidanceEnabled) {
-                            speakRouteStep(st);
-                          }
-                        }}
-                        className={`w-full px-3.5 py-2 text-left hover:bg-slate-900/90 transition flex items-center justify-between gap-2.5 cursor-pointer ${
-                          activeNavStepIdx === idx ? "bg-emerald-950/60 border-l-2 border-l-emerald-400" : ""
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                            st.dir === "arrive"
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                              : st.dir === "depart"
-                              ? "bg-sky-500/20 text-sky-300 border border-sky-500/40"
-                              : "bg-slate-800 text-slate-300 border border-slate-700"
-                          }`}>
-                            {st.dir === "left" ? "↰" : st.dir === "right" ? "↱" : st.dir === "uturn" ? "↺" : st.dir === "roundabout" ? "⟳" : st.dir === "arrive" ? "🏁" : st.dir === "depart" ? "📍" : "↑"}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-[11.5px] font-semibold text-slate-100 truncate">
-                              {voiceLang === "tl" ? toTaglishVoiceInstruction(st) : st.instruction}
-                            </p>
-                            <p className="text-[10px] text-slate-400 truncate">{st.street}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {st.distanceMeters > 0 && (
-                            <span className="text-[10.5px] font-mono font-bold text-sky-300">
-                              {formatNavDistance(st.distanceMeters)}
-                            </span>
-                          )}
-                          <Volume2 size={11} className="text-slate-500" />
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-        </div>
-      )}
-
-      {isNavFocusMode && !isAutoFollowCamera && (
-        <button
-          type="button"
-          onClick={() => recenterOnNavVehicle(null, 18)}
-          className="absolute bottom-36 sm:bottom-28 left-4 z-40 px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 shadow-2xl text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-150"
-          title="Zoom back in to your live vehicle location"
-        >
-          <LocateFixed size={14} className="text-blue-600" />
-          <span>Re-center</span>
-        </button>
-      )}
-
-      {(activeNavRoute || focusedBooth?.booth) && !measuredPair && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl bg-slate-950/95 backdrop-blur-xl border border-sky-500/60 rounded-2xl shadow-2xl p-3 px-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          {activeNavRoute ? (
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-slate-800/90">
-                <div className="flex items-center gap-1 bg-slate-900 p-0.5 rounded-xl border border-slate-800">
-                  {[
-                    { id: "motor", label: "🏍️ Motor" },
-                    { id: "car", label: "🚗 Car" },
-                    { id: "arrow", label: "🧭 GPS" }
-                  ].map((v) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => setNavVehicleType(v.id)}
-                      className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer ${
-                        navVehicleType === v.id
-                          ? "bg-blue-600 text-white shadow-xs"
-                          : "text-slate-400 hover:text-white"
-                      }`}
-                    >
-                      {v.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {!isDeviceOnline ? (
-                    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
-                      📡 Offline GPS Active
-                    </span>
-                  ) : isOfflineRouteReady ? (
-                    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                      ✓ Offline Ready
-                    </span>
-                  ) : null}
-
-                  <button
-                    type="button"
-                    onClick={() => (isAutoFollowCamera ? showNavRouteOverview() : recenterOnNavVehicle(null, 18))}
-                    className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[10.5px] font-bold border border-slate-700 transition cursor-pointer flex items-center gap-1"
-                    title={isAutoFollowCamera ? "Zoom out to see full route" : "Zoom in (18x) on your vehicle"}
-                  >
-                    <Crosshair size={11} />
-                    <span>{isAutoFollowCamera ? "Overview" : "Re-center"}</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className={`w-10 h-10 rounded-xl text-white flex items-center justify-center shadow-lg shrink-0 ${
-                    activeNavRoute.traffic?.level === "heavy"
-                      ? "bg-gradient-to-br from-rose-600 to-red-500 shadow-rose-900/40"
-                      : activeNavRoute.traffic?.level === "moderate"
-                      ? "bg-gradient-to-br from-amber-600 to-orange-500 shadow-amber-900/40"
-                      : "bg-gradient-to-br from-blue-600 to-sky-500 shadow-blue-900/40"
-                  }`}>
-                    <Navigation size={19} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-base font-extrabold leading-none ${
-                        activeNavRoute.traffic?.level === "heavy"
-                          ? "text-rose-400"
-                          : activeNavRoute.traffic?.level === "moderate"
-                          ? "text-amber-400"
-                          : "text-sky-400"
-                      }`}>
-                        {formatNavDuration(activeNavRoute.durationSec)}
-                      </span>
-                      <span className="text-xs font-bold text-slate-300">
-                        ({formatNavDistance(activeNavRoute.distanceMeters)})
-                      </span>
-                      <span className="text-[10.5px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                        ETA {formatNavArrivalClock(activeNavRoute.durationSec)}
-                      </span>
-                      {activeNavRoute.traffic?.delaySec >= 60 && (
-                        <span className="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
-                          +{Math.round(activeNavRoute.traffic.delaySec / 60)}m traffic
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs font-semibold text-white truncate mt-1">
-                      To: <strong className="text-amber-300">Booth {activeNavRoute.targetBooth?.name || "001"}</strong>
-                      {activeNavRoute.agentName ? ` • ${activeNavRoute.agentName}` : ""}
-                      {activeNavRoute.targetBooth?.barangayName ? ` (Brgy. ${activeNavRoute.targetBooth.barangayName})` : ""}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-                  <button
-                    type="button"
-                    onClick={handleToggleLiveGpsTracking}
-                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5 border ${
-                      isLiveGpsTracking
-                        ? "bg-emerald-600 text-white border-emerald-400 shadow-md shadow-emerald-900/40"
-                        : "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700"
-                    }`}
-                    title="Auto-track your moving GPS position with automatic voice turns"
-                  >
-                    <LocateFixed size={13} className={isLiveGpsTracking ? "animate-pulse" : ""} />
-                    <span>{isLiveGpsTracking ? "Live GPS ON" : "Live GPS"}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => speakRouteStartSummary(activeNavRoute)}
-                    className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition cursor-pointer flex items-center gap-1"
-                    title="Replay voice summary & traffic briefing"
-                  >
-                    <Volume2 size={12} className="text-sky-400" />
-                    <span>Speak</span>
-                  </button>
-
-                  <a
-                    href={`https://www.google.com/maps/dir/?api=1&origin=${activeNavRoute.startCoords[0]},${activeNavRoute.startCoords[1]}&destination=${activeNavRoute.targetBooth.coords[0]},${activeNavRoute.targetBooth.coords[1]}&travelmode=driving&layer=t`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition flex items-center gap-1 shadow-md"
-                    title="Open turn-by-turn navigation & live traffic in Google Maps"
-                  >
-                    <span>Google Maps</span>
-                    <ExternalLink size={11} />
-                  </a>
-
-                  <a
-                    href={`https://waze.com/ul?ll=${activeNavRoute.targetBooth.coords[0]},${activeNavRoute.targetBooth.coords[1]}&navigate=yes`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-extrabold transition flex items-center gap-1 shadow-md"
-                    title="Open turn-by-turn navigation & live traffic in Waze"
-                  >
-                    <span>Waze</span>
-                    <ExternalLink size={11} />
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={handleClearNavRoute}
-                    className="px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-[11px] font-bold transition cursor-pointer flex items-center gap-1"
-                    title="End Navigation Route"
-                  >
-                    <X size={13} />
-                    <span>End</span>
-                  </button>
-                </div>
-              </div>
-
-              {navErrorNotice && (
-                <div className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
-                  <span>{navErrorNotice}</span>
-                  <button
-                    type="button"
-                    onClick={() => setIsPickingNavOrigin(true)}
-                    className="text-sky-300 font-bold underline shrink-0 cursor-pointer"
-                  >
-                    Pick Start on Map
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-400/40 flex items-center justify-center shrink-0">
-                    <Store size={17} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-extrabold text-white">
-                        Booth {focusedBooth.booth.name || "001"}
-                      </span>
-                      {focusedBooth.agentName && (
-                        <span className="text-[10.5px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full truncate max-w-[180px]">
-                          {focusedBooth.agentName}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[10.5px] text-slate-400 truncate">
-                      Brgy. {focusedBooth.booth.barangayName || "Territory"} • {formatGPS(focusedBooth.booth.coords)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-                  <button
-                    type="button"
-                    disabled={isCalculatingNavRoute}
-                    onClick={() => handleRouteFromMyLocation(focusedBooth.booth, focusedBooth.agentName)}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5 shadow-lg shadow-blue-900/40 disabled:opacity-60"
-                  >
-                    {isCalculatingNavRoute ? (
-                      <RefreshCw size={14} className="animate-spin" />
-                    ) : (
-                      <Navigation size={14} />
-                    )}
-                    <span>{isCalculatingNavRoute ? "Getting GPS & Route..." : "Route From My Location"}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNavErrorNotice("");
-                      setIsPickingNavOrigin(true);
-                    }}
-                    className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition cursor-pointer flex items-center gap-1"
-                    title="Click anywhere on the map to set custom starting coordinates"
-                  >
-                    <Crosshair size={13} className="text-sky-400" />
-                    <span>Pick Start</span>
-                  </button>
-
-                  <a
-                    href={`https://waze.com/ul?ll=${focusedBooth.booth.coords[0]},${focusedBooth.booth.coords[1]}&navigate=yes`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 text-[11px] font-bold transition flex items-center gap-1"
-                    title="Navigate directly in Waze app"
-                  >
-                    <span>Waze</span>
-                    <ExternalLink size={11} />
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFocusedBooth(null);
-                      setNavErrorNotice("");
-                      setIsPickingNavOrigin(false);
-                    }}
-                    className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 transition cursor-pointer"
-                    title="Dismiss"
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              </div>
-
-              {navErrorNotice && (
-                <div className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
-                  <span>{navErrorNotice}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNavErrorNotice("");
-                      setIsPickingNavOrigin(true);
-                    }}
-                    className="text-sky-300 font-bold underline shrink-0 cursor-pointer"
-                  >
-                    Pick Start on Map
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {!isNavFocusMode && measuringSourceKiosk && (
-        <div className="absolute top-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 backdrop-blur-xl border-2 border-teal-400 rounded-2xl shadow-2xl p-3 px-5 flex items-center gap-4 animate-in fade-in slide-in-from-top-2 duration-200 max-w-[94vw] border-teal-400 shadow-teal-950/60">
-          <div className="w-10 h-10 rounded-2xl bg-teal-500/20 text-teal-400 border border-teal-400/40 flex items-center justify-center shrink-0 animate-pulse">
-            <Ruler size={22} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/40">
-                Distance Measurement
-              </span>
-              <span className="text-[11px] font-mono font-bold text-teal-300">
-                Point A: Booth {measuringSourceKiosk.name}
-              </span>
-            </div>
-            <div className="text-xs text-white font-bold mt-0.5">
-              Click a <strong>second kiosk</strong> on the map to measure distance and view yesterday's gross sales.
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setMeasuringSourceKiosk(null);
-              setCopiedText("Measurement cancelled");
-              setTimeout(() => setCopiedText(null), 2000);
-            }}
-            className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs transition cursor-pointer border border-slate-700 shrink-0 ml-1"
-          >
-            Cancel
-          </button>
-        </div>
-      )}
-
-      {!isNavFocusMode && measuredPair && !isDistanceModalOpen && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-xl border border-teal-500/80 rounded-2xl shadow-2xl p-2.5 px-4 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 duration-150 max-w-[94vw]">
-          <div className="w-8 h-8 rounded-xl bg-teal-600 flex items-center justify-center text-white shadow-md shrink-0">
-            <Ruler size={16} />
-          </div>
-          <div>
-            <div className="text-[10px] font-black uppercase text-teal-400 flex items-center gap-1">
-              <span>🚗</span>
-              <span>Road Distance: {measuredPair.distanceMeters >= 1000 ? `${(measuredPair.distanceMeters / 1000).toFixed(2)} km` : `${Math.round(measuredPair.distanceMeters)} m`}</span>
-            </div>
-            <div className="text-xs font-bold text-white flex items-center gap-1.5">
-              <span>Booth {measuredPair.source?.name}</span>
-              <span className="text-teal-400">➔</span>
-              <span>Booth {measuredPair.target?.name}</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5 ml-2">
-            <button
-              type="button"
-              onClick={() => setIsDistanceModalOpen(true)}
-              className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs transition cursor-pointer shadow-md flex items-center gap-1"
-            >
-              <CircleDollarSign size={13} />
-              <span>View Yesterday's Gross</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleClearMeasurement}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700"
-              title="Clear Line on Map"
-            >
-              <X size={15} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {!isNavFocusMode && clickedPoint && (
-        <div className="absolute top-28 left-4 right-4 sm:left-auto sm:right-4 z-40 bg-slate-900/95 backdrop-blur-xl border border-sky-500/80 rounded-2xl shadow-2xl p-3 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-sky-600 flex items-center justify-center text-white shadow-md shrink-0">
-              <MapPin size={20} />
-            </div>
-            <div>
-              <div className="text-[10px] font-black uppercase text-sky-400 tracking-wider">
-                Tagged Coordinates
-              </div>
-              <div className="text-xs font-mono font-black text-white">
-                {formatGPS([clickedPoint.lat, clickedPoint.lng])}
-              </div>
-              <div className="text-[10px] font-mono text-slate-400">
-                ({clickedPoint.lat.toFixed(6)}, {clickedPoint.lng.toFixed(6)})
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
-            <button
-              type="button"
-              onClick={() => handleCopyGPS([clickedPoint.lat, clickedPoint.lng], "Tagged Point")}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs transition cursor-pointer flex items-center gap-1 border border-slate-700"
-              title="Copy GPS coordinates"
-            >
-              <Copy size={13} />
-              <span>Copy</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleOpenAddBooth([clickedPoint.lat, clickedPoint.lng])}
-              className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs transition cursor-pointer flex items-center gap-1.5 shadow-md shadow-purple-900/40"
-              title="Register and tag a new booth at these exact coordinates"
-            >
-              <Plus size={13} />
-              <span>Add Booth Here</span>
-            </button>
-
-            <a
-              href={`https://www.google.com/maps?q=${clickedPoint.lat.toFixed(6)},${clickedPoint.lng.toFixed(6)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs transition cursor-pointer flex items-center gap-1.5 shadow-md shadow-blue-900/40"
-            >
-              <span>Proceed to Google Maps</span>
-              <ExternalLink size={13} />
-            </a>
-
-            <button
-              type="button"
-              onClick={() => {
-                setClickedPoint(null);
-                if (clickedMarkerRef.current && leafletMapRef.current) {
-                  leafletMapRef.current.removeLayer(clickedMarkerRef.current);
-                  clickedMarkerRef.current = null;
-                }
-              }}
-              className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700 ml-0.5"
-              title="Clear Marker"
-            >
-              <X size={15} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {!isNavFocusMode && (
-      <div className="absolute top-3 left-3 right-3 md:left-4 md:right-4 z-20 pointer-events-auto space-y-2">
-        {viewMode === "city" && (
-          <div className="bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-lg shrink-0">
-                <Navigation2 size={22} className="rotate-45" />
-              </div>
-
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                    City Perimeter Circuit
-                  </span>
-                  <span className="text-sm font-black text-white">
-                    Step {selectedEdgeBarangay.step}: Brgy. {selectedEdgeBarangay.name}
-                  </span>
-                  <span className="text-[11px] font-mono text-emerald-400 font-bold">
-                    ({formatGPS(selectedEdgeBarangay.coords)})
-                  </span>
-                </div>
-
-                <p className="text-xs text-slate-300 font-medium line-clamp-1 mt-0.5">
-                  💡 <em>Click anywhere on the map to pin exact GPS coordinates &amp; proceed directly to Google Maps!</em>
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 self-end md:self-center shrink-0 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setShowTerminals(v => !v)}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border cursor-pointer ${showTerminals
-                  ? "bg-amber-500/20 border-amber-400 text-amber-300 shadow-md"
-                  : "bg-slate-800 border-slate-700 text-slate-400"
+                  }
+                }}
+                className={`w-8 h-8 rounded-xl text-white shadow-xl flex items-center justify-center transition cursor-pointer ${isNavFocusMode ? "bg-blue-600 hover:bg-blue-500" : "bg-emerald-600 hover:bg-emerald-500"
                   }`}
-                title="Toggle Transit Terminals & Commuter Stations"
+                title={isNavFocusMode ? "Recenter Navigation Route" : "Center on Patrol Vehicle"}
               >
-                <Bus size={13} />
-                <span>Terminals ({currentTerritoryPOIs.terminals.length})</span>
-                <span className={`w-1.5 h-1.5 rounded-full ${showTerminals ? "bg-amber-400 animate-pulse" : "bg-slate-600"}`} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowFactories(v => !v)}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border cursor-pointer ${showFactories
-                  ? "bg-orange-500/20 border-orange-400 text-orange-300 shadow-md"
-                  : "bg-slate-800 border-slate-700 text-slate-400"
-                  }`}
-                title="Toggle Industrial Manufacturing Plants & Factories"
-              >
-                <Factory size={13} />
-                <span>Factories ({currentTerritoryPOIs.factories.length})</span>
-                <span className={`w-1.5 h-1.5 rounded-full ${showFactories ? "bg-orange-400 animate-pulse" : "bg-slate-600"}`} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCityInspectorTab("tagged_agents")}
-                className="px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:text-white shadow-sm"
-                title="View User-Tagged Booths & Stations on Map"
-              >
-                <MapPin size={13} className="text-emerald-400" />
-                <span>Tagged Booths ({territoryTaggedBooths.length})</span>
-              </button>
-
-              <div
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border ${syncStatus === "syncing"
-                    ? "bg-amber-500/15 border-amber-500/30 text-amber-300"
-                    : syncStatus === "offline"
-                      ? "bg-rose-500/15 border-rose-500/30 text-rose-300"
-                      : "bg-sky-500/15 border-sky-500/30 text-sky-300"
-                  }`}
-                title="Central Supabase Cloud Database: Plotted booths are synchronized in real-time across all users and devices"
-              >
-                <Cloud size={13} className={syncStatus === "syncing" ? "animate-pulse" : ""} />
-                <span>
-                  {syncStatus === "syncing" ? "Syncing..." : syncStatus === "offline" ? "Offline" : "Cloud Synced"}
-                </span>
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${syncStatus === "syncing"
-                      ? "bg-amber-400 animate-ping"
-                      : syncStatus === "offline"
-                        ? "bg-rose-400"
-                        : "bg-emerald-400 animate-pulse"
-                    }`}
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleOpenBoothModal()}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 shadow-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-950/40"
-                title="Tag Booth: Enter GPS Coordinates, Detect Barangay & Set Booth Address"
-              >
-                <Plus size={14} />
-                <Store size={14} />
-                <span>Tag Booth</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700 ml-1"
-                title="Close GeoTagging View"
-              >
-                <X size={16} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {viewMode === "barangay" && activeBarangayCircuit && (
-          <div className="bg-slate-900/95 backdrop-blur-xl border border-cyan-500/60 rounded-2xl shadow-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5 animate-in fade-in duration-200">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleReturnToCityView}
-                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-white font-black text-xs transition cursor-pointer flex items-center gap-1.5 border border-slate-700 shrink-0 shadow-md"
-                title="Return to Whole Mandaue City Map"
-              >
-                <ArrowLeft size={16} />
-                <span>Return to City Overview</span>
-              </button>
-
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                    Full Barangay Boundary
-                  </span>
-                  <h2 className="text-base font-black text-white">
-                    Brgy. {activeBarangayCircuit.name}
-                  </h2>
-                  <span className="text-xs font-mono font-black text-cyan-400">
-                    • {activeBarangayData?.distanceKm || "7.84"} km Perimeter Route
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyGPS(activeBarangayCircuit.coords, `Brgy. ${activeBarangayCircuit.name}`)}
-                    className="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 flex items-center gap-1 cursor-pointer"
-                    title="Click to copy GPS coordinates"
-                  >
-                    <span>{formatGPS(activeBarangayCircuit.coords)}</span>
-                    <Copy size={11} className="text-cyan-400" />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-3 text-xs text-slate-300 font-medium mt-0.5 flex-wrap">
-                  <span className="flex items-center gap-1 text-emerald-400 font-bold">
-                    <ShieldCheck size={13} />
-                    <span>100% Precise Boundary Covered</span>
-                  </span>
-                  <span className="flex items-center gap-1 text-amber-300 font-semibold">
-                    <Bus size={13} />
-                    <span>{activeBarangayData?.terminals?.length || 0} Transit Stations</span>
-                  </span>
-                  <span className="flex items-center gap-1 text-orange-300 font-semibold">
-                    <Factory size={13} />
-                    <span>{activeBarangayData?.factories?.length || 0} Industrial Facilities</span>
-                  </span>
-                  <span className="flex items-center gap-1 text-emerald-400 font-bold">
-                    <Store size={13} />
-                    <span>{activeBarangayTaggedBooths.length} Yellow Booths</span>
-                  </span>
-                  <span className="flex items-center gap-1 text-emerald-400 font-bold">
-                    <MapPin size={13} />
-                    <span>{activeBarangayTaggedAgents.length} Tagged Stations</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 self-end md:self-center shrink-0 flex-wrap">
-              <button
-                type="button"
-                onClick={() => handleOpenBoothModal(null, activeBarangayCircuit)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 shadow-lg bg-cyan-600 hover:bg-cyan-500 text-white shadow-cyan-950/40"
-                title={`Tag Booth in Brgy. ${activeBarangayCircuit.name}`}
-              >
-                <Plus size={14} />
-                <Store size={14} />
-                <span>Tag Booth</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          <span className="px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-800 text-[10px] font-black text-cyan-400 backdrop-blur-md shrink-0">
-            Select Sector to Inspect:
-          </span>
-          {activeSectorsList.map((b) => {
-            const isCurrent = activeBarangayCircuit?.id === b.id;
-            const bAgentsCount = getAgentsForBarangayId(b.id).length;
-            return (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => handleSelectBarangayPerimeter(b.id)}
-                className={`px-2.5 py-1 rounded-xl text-[10.5px] font-black transition cursor-pointer shrink-0 flex items-center gap-1.5 backdrop-blur-md border shadow-sm ${isCurrent
-                  ? "bg-cyan-600 text-white border-cyan-400 shadow-md ring-2 ring-cyan-400/40"
-                  : "bg-slate-900/90 text-slate-300 hover:text-white border-slate-800"
-                  }`}
-              >
-                <span>{b.isEdge ? "🛡️" : "🏛️"}</span>
-                <span>{b.name}</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-mono ${isCurrent ? 'bg-cyan-900 text-cyan-100' : 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/40'}`}>
-                  {bAgentsCount}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      )}
-
-      <div className={`absolute ${isNavFocusMode ? "top-28 right-3.5" : "top-36 right-4"} z-20 flex flex-col gap-2 pointer-events-auto`}>
-        <button
-          type="button"
-          onClick={() => {
-            if (leafletMapRef.current) leafletMapRef.current.zoomIn();
-          }}
-          className="w-8 h-8 rounded-xl bg-slate-900/90 backdrop-blur-md text-white shadow-xl flex items-center justify-center font-bold text-base hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
-          title="Zoom In"
-        >
-          +
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (leafletMapRef.current) leafletMapRef.current.zoomOut();
-          }}
-          className="w-8 h-8 rounded-xl bg-slate-900/90 backdrop-blur-md text-white shadow-xl flex items-center justify-center font-bold text-base hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
-          title="Zoom Out"
-        >
-          -
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (leafletMapRef.current) {
-              if (isNavFocusMode) {
-                recenterOnNavVehicle(null, 18);
-              } else if (viewMode === "barangay" && activeBarangayCircuit) {
-                const bRoute = BARANGAY_PERIMETER_ROUTES[activeBarangayCircuit.id];
-                if (bRoute && bRoute.points) {
-                  leafletMapRef.current.panTo(bRoute.points[brgyRouteIndex] || activeBarangayCircuit.coords, { animate: true });
-                }
-              } else {
-                leafletMapRef.current.panTo(SNAPPED_EDGE_ROUTE_COORDS[cityRouteIndex], { animate: true });
-              }
-            }
-          }}
-          className={`w-8 h-8 rounded-xl text-white shadow-xl flex items-center justify-center transition cursor-pointer ${
-            isNavFocusMode ? "bg-blue-600 hover:bg-blue-500" : "bg-emerald-600 hover:bg-emerald-500"
-          }`}
-          title={isNavFocusMode ? "Recenter Navigation Route" : "Center on Patrol Vehicle"}
-        >
-          <Crosshair size={15} />
-        </button>
-      </div>
-
-      {!isNavFocusMode && (
-      <div className="absolute bottom-3 left-3 z-20 bg-slate-900/90 backdrop-blur-md p-2.5 rounded-2xl border border-slate-800 shadow-2xl max-w-xs text-xs pointer-events-auto space-y-1">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-1">
-          <span className="font-black text-slate-300 uppercase text-[9px] tracking-wider flex items-center gap-1.5">
-            <Route size={11} className="text-emerald-400" />
-            {viewMode === "barangay" ? `Brgy. ${activeBarangayCircuit?.name} Legend` : "Perimeter Circuit Legend"}
-          </span>
-          <span className="text-[8.5px] text-cyan-400 font-bold">
-            {viewMode === "barangay" ? "Precise Boundary" : "City Circuit"}
-          </span>
-        </div>
-
-        <div className="space-y-1 text-[10px]">
-          {viewMode === "barangay" ? (
-            <>
-              <div className="flex items-center gap-2">
-                <span className="w-4 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-sm" />
-                <span className="font-bold text-cyan-300">Cyan: Snapped Perimeter Road</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded bg-emerald-500/25 border border-dashed border-emerald-400 shrink-0" />
-                <span className="font-bold text-emerald-300">Green: 100% Cadastral Boundary</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs">🚌</span>
-                <span className="font-semibold text-amber-300">Transit Terminals (GPS Tagged)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs">🏭</span>
-                <span className="font-semibold text-orange-300">Industrial Facilities (GPS Tagged)</span>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center gap-2">
-                <span className="w-4 h-1.5 rounded-full bg-emerald-500 shrink-0 shadow-sm" />
-                <span className="font-bold text-emerald-300">Green: Outer Edge Circuit (16 Barangays)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-4 h-4 rounded-full bg-emerald-700 text-white text-[9px] font-black flex items-center justify-center shrink-0">1</span>
-                <span className="font-medium text-slate-300">Outer Edge Pins (1 to 16)</span>
-              </div>
-            </>
-          )}
-
-          <div className="flex items-center gap-2 pt-0.5 border-t border-slate-800 text-[9.5px] text-sky-400">
-            <span className="text-xs">📍</span>
-            <span className="font-bold">Click map to tag &amp; open Google Maps</span>
-          </div>
-        </div>
-      </div>
-      )}
-
-      {!isNavFocusMode && (
-      <div className="absolute bottom-3 right-3 left-3 sm:left-auto sm:w-[430px] max-h-[390px] z-30 pointer-events-auto bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-3.5 text-xs animate-in slide-in-from-bottom duration-200 flex flex-col gap-2 overflow-hidden">
-        {viewMode === "barangay" && activeBarangayCircuit ? (
-          <>
-            <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2 shrink-0">
-              <div>
-                <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 inline-block mb-0.5">
-                  Territory &amp; Facilities Inspector
-                </span>
-                <h3 className="text-base font-black text-white leading-tight">
-                  Brgy. {activeBarangayCircuit.name}
-                </h3>
-                <p className="text-[10.5px] text-cyan-400 font-bold mt-0.5">
-                  100% Authorized Under {TERRITORY_CONFIG[selectedTerritory]?.name || "Authorized STL Area"}
-                </p>
-              </div>
-
-              <div className="text-right shrink-0">
-                <span className="text-[8.5px] uppercase font-bold text-slate-500 block">Circuit Length</span>
-                <span className="text-xs font-mono font-black text-cyan-400">
-                  {activeBarangayData?.distanceKm || "7.84"} km
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0 overflow-x-auto scrollbar-none">
-              <button
-                type="button"
-                onClick={() => setBrgyInspectorTab("route")}
-                className={`flex-1 py-1 px-2 rounded-lg text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 shrink-0 ${brgyInspectorTab === "route"
-                  ? "bg-cyan-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
-                  }`}
-              >
-                <Route size={12} />
-                <span>Boundary</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setBrgyInspectorTab("booths")}
-                className={`flex-1 py-1 px-2 rounded-lg text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 shrink-0 ${brgyInspectorTab === "booths"
-                  ? "bg-amber-500 text-slate-950 font-black shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
-                  }`}
-              >
-                <span>🟡</span>
-                <span>Booths ({activeBarangayTaggedBooths.length})</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setBrgyInspectorTab("terminals")}
-                className={`flex-1 py-1 px-2 rounded-lg text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 shrink-0 ${brgyInspectorTab === "terminals"
-                  ? "bg-amber-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
-                  }`}
-              >
-                <Bus size={12} />
-                <span>Terminals ({activeBarangayData?.terminals?.length || 0})</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setBrgyInspectorTab("factories")}
-                className={`flex-1 py-1 px-2 rounded-lg text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 shrink-0 ${brgyInspectorTab === "factories"
-                  ? "bg-orange-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
-                  }`}
-              >
-                <Factory size={12} />
-                <span>Factories ({activeBarangayData?.factories?.length || 0})</span>
+                <Crosshair size={15} />
               </button>
             </div>
 
-            {brgyInspectorTab === "route" && (
-              <div className="space-y-1.5 overflow-y-auto max-h-[190px] pr-1">
-                <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1.5">
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-400">Center GPS:</span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyGPS(activeBarangayCircuit.coords, `Center of ${activeBarangayCircuit.name}`)}
-                      className="font-mono text-cyan-300 font-bold hover:underline flex items-center gap-1 cursor-pointer"
-                      title="Click to copy GPS"
-                    >
-                      <span>{formatGPS(activeBarangayCircuit.coords)}</span>
-                      <Copy size={11} />
-                    </button>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Primary Street:</span>
-                    <strong className="text-white text-right">{activeBarangayCircuit.mainRoad}</strong>
-                  </div>
-                  {activeBarangayCircuit.bordersWith && (
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Bordering LGU:</span>
-                      <strong className="text-amber-400 text-right">{activeBarangayCircuit.bordersWith}</strong>
-                    </div>
-                  )}
-                  {activeBarangayCircuit.landmark && (
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Key Landmark:</span>
-                      <strong className="text-white text-right truncate max-w-[210px]">{activeBarangayCircuit.landmark}</strong>
-                    </div>
-                  )}
-                  <div className="flex justify-between items-center pt-1 border-t border-slate-800/80">
-                    <span className="text-slate-400">Google Maps:</span>
-                    <a
-                      href={`https://www.google.com/maps?q=${activeBarangayCircuit.coords[0]},${activeBarangayCircuit.coords[1]}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sky-400 font-bold hover:underline flex items-center gap-1"
-                    >
-                      <span>Open Location</span>
-                      <ExternalLink size={11} />
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 pt-0.5">
-                  <button
-                    type="button"
-                    onClick={handleReturnToCityView}
-                    className="flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition cursor-pointer text-center"
-                  >
-                    City Overview
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenBoothModal(null, activeBarangayCircuit)}
-                    className="flex-1 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition cursor-pointer text-center shadow-md shadow-cyan-900/30 flex items-center justify-center gap-1.5"
-                    title={`Tag a Booth in ${activeBarangayCircuit.name}`}
-                  >
-                    <Plus size={13} />
-                    <span>Tag Booth</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {brgyInspectorTab === "booths" && (
-              <div className="space-y-1.5 overflow-y-auto max-h-[190px] pr-1">
-                <div className="flex items-center justify-between pb-1 mb-1 border-b border-slate-800">
-                  <span className="text-[10px] font-bold text-amber-400">
-                    {activeBarangayTaggedBooths.length} Yellow Booths in {activeBarangayCircuit.name}
+            {!isNavFocusMode && (
+              <div className="absolute bottom-3 left-3 z-20 bg-slate-900/90 backdrop-blur-md p-2.5 rounded-2xl border border-slate-800 shadow-2xl max-w-xs text-xs pointer-events-auto space-y-1">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-1">
+                  <span className="font-black text-slate-300 uppercase text-[9px] tracking-wider flex items-center gap-1.5">
+                    <Route size={11} className="text-emerald-400" />
+                    {viewMode === "barangay" ? `Brgy. ${activeBarangayCircuit?.name} Legend` : "Perimeter Circuit Legend"}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenBoothModal(null, activeBarangayCircuit)}
-                    className="px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-black transition cursor-pointer flex items-center gap-1 shadow-sm"
-                  >
-                    <Plus size={11} />
-                    <span>Tag Booth</span>
-                  </button>
-                </div>
-
-                {activeBarangayTaggedBooths.length > 0 ? (
-                  activeBarangayTaggedBooths.map((booth) => (
-                    <div
-                      key={booth.id}
-                      className="p-2 rounded-xl bg-slate-950 border border-amber-900/40 hover:border-amber-500/80 transition space-y-1"
-                    >
-                      <div className="flex items-start justify-between gap-1.5">
-                        <div className="flex items-start gap-2">
-                          <KioskIconSvg width={24} height={32} className="shrink-0 drop-shadow-md" />
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
-                                #{booth.name || "001"}
-                              </span>
-                              <h4 className="font-bold text-white text-xs leading-tight">
-                                Booth {booth.name || "001"}
-                              </h4>
-                            </div>
-                            <p className="text-[10px] text-amber-300 font-semibold mt-0.5">
-                              📍 {booth.address}
-                            </p>
-                            {booth.tellerName && (
-                              <p className="text-[9px] text-slate-400">Teller: {booth.tellerName}</p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleCopyGPS(booth.coords, booth.name)}
-                            className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
-                            title="Copy GPS"
-                          >
-                            <Copy size={11} />
-                          </button>
-                          <a
-                            href={`https://www.google.com/maps?q=${booth.coords[0]},${booth.coords[1]}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1 rounded-md bg-blue-600/30 hover:bg-blue-500 text-blue-200 hover:text-white transition cursor-pointer"
-                            title="Proceed to Google Maps"
-                          >
-                            <ExternalLink size={11} />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => handleFocusPOI(booth.coords)}
-                            className="px-1.5 py-0.5 rounded-lg bg-amber-600/30 hover:bg-amber-500 text-amber-200 hover:text-white text-[10px] font-bold transition cursor-pointer"
-                          >
-                            Focus
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (measuringSourceKiosk && String(measuringSourceKiosk.id) !== String(booth.id)) {
-                                handleCompleteMeasurement(measuringSourceKiosk, booth);
-                              } else {
-                                startMeasuringFromKiosk(booth);
-                                handleFocusPOI(booth.coords);
-                              }
-                            }}
-                            className={`px-1.5 py-0.5 rounded-lg text-[10px] font-bold transition cursor-pointer flex items-center gap-1 ${measuringSourceKiosk?.id === booth.id
-                                ? "bg-teal-500 text-white shadow-md animate-pulse"
-                                : "bg-teal-600/30 hover:bg-teal-500 text-teal-200 hover:text-white"
-                              }`}
-                            title="Measure distance from this kiosk"
-                          >
-                            <Ruler size={10} />
-                            <span>{measuringSourceKiosk?.id === booth.id ? "Point A" : "Measure"}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleEditUserBooth(booth)}
-                            className="p-1 rounded-md bg-cyan-950/60 hover:bg-cyan-600 text-cyan-300 hover:text-white transition cursor-pointer"
-                            title="Edit Booth"
-                          >
-                            <Sliders size={11} />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between bg-amber-950/30 border border-amber-800/40 px-2 py-0.5 rounded-md font-mono text-[9px] text-amber-300 font-bold">
-                        <span>GPS: {formatGPS(booth.coords)}</span>
-                        <span className="text-[8.5px] text-amber-400 font-sans">✓ Verified</span>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center text-slate-400 text-xs space-y-1.5">
-                    <p>No booths tagged in Brgy. {activeBarangayCircuit.name} yet.</p>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenBoothModal(null, activeBarangayCircuit)}
-                      className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition cursor-pointer inline-flex items-center gap-1 shadow-sm"
-                    >
-                      <Plus size={12} />
-                      <span>Tag Booth in {activeBarangayCircuit.name}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {brgyInspectorTab === "terminals" && (
-              <div className="space-y-1.5 overflow-y-auto max-h-[190px] pr-1">
-                {activeBarangayData?.terminals?.length > 0 ? (
-                  activeBarangayData.terminals.map((term) => (
-                    <div
-                      key={term.id}
-                      className="p-2 rounded-xl bg-slate-950 border border-amber-900/40 hover:border-amber-500/80 transition space-y-1"
-                    >
-                      <div className="flex items-start justify-between gap-1">
-                        <div>
-                          <div className="flex items-center gap-1">
-                            <span className="text-amber-400">🚌</span>
-                            <h4 className="font-bold text-white text-xs leading-tight">{term.name}</h4>
-                          </div>
-                          <span className="text-[9.5px] text-amber-300/80 font-semibold">{term.type}</span>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleCopyGPS(term.coords, term.name)}
-                            className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
-                            title="Copy GPS Coordinates"
-                          >
-                            <Copy size={11} />
-                          </button>
-                          <a
-                            href={`https://www.google.com/maps?q=${term.coords[0]},${term.coords[1]}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1 rounded-md bg-blue-600/30 hover:bg-blue-500 text-blue-200 hover:text-white transition cursor-pointer"
-                            title="Proceed to Google Maps"
-                          >
-                            <ExternalLink size={11} />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => handleFocusPOI(term.coords)}
-                            className="px-2 py-0.5 rounded-lg bg-amber-600/30 hover:bg-amber-500 text-amber-200 hover:text-white text-[10px] font-bold transition cursor-pointer"
-                          >
-                            Focus
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between bg-amber-950/40 border border-amber-800/40 px-2 py-0.5 rounded-md font-mono text-[10px] text-amber-300 font-bold">
-                        <span>📍 GPS:</span>
-                        <span>{formatGPS(term.coords)}</span>
-                      </div>
-
-                      <p className="text-[10px] text-slate-400">📍 {term.address}</p>
-                      <div className="text-[9.5px] text-slate-300 bg-slate-900/80 p-1 rounded border border-slate-800 space-y-0.5">
-                        <div><strong>Routes:</strong> {term.routes}</div>
-                        <div><strong>Hours:</strong> {term.operatingHours} • <strong>Capacity:</strong> {term.capacity}</div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center text-slate-400 text-xs">
-                    No registered public transit terminal inside this specific barangay polygon.
-                  </div>
-                )}
-              </div>
-            )}
-
-            {brgyInspectorTab === "factories" && (
-              <div className="space-y-1.5 overflow-y-auto max-h-[190px] pr-1">
-                {activeBarangayData?.factories?.length > 0 ? (
-                  activeBarangayData.factories.map((fact) => (
-                    <div
-                      key={fact.id}
-                      className="p-2 rounded-xl bg-slate-950 border border-orange-900/40 hover:border-orange-500/80 transition space-y-1"
-                    >
-                      <div className="flex items-start justify-between gap-1">
-                        <div>
-                          <div className="flex items-center gap-1">
-                            <span className="text-orange-400">🏭</span>
-                            <h4 className="font-bold text-white text-xs leading-tight">{fact.name}</h4>
-                          </div>
-                          <span className="text-[9.5px] text-orange-300/80 font-semibold">{fact.category}</span>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleCopyGPS(fact.coords, fact.name)}
-                            className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
-                            title="Copy GPS Coordinates"
-                          >
-                            <Copy size={11} />
-                          </button>
-                          <a
-                            href={`https://www.google.com/maps?q=${fact.coords[0]},${fact.coords[1]}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1 rounded-md bg-blue-600/30 hover:bg-blue-500 text-blue-200 hover:text-white transition cursor-pointer"
-                            title="Proceed to Google Maps"
-                          >
-                            <ExternalLink size={11} />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => handleFocusPOI(fact.coords)}
-                            className="px-2 py-0.5 rounded-lg bg-orange-600/30 hover:bg-orange-500 text-orange-200 hover:text-white text-[10px] font-bold transition cursor-pointer"
-                          >
-                            Focus
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between bg-orange-950/40 border border-orange-800/40 px-2 py-0.5 rounded-md font-mono text-[10px] text-orange-300 font-bold">
-                        <span>📍 GPS:</span>
-                        <span>{formatGPS(fact.coords)}</span>
-                      </div>
-
-                      <p className="text-[10px] text-slate-400">📍 {fact.address}</p>
-                      <div className="text-[9.5px] text-slate-300 bg-slate-900/80 p-1 rounded border border-slate-800 space-y-0.5">
-                        <div><strong>Workforce:</strong> {fact.workforceSize}</div>
-                        <div><strong>Products:</strong> {fact.products}</div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center text-slate-400 text-xs">
-                    No major industrial manufacturing plant inside this residential/commercial zone.
-                  </div>
-                )}
-              </div>
-            )}
-
-            
-          </>
-        ) : (
-          <>
-            <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 shrink-0">
-              <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-xl border border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setCityInspectorTab("waypoint")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${cityInspectorTab === "waypoint"
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "text-slate-400 hover:text-slate-200"
-                    }`}
-                >
-                  City Circuit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCityInspectorTab("tagged_agents")}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${cityInspectorTab === "tagged_agents"
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "text-slate-400 hover:text-slate-200"
-                    }`}
-                >
-                  <MapPin size={12} className={cityInspectorTab === "tagged_agents" ? "text-white" : "text-emerald-400"} />
-                  <span>Tagged Booths ({territoryTaggedBooths.length})</span>
-                </button>
-              </div>
-            </div>
-
-            {cityInspectorTab === "waypoint" ? (
-              <>
-                <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2">
-                  <div>
-                    <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 inline-block mb-0.5">
-                      Sector Checkpoint {selectedEdgeBarangay.step} of {activeCheckpoints.length}
-                    </span>
-                    <h3 className="text-base font-black text-white leading-tight">
-                      {selectedEdgeBarangay.name}
-                    </h3>
-                    <p className="text-[10.5px] text-emerald-400 font-bold mt-0.5">
-                      {selectedEdgeBarangay.edgeSector}
-                    </p>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <span className="text-[8.5px] uppercase font-bold text-slate-500 block">Operator</span>
-                    <span className="text-xs font-mono font-black text-emerald-400">
-                      {TERRITORY_CONFIG[selectedTerritory]?.short || "Lucky Betplay"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-400">Waypoint GPS:</span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyGPS(selectedEdgeBarangay.coords, selectedEdgeBarangay.name)}
-                      className="font-mono text-emerald-300 font-bold hover:underline flex items-center gap-1 cursor-pointer"
-                      title="Click to copy GPS"
-                    >
-                      <span>{formatGPS(selectedEdgeBarangay.coords)}</span>
-                      <Copy size={11} />
-                    </button>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Primary Highway:</span>
-                    <strong className="text-white text-right">{selectedEdgeBarangay.mainRoad}</strong>
-                  </div>
-                  {selectedEdgeBarangay.bordersWith && (
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Bordering LGU:</span>
-                      <strong className="text-rose-400 text-right">{selectedEdgeBarangay.bordersWith}</strong>
-                    </div>
-                  )}
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-400">Sector Boundary:</span>
-                    <span className="font-bold text-cyan-400">Brgy. {selectedEdgeBarangay.name}</span>
-                  </div>
-                  <div className="flex justify-between items-center pt-1 border-t border-slate-800/80">
-                    <span className="text-slate-400">Google Maps:</span>
-                    <a
-                      href={`https://www.google.com/maps?q=${selectedEdgeBarangay.coords[0]},${selectedEdgeBarangay.coords[1]}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sky-400 font-bold hover:underline flex items-center gap-1"
-                    >
-                      <span>Open Location</span>
-                      <ExternalLink size={11} />
-                    </a>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectBarangayPerimeter(selectedEdgeBarangay.id)}
-                  className="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-cyan-900/30"
-                >
-                  <Route size={13} />
-                  <span>Inspect Sector {selectedEdgeBarangay.name}</span>
-                </button>
-              </>
-            ) : (
-              <div className="space-y-1.5 overflow-y-auto max-h-[250px] pr-1">
-                <div className="flex items-center justify-between pb-1 mb-1 border-b border-slate-800">
-                  <span className="text-[10.5px] font-bold text-slate-400">
-                    {territoryTaggedBooths.length} User-Tagged Booths &amp; Outlets
+                  <span className="text-[8.5px] text-cyan-400 font-bold">
+                    {viewMode === "barangay" ? "Precise Boundary" : "City Circuit"}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenBoothModal()}
-                    className="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black transition cursor-pointer flex items-center gap-1"
-                  >
-                    <Plus size={11} />
-                    <span>Tag Booth</span>
-                  </button>
                 </div>
 
-                {territoryTaggedBooths.length > 0 ? (
-                  territoryTaggedBooths.map((booth) => (
-                    <div
-                      key={booth.id}
-                      className="p-2.5 rounded-xl bg-slate-950 border border-amber-900/40 hover:border-amber-500/80 transition space-y-1.5"
-                    >
-                      <div className="flex items-start justify-between gap-1.5">
-                        <div className="flex items-start gap-2">
-                          <KioskIconSvg width={26} height={34} className="shrink-0 drop-shadow-md" />
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
-                                #{booth.name || "001"}
-                              </span>
-                              <h4 className="font-bold text-white text-xs leading-tight">
-                                Booth {booth.name || "001"}
-                              </h4>
-                            </div>
-                            <p className="text-[10px] text-amber-300 font-semibold mt-0.5">
-                              📍 {booth.address}
-                            </p>
-                            <p className="text-[9.5px] text-slate-400">
-                              Brgy. {booth.barangayName} • {booth.tellerName ? `Teller: ${booth.tellerName}` : "Outlet Station"}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleCopyGPS(booth.coords, booth.name)}
-                            className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
-                            title="Copy GPS"
-                          >
-                            <Copy size={11} />
-                          </button>
-                          <a
-                            href={`https://www.google.com/maps?q=${booth.coords[0]},${booth.coords[1]}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1 rounded-md bg-blue-600/30 hover:bg-blue-500 text-blue-200 hover:text-white transition cursor-pointer"
-                            title="Proceed to Google Maps"
-                          >
-                            <ExternalLink size={11} />
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => handleFocusPOI(booth.coords)}
-                            className="px-1.5 py-0.5 rounded-lg bg-amber-600/30 hover:bg-amber-500 text-amber-200 hover:text-white text-[10px] font-bold transition cursor-pointer"
-                          >
-                            Focus
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (measuringSourceKiosk && String(measuringSourceKiosk.id) !== String(booth.id)) {
-                                handleCompleteMeasurement(measuringSourceKiosk, booth);
-                              } else {
-                                startMeasuringFromKiosk(booth);
-                                handleFocusPOI(booth.coords);
-                              }
-                            }}
-                            className={`px-1.5 py-0.5 rounded-lg text-[10px] font-bold transition cursor-pointer flex items-center gap-1 ${measuringSourceKiosk?.id === booth.id
-                                ? "bg-teal-500 text-white shadow-md animate-pulse"
-                                : "bg-teal-600/30 hover:bg-teal-500 text-teal-200 hover:text-white"
-                              }`}
-                            title="Measure distance from this kiosk"
-                          >
-                            <Ruler size={10} />
-                            <span>{measuringSourceKiosk?.id === booth.id ? "Point A" : "Measure"}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleEditUserBooth(booth)}
-                            className="p-1 rounded-md bg-cyan-950/60 hover:bg-cyan-600 text-cyan-300 hover:text-white transition cursor-pointer"
-                            title="Edit Booth Details"
-                          >
-                            <Sliders size={11} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteUserBooth(booth.id)}
-                            className="p-1 rounded-md bg-rose-950/60 hover:bg-rose-600 text-rose-300 hover:text-white transition cursor-pointer"
-                            title="Remove Booth"
-                          >
-                            <X size={11} />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between bg-amber-950/30 border border-amber-800/40 px-2 py-0.5 rounded-md font-mono text-[9.5px] text-amber-300 font-bold">
-                        <span>GPS: {formatGPS(booth.coords)}</span>
-                        <span className="text-[8.5px] text-amber-400 font-sans">✓ {booth.detectionConfidence}</span>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center text-slate-400 text-xs space-y-2">
-                    <p>No booths tagged with coordinates yet.</p>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenBoothModal()}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition cursor-pointer inline-flex items-center gap-1.5"
-                    >
-                      <Plus size={13} />
-                      <span>Tag First Booth</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </>
-        )}
-      </div>
-      )}
-
-      {isBoothModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl sm:max-w-3xl lg:max-w-3xl max-h-[92vh] flex flex-col bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl overflow-hidden ring-1 ring-amber-500/20">
-            <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/70">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center p-1 shadow-inner shrink-0">
-                  <KioskIconSvg width={28} height={36} className="drop-shadow" />
-                </div>
-                <div>
-                  <h3 className="font-black text-white text-base flex items-center gap-2">
-                    <span>{editingBoothId ? "Edit Yellow Booth" : "Tag New Yellow Booth"}</span>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                      YELLOW KIOSK
-                    </span>
-                  </h3>
-                  <p className="text-slate-400 text-xs">
-                    Input GPS coordinates, detect belonging barangay, and set booth address &amp; number
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsBoothModalOpen(false)}
-                className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveBoothModal} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-black text-white flex items-center gap-1.5">
-                    <Crosshair size={13} className="text-emerald-400" />
-                    <span>GPS Coordinates (WGS-84)</span>
-                    <span className="text-rose-400">*</span>
-                  </label>
-                  {clickedPoint && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const lat = clickedPoint.lat.toFixed(6);
-                        const lng = clickedPoint.lng.toFixed(6);
-                        setBoothFormData((prev) => ({ ...prev, latStr: lat, lngStr: lng }));
-                        const detected = detectBarangayFromCoords(lat, lng);
-                        setDetectedBarangayResult(detected);
-                        if (detected && !boothFormData.address) {
-                          setBoothFormData((prev) => ({ ...prev, address: detected.address || `Brgy. ${detected.name}` }));
-                        }
-                      }}
-                      className="text-[10px] font-bold text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Use Clicked Map Pin ({clickedPoint.lat.toFixed(4)}, {clickedPoint.lng.toFixed(4)})</span>
-                    </button>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-400 block mb-1">Latitude (e.g. 10.344000)</label>
-                    <input
-                      type="number"
-                      step="any"
-                      required
-                      value={boothFormData.latStr}
-                      onChange={(e) => setBoothFormData((prev) => ({ ...prev, latStr: e.target.value }))}
-                      placeholder="10.344000"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 placeholder-slate-600 focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-400 block mb-1">Longitude (e.g. 123.938000)</label>
-                    <input
-                      type="number"
-                      step="any"
-                      required
-                      value={boothFormData.lngStr}
-                      onChange={(e) => setBoothFormData((prev) => ({ ...prev, lngStr: e.target.value }))}
-                      placeholder="123.938000"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 placeholder-slate-600 focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={handleDetectBarangay}
-                    className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-black text-xs transition cursor-pointer flex items-center justify-center gap-2 shadow-md shadow-cyan-950/40"
-                  >
-                    <MapPinned size={14} />
-                    <span>Detect Barangay from Coordinates</span>
-                  </button>
-                </div>
-
-                {detectedBarangayResult && (
-                  <div className={`p-3 rounded-xl border transition animate-in fade-in ${detectedBarangayResult.id === "outside"
-                    ? "bg-rose-950/30 border-rose-800/60 text-rose-300"
-                    : "bg-emerald-950/40 border-emerald-500/50 text-emerald-200"
-                    }`}>
-                    <div className="flex items-center justify-between">
+                <div className="space-y-1 text-[10px]">
+                  {viewMode === "barangay" ? (
+                    <>
                       <div className="flex items-center gap-2">
-                        <span className="text-base">{detectedBarangayResult.id === "outside" ? "⚠️" : "📍"}</span>
-                        <div>
-                          <div className="text-xs font-black text-white">
-                            {detectedBarangayResult.id === "outside" ? "Outside Operational Territory" : `Brgy. ${detectedBarangayResult.name}`}
-                          </div>
-                          <div className="text-[10px] text-slate-400 font-semibold">
-                            {detectedBarangayResult.confidence}
-                          </div>
-                        </div>
+                        <span className="w-4 h-1.5 rounded-full bg-cyan-400 shrink-0 shadow-sm" />
+                        <span className="font-bold text-cyan-300">Cyan: Snapped Perimeter Road</span>
                       </div>
-                      {detectedBarangayResult.id !== "outside" && (
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                          CONFIRMED BARANGAY
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">
-                      {detectedBarangayResult.detail}
-                    </p>
+                      <div className="flex items-center gap-2">
+                        <span className="w-3 h-3 rounded bg-emerald-500/25 border border-dashed border-emerald-400 shrink-0" />
+                        <span className="font-bold text-emerald-300">Green: 100% Cadastral Boundary</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs">🚌</span>
+                        <span className="font-semibold text-amber-300">Transit Terminals (GPS Tagged)</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs">🏭</span>
+                        <span className="font-semibold text-orange-300">Industrial Facilities (GPS Tagged)</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <span className="w-4 h-1.5 rounded-full bg-emerald-500 shrink-0 shadow-sm" />
+                        <span className="font-bold text-emerald-300">Green: Outer Edge Circuit (16 Barangays)</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="w-4 h-4 rounded-full bg-emerald-700 text-white text-[9px] font-black flex items-center justify-center shrink-0">1</span>
+                        <span className="font-medium text-slate-300">Outer Edge Pins (1 to 16)</span>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="flex items-center gap-2 pt-0.5 border-t border-slate-800 text-[9.5px] text-sky-400">
+                    <span className="text-xs">📍</span>
+                    <span className="font-bold">Click map to tag &amp; open Google Maps</span>
                   </div>
-                )}
-              </div>
-
-              <div className="space-y-3 pt-2 border-t border-slate-800">
-                <div>
-                  <label className="text-xs font-black text-white flex items-center gap-1.5 mb-1">
-                    <MapPin size={13} className="text-cyan-400" />
-                    <span>Booth Address / Street Location</span>
-                    <span className="text-rose-400">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={boothFormData.address}
-                    onChange={(e) => setBoothFormData((prev) => ({ ...prev, address: e.target.value }))}
-                    placeholder={`e.g. Near town center, ${TERRITORY_CONFIG[selectedTerritory]?.short || "Territory"}`}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500"
-                  />
-                  <p className="text-[10px] text-slate-500 mt-1">
-                    Specify the street name, corner, building, or landmark for field operations and dispatch.
-                  </p>
-                </div>
-
-                <div>
-                  <label className="text-xs font-black text-white flex items-center gap-1.5 mb-1">
-                    <span className="text-amber-400">🟡</span>
-                    <span>Booth Number / Outlet Code (Displayed on Top of Booth)</span>
-                    <span className="text-rose-400">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={boothFormData.name}
-                    onChange={(e) => setBoothFormData((prev) => ({ ...prev, name: e.target.value }))}
-                    placeholder="e.g. 001"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-amber-300 placeholder-slate-600 focus:outline-none focus:border-amber-500"
-                  />
-                  <p className="text-[10px] text-slate-500 mt-1">
-                    This badge code (e.g. <strong>001</strong>) floats directly on top of your yellow booth on the map.
-                  </p>
                 </div>
               </div>
+            )}
 
-              <div className="space-y-2 pt-2 border-t border-slate-800">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-black text-white flex items-center gap-1.5">
-                    <Users size={13} className="text-blue-400" />
-                    <span>Assign Agent / Teller (1:1 Booth Ratio)</span>
-                  </label>
-                  <span className="text-[10px] font-mono font-bold text-slate-400">
-                    {availableAgents.length} available
-                  </span>
-                </div>
-
-                {selectedAgentObj ? (
-                  <div className="p-3.5 rounded-2xl bg-gradient-to-r from-blue-950/70 via-slate-900 to-slate-950 border border-blue-500/50 flex items-center justify-between gap-3 shadow-inner">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative shrink-0">
-                        <div className="w-10 h-10 rounded-xl bg-blue-600/30 border border-blue-500/40 flex items-center justify-center text-blue-300 font-black text-sm shadow-sm">
-                          {selectedAgentObj.fullName?.charAt(0) || "A"}
-                        </div>
-                        <span
-                          className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-950 ${
-                            checkAgentIsActive(selectedAgentObj) ? "bg-emerald-400" : "bg-slate-500"
-                          }`}
-                        ></span>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-black text-white flex items-center gap-2 truncate flex-wrap">
-                          <span className="truncate">{selectedAgentObj.fullName}</span>
-                          <span className="text-[10px] text-blue-400 font-mono shrink-0">@{selectedAgentObj.username}</span>
-                          {checkAgentIsActive(selectedAgentObj) ? (
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shrink-0">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                              Active
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1 shrink-0">
-                              <span className="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                              Inactive
-                            </span>
-                          )}
-                          <span className="px-1.5 py-0.2 rounded-full text-[8.5px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 shrink-0">
-                            1:1 Assigned
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-slate-300 truncate mt-0.5">
-                          📍 {selectedAgentObj.outlet || "Outlet"} • Supervisor: {getSupervisorName(selectedAgentObj.supervisor, selectedAgentObj)}
-                        </div>
-                        {selectedAgentObj.contactNumber && (
-                          <div className="text-[10px] font-mono text-slate-400 mt-0.5">
-                            📞 {selectedAgentObj.contactNumber}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setIsAgentDropdownOpen((v) => !v)}
-                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 hover:text-white text-[11px] font-bold transition cursor-pointer border border-slate-700"
-                      >
-                        {isAgentDropdownOpen ? "Close" : "Change Agent"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setBoothFormData((prev) => ({
-                            ...prev,
-                            selectedAgentId: "",
-                            tellerName: "",
-                            supervisor: "",
-                            contactNumber: ""
-                          }));
-                          setIsAgentDropdownOpen(false);
-                          setAgentSearchQuery("");
-                        }}
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 transition cursor-pointer border border-slate-700"
-                        title="Unassign Agent (Free up for other booths)"
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-400 text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-slate-500"></span>
-                      <span className="text-slate-300 font-bold">No agent assigned</span>
-                      <span className="text-[10px] text-slate-500">(Generic Booth)</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsAgentDropdownOpen(true)}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white text-[11px] font-bold transition cursor-pointer border border-blue-500/40"
-                    >
-                      + Select Agent
-                    </button>
-                  </div>
-                )}
-
-                {(!selectedAgentObj || isAgentDropdownOpen) && (
-                  <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5 mt-1">
-                    <div className="relative">
-                      <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                      <input
-                        type="text"
-                        value={agentSearchQuery}
-                        onChange={(e) => {
-                          setAgentSearchQuery(e.target.value);
-                          if (!isAgentDropdownOpen) setIsAgentDropdownOpen(true);
-                        }}
-                        onFocus={() => setIsAgentDropdownOpen(true)}
-                        placeholder="Search agent by name, username, outlet, supervisor, or 'active'/'inactive'..."
-                        className="w-full bg-slate-900 border border-slate-700/80 focus:border-blue-500 rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-slate-500 focus:outline-none transition shadow-inner"
-                      />
-                      {agentSearchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => setAgentSearchQuery("")}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5 cursor-pointer"
-                        >
-                          <X size={13} />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setAgentStatusFilter("all")}
-                          className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer border ${
-                            agentStatusFilter === "all"
-                              ? "bg-blue-600 text-white border-blue-500 shadow-sm"
-                              : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
-                          }`}
-                        >
-                          All ({availableAgents.length})
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setAgentStatusFilter("active")}
-                          className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer flex items-center gap-1.5 border ${
-                            agentStatusFilter === "active"
-                              ? "bg-emerald-600 text-white border-emerald-500 shadow-sm"
-                              : "bg-slate-900 text-emerald-400 border-slate-800 hover:text-emerald-300"
-                          }`}
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                          <span>Active ({activeAgentsCount})</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setAgentStatusFilter("inactive")}
-                          className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer flex items-center gap-1.5 border ${
-                            agentStatusFilter === "inactive"
-                              ? "bg-slate-700 text-white border-slate-600 shadow-sm"
-                              : "bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-300"
-                          }`}
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                          <span>Inactive ({inactiveAgentsCount})</span>
-                        </button>
-                      </div>
-
-                      <div className="text-[10px] text-slate-400 flex items-center gap-2">
-                        <span>
-                          {agentSearchQuery.trim()
-                            ? `Matching: ${filteredAvailableAgents.length}`
-                            : `Available: ${filteredAvailableAgents.length}`}
+            {!isNavFocusMode && (
+              <div className="absolute bottom-3 right-3 left-3 sm:left-auto sm:w-[430px] max-h-[390px] z-30 pointer-events-auto bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-3.5 text-xs animate-in slide-in-from-bottom duration-200 flex flex-col gap-2 overflow-hidden">
+                {viewMode === "barangay" && activeBarangayCircuit ? (
+                  <>
+                    <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2 shrink-0">
+                      <div>
+                        <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 inline-block mb-0.5">
+                          Territory &amp; Facilities Inspector
                         </span>
-                        <span className="text-emerald-400 font-bold">✓ 1-to-1</span>
+                        <h3 className="text-base font-black text-white leading-tight">
+                          Brgy. {activeBarangayCircuit.name}
+                        </h3>
+                        <p className="text-[10.5px] text-cyan-400 font-bold mt-0.5">
+                          100% Authorized Under {TERRITORY_CONFIG[selectedTerritory]?.name || "Authorized STL Area"}
+                        </p>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <span className="text-[8.5px] uppercase font-bold text-slate-500 block">Circuit Length</span>
+                        <span className="text-xs font-mono font-black text-cyan-400">
+                          {activeBarangayData?.distanceKm || "7.84"} km
+                        </span>
                       </div>
                     </div>
 
-                    <div className="max-h-60 overflow-y-auto space-y-1.5 pr-1">
+                    <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0 overflow-x-auto scrollbar-none">
                       <button
                         type="button"
-                        onClick={() => {
-                          setBoothFormData((prev) => ({
-                            ...prev,
-                            selectedAgentId: "",
-                            tellerName: "",
-                            supervisor: "",
-                            contactNumber: ""
-                          }));
-                          setIsAgentDropdownOpen(false);
-                          setAgentSearchQuery("");
-                        }}
-                        className="w-full text-left p-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-900 border border-slate-800 text-xs text-slate-400 hover:text-white transition flex items-center gap-2 cursor-pointer"
+                        onClick={() => setBrgyInspectorTab("route")}
+                        className={`flex-1 py-1 px-2 rounded-lg text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 shrink-0 ${brgyInspectorTab === "route"
+                          ? "bg-cyan-600 text-white shadow-sm"
+                          : "text-slate-400 hover:text-slate-200"
+                          }`}
                       >
-                        <span className="w-2 h-2 rounded-full bg-slate-600"></span>
-                        <span>-- No specific agent (Generic Booth) --</span>
+                        <Route size={12} />
+                        <span>Boundary</span>
                       </button>
 
-                      {filteredAvailableAgents.length > 0 ? (
-                        filteredAvailableAgents.map((ag) => {
-                          const isSelected = String(boothFormData.selectedAgentId) === String(ag.id);
-                          const isActive = checkAgentIsActive(ag);
-                          return (
+                      <button
+                        type="button"
+                        onClick={() => setBrgyInspectorTab("booths")}
+                        className={`flex-1 py-1 px-2 rounded-lg text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 shrink-0 ${brgyInspectorTab === "booths"
+                          ? "bg-amber-500 text-slate-950 font-black shadow-sm"
+                          : "text-slate-400 hover:text-slate-200"
+                          }`}
+                      >
+                        <span>🟡</span>
+                        <span>Booths ({activeBarangayTaggedBooths.length})</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setBrgyInspectorTab("terminals")}
+                        className={`flex-1 py-1 px-2 rounded-lg text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 shrink-0 ${brgyInspectorTab === "terminals"
+                          ? "bg-amber-600 text-white shadow-sm"
+                          : "text-slate-400 hover:text-slate-200"
+                          }`}
+                      >
+                        <Bus size={12} />
+                        <span>Terminals ({activeBarangayData?.terminals?.length || 0})</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setBrgyInspectorTab("factories")}
+                        className={`flex-1 py-1 px-2 rounded-lg text-xs font-black transition cursor-pointer flex items-center justify-center gap-1 shrink-0 ${brgyInspectorTab === "factories"
+                          ? "bg-orange-600 text-white shadow-sm"
+                          : "text-slate-400 hover:text-slate-200"
+                          }`}
+                      >
+                        <Factory size={12} />
+                        <span>Factories ({activeBarangayData?.factories?.length || 0})</span>
+                      </button>
+                    </div>
+
+                    {brgyInspectorTab === "route" && (
+                      <div className="space-y-1.5 overflow-y-auto max-h-[190px] pr-1">
+                        <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1.5">
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-400">Center GPS:</span>
                             <button
                               type="button"
-                              key={ag.id}
+                              onClick={() => handleCopyGPS(activeBarangayCircuit.coords, `Center of ${activeBarangayCircuit.name}`)}
+                              className="font-mono text-cyan-300 font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                              title="Click to copy GPS"
+                            >
+                              <span>{formatGPS(activeBarangayCircuit.coords)}</span>
+                              <Copy size={11} />
+                            </button>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-slate-400">Primary Street:</span>
+                            <strong className="text-white text-right">{activeBarangayCircuit.mainRoad}</strong>
+                          </div>
+                          {activeBarangayCircuit.bordersWith && (
+                            <div className="flex justify-between">
+                              <span className="text-slate-400">Bordering LGU:</span>
+                              <strong className="text-amber-400 text-right">{activeBarangayCircuit.bordersWith}</strong>
+                            </div>
+                          )}
+                          {activeBarangayCircuit.landmark && (
+                            <div className="flex justify-between">
+                              <span className="text-slate-400">Key Landmark:</span>
+                              <strong className="text-white text-right truncate max-w-[210px]">{activeBarangayCircuit.landmark}</strong>
+                            </div>
+                          )}
+                          <div className="flex justify-between items-center pt-1 border-t border-slate-800/80">
+                            <span className="text-slate-400">Google Maps:</span>
+                            <a
+                              href={`https://www.google.com/maps?q=${activeBarangayCircuit.coords[0]},${activeBarangayCircuit.coords[1]}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sky-400 font-bold hover:underline flex items-center gap-1"
+                            >
+                              <span>Open Location</span>
+                              <ExternalLink size={11} />
+                            </a>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={handleReturnToCityView}
+                            className="flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition cursor-pointer text-center"
+                          >
+                            City Overview
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenBoothModal(null, activeBarangayCircuit)}
+                            className="flex-1 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition cursor-pointer text-center shadow-md shadow-cyan-900/30 flex items-center justify-center gap-1.5"
+                            title={`Tag a Booth in ${activeBarangayCircuit.name}`}
+                          >
+                            <Plus size={13} />
+                            <span>Tag Booth</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {brgyInspectorTab === "booths" && (
+                      <div className="space-y-1.5 overflow-y-auto max-h-[190px] pr-1">
+                        <div className="flex items-center justify-between pb-1 mb-1 border-b border-slate-800">
+                          <span className="text-[10px] font-bold text-amber-400">
+                            {activeBarangayTaggedBooths.length} Yellow Booths in {activeBarangayCircuit.name}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenBoothModal(null, activeBarangayCircuit)}
+                            className="px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-black transition cursor-pointer flex items-center gap-1 shadow-sm"
+                          >
+                            <Plus size={11} />
+                            <span>Tag Booth</span>
+                          </button>
+                        </div>
+
+                        {activeBarangayTaggedBooths.length > 0 ? (
+                          activeBarangayTaggedBooths.map((booth) => (
+                            <div
+                              key={booth.id}
+                              className="p-2 rounded-xl bg-slate-950 border border-amber-900/40 hover:border-amber-500/80 transition space-y-1"
+                            >
+                              <div className="flex items-start justify-between gap-1.5">
+                                <div className="flex items-start gap-2">
+                                  <KioskIconSvg width={24} height={32} className="shrink-0 drop-shadow-md" />
+                                  <div>
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
+                                        #{booth.name || "001"}
+                                      </span>
+                                      <h4 className="font-bold text-white text-xs leading-tight">
+                                        Booth {booth.name || "001"}
+                                      </h4>
+                                    </div>
+                                    <p className="text-[10px] text-amber-300 font-semibold mt-0.5">
+                                      📍 {booth.address}
+                                    </p>
+                                    {booth.tellerName && (
+                                      <p className="text-[9px] text-slate-400">Teller: {booth.tellerName}</p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyGPS(booth.coords, booth.name)}
+                                    className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
+                                    title="Copy GPS"
+                                  >
+                                    <Copy size={11} />
+                                  </button>
+                                  <a
+                                    href={`https://www.google.com/maps?q=${booth.coords[0]},${booth.coords[1]}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1 rounded-md bg-blue-600/30 hover:bg-blue-500 text-blue-200 hover:text-white transition cursor-pointer"
+                                    title="Proceed to Google Maps"
+                                  >
+                                    <ExternalLink size={11} />
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleFocusPOI(booth.coords)}
+                                    className="px-1.5 py-0.5 rounded-lg bg-amber-600/30 hover:bg-amber-500 text-amber-200 hover:text-white text-[10px] font-bold transition cursor-pointer"
+                                  >
+                                    Focus
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (measuringSourceKiosk && String(measuringSourceKiosk.id) !== String(booth.id)) {
+                                        handleCompleteMeasurement(measuringSourceKiosk, booth);
+                                      } else {
+                                        startMeasuringFromKiosk(booth);
+                                        handleFocusPOI(booth.coords);
+                                      }
+                                    }}
+                                    className={`px-1.5 py-0.5 rounded-lg text-[10px] font-bold transition cursor-pointer flex items-center gap-1 ${measuringSourceKiosk?.id === booth.id
+                                      ? "bg-teal-500 text-white shadow-md animate-pulse"
+                                      : "bg-teal-600/30 hover:bg-teal-500 text-teal-200 hover:text-white"
+                                      }`}
+                                    title="Measure distance from this kiosk"
+                                  >
+                                    <Ruler size={10} />
+                                    <span>{measuringSourceKiosk?.id === booth.id ? "Point A" : "Measure"}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleEditUserBooth(booth)}
+                                    className="p-1 rounded-md bg-cyan-950/60 hover:bg-cyan-600 text-cyan-300 hover:text-white transition cursor-pointer"
+                                    title="Edit Booth"
+                                  >
+                                    <Sliders size={11} />
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between bg-amber-950/30 border border-amber-800/40 px-2 py-0.5 rounded-md font-mono text-[9px] text-amber-300 font-bold">
+                                <span>GPS: {formatGPS(booth.coords)}</span>
+                                <span className="text-[8.5px] text-amber-400 font-sans">✓ Verified</span>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center text-slate-400 text-xs space-y-1.5">
+                            <p>No booths tagged in Brgy. {activeBarangayCircuit.name} yet.</p>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenBoothModal(null, activeBarangayCircuit)}
+                              className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition cursor-pointer inline-flex items-center gap-1 shadow-sm"
+                            >
+                              <Plus size={12} />
+                              <span>Tag Booth in {activeBarangayCircuit.name}</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {brgyInspectorTab === "terminals" && (
+                      <div className="space-y-1.5 overflow-y-auto max-h-[190px] pr-1">
+                        {activeBarangayData?.terminals?.length > 0 ? (
+                          activeBarangayData.terminals.map((term) => (
+                            <div
+                              key={term.id}
+                              className="p-2 rounded-xl bg-slate-950 border border-amber-900/40 hover:border-amber-500/80 transition space-y-1"
+                            >
+                              <div className="flex items-start justify-between gap-1">
+                                <div>
+                                  <div className="flex items-center gap-1">
+                                    <span className="text-amber-400">🚌</span>
+                                    <h4 className="font-bold text-white text-xs leading-tight">{term.name}</h4>
+                                  </div>
+                                  <span className="text-[9.5px] text-amber-300/80 font-semibold">{term.type}</span>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyGPS(term.coords, term.name)}
+                                    className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
+                                    title="Copy GPS Coordinates"
+                                  >
+                                    <Copy size={11} />
+                                  </button>
+                                  <a
+                                    href={`https://www.google.com/maps?q=${term.coords[0]},${term.coords[1]}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1 rounded-md bg-blue-600/30 hover:bg-blue-500 text-blue-200 hover:text-white transition cursor-pointer"
+                                    title="Proceed to Google Maps"
+                                  >
+                                    <ExternalLink size={11} />
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleFocusPOI(term.coords)}
+                                    className="px-2 py-0.5 rounded-lg bg-amber-600/30 hover:bg-amber-500 text-amber-200 hover:text-white text-[10px] font-bold transition cursor-pointer"
+                                  >
+                                    Focus
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between bg-amber-950/40 border border-amber-800/40 px-2 py-0.5 rounded-md font-mono text-[10px] text-amber-300 font-bold">
+                                <span>📍 GPS:</span>
+                                <span>{formatGPS(term.coords)}</span>
+                              </div>
+
+                              <p className="text-[10px] text-slate-400">📍 {term.address}</p>
+                              <div className="text-[9.5px] text-slate-300 bg-slate-900/80 p-1 rounded border border-slate-800 space-y-0.5">
+                                <div><strong>Routes:</strong> {term.routes}</div>
+                                <div><strong>Hours:</strong> {term.operatingHours} • <strong>Capacity:</strong> {term.capacity}</div>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center text-slate-400 text-xs">
+                            No registered public transit terminal inside this specific barangay polygon.
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {brgyInspectorTab === "factories" && (
+                      <div className="space-y-1.5 overflow-y-auto max-h-[190px] pr-1">
+                        {activeBarangayData?.factories?.length > 0 ? (
+                          activeBarangayData.factories.map((fact) => (
+                            <div
+                              key={fact.id}
+                              className="p-2 rounded-xl bg-slate-950 border border-orange-900/40 hover:border-orange-500/80 transition space-y-1"
+                            >
+                              <div className="flex items-start justify-between gap-1">
+                                <div>
+                                  <div className="flex items-center gap-1">
+                                    <span className="text-orange-400">🏭</span>
+                                    <h4 className="font-bold text-white text-xs leading-tight">{fact.name}</h4>
+                                  </div>
+                                  <span className="text-[9.5px] text-orange-300/80 font-semibold">{fact.category}</span>
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyGPS(fact.coords, fact.name)}
+                                    className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
+                                    title="Copy GPS Coordinates"
+                                  >
+                                    <Copy size={11} />
+                                  </button>
+                                  <a
+                                    href={`https://www.google.com/maps?q=${fact.coords[0]},${fact.coords[1]}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1 rounded-md bg-blue-600/30 hover:bg-blue-500 text-blue-200 hover:text-white transition cursor-pointer"
+                                    title="Proceed to Google Maps"
+                                  >
+                                    <ExternalLink size={11} />
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleFocusPOI(fact.coords)}
+                                    className="px-2 py-0.5 rounded-lg bg-orange-600/30 hover:bg-orange-500 text-orange-200 hover:text-white text-[10px] font-bold transition cursor-pointer"
+                                  >
+                                    Focus
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between bg-orange-950/40 border border-orange-800/40 px-2 py-0.5 rounded-md font-mono text-[10px] text-orange-300 font-bold">
+                                <span>📍 GPS:</span>
+                                <span>{formatGPS(fact.coords)}</span>
+                              </div>
+
+                              <p className="text-[10px] text-slate-400">📍 {fact.address}</p>
+                              <div className="text-[9.5px] text-slate-300 bg-slate-900/80 p-1 rounded border border-slate-800 space-y-0.5">
+                                <div><strong>Workforce:</strong> {fact.workforceSize}</div>
+                                <div><strong>Products:</strong> {fact.products}</div>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center text-slate-400 text-xs">
+                            No major industrial manufacturing plant inside this residential/commercial zone.
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 shrink-0">
+                      <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-xl border border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => setCityInspectorTab("waypoint")}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${cityInspectorTab === "waypoint"
+                            ? "bg-emerald-600 text-white shadow-xs"
+                            : "text-slate-400 hover:text-slate-200"
+                            }`}
+                        >
+                          City Circuit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCityInspectorTab("tagged_agents")}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${cityInspectorTab === "tagged_agents"
+                            ? "bg-emerald-600 text-white shadow-xs"
+                            : "text-slate-400 hover:text-slate-200"
+                            }`}
+                        >
+                          <MapPin size={12} className={cityInspectorTab === "tagged_agents" ? "text-white" : "text-emerald-400"} />
+                          <span>Tagged Booths ({territoryTaggedBooths.length})</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {cityInspectorTab === "waypoint" ? (
+                      <>
+                        <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-2">
+                          <div>
+                            <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 inline-block mb-0.5">
+                              Sector Checkpoint {selectedEdgeBarangay.step} of {activeCheckpoints.length}
+                            </span>
+                            <h3 className="text-base font-black text-white leading-tight">
+                              {selectedEdgeBarangay.name}
+                            </h3>
+                            <p className="text-[10.5px] text-emerald-400 font-bold mt-0.5">
+                              {selectedEdgeBarangay.edgeSector}
+                            </p>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            <span className="text-[8.5px] uppercase font-bold text-slate-500 block">Operator</span>
+                            <span className="text-xs font-mono font-black text-emerald-400">
+                              {TERRITORY_CONFIG[selectedTerritory]?.short || "Lucky Betplay"}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-400">Waypoint GPS:</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyGPS(selectedEdgeBarangay.coords, selectedEdgeBarangay.name)}
+                              className="font-mono text-emerald-300 font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                              title="Click to copy GPS"
+                            >
+                              <span>{formatGPS(selectedEdgeBarangay.coords)}</span>
+                              <Copy size={11} />
+                            </button>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-slate-400">Primary Highway:</span>
+                            <strong className="text-white text-right">{selectedEdgeBarangay.mainRoad}</strong>
+                          </div>
+                          {selectedEdgeBarangay.bordersWith && (
+                            <div className="flex justify-between">
+                              <span className="text-slate-400">Bordering LGU:</span>
+                              <strong className="text-rose-400 text-right">{selectedEdgeBarangay.bordersWith}</strong>
+                            </div>
+                          )}
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-400">Sector Boundary:</span>
+                            <span className="font-bold text-cyan-400">Brgy. {selectedEdgeBarangay.name}</span>
+                          </div>
+                          <div className="flex justify-between items-center pt-1 border-t border-slate-800/80">
+                            <span className="text-slate-400">Google Maps:</span>
+                            <a
+                              href={`https://www.google.com/maps?q=${selectedEdgeBarangay.coords[0]},${selectedEdgeBarangay.coords[1]}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sky-400 font-bold hover:underline flex items-center gap-1"
+                            >
+                              <span>Open Location</span>
+                              <ExternalLink size={11} />
+                            </a>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSelectBarangayPerimeter(selectedEdgeBarangay.id)}
+                          className="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-cyan-900/30"
+                        >
+                          <Route size={13} />
+                          <span>Inspect Sector {selectedEdgeBarangay.name}</span>
+                        </button>
+                      </>
+                    ) : (
+                      <div className="space-y-1.5 overflow-y-auto max-h-[250px] pr-1">
+                        <div className="flex items-center justify-between pb-1 mb-1 border-b border-slate-800">
+                          <span className="text-[10.5px] font-bold text-slate-400">
+                            {territoryTaggedBooths.length} User-Tagged Booths &amp; Outlets
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenBoothModal()}
+                            className="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black transition cursor-pointer flex items-center gap-1"
+                          >
+                            <Plus size={11} />
+                            <span>Tag Booth</span>
+                          </button>
+                        </div>
+
+                        {territoryTaggedBooths.length > 0 ? (
+                          territoryTaggedBooths.map((booth) => (
+                            <div
+                              key={booth.id}
+                              className="p-2.5 rounded-xl bg-slate-950 border border-amber-900/40 hover:border-amber-500/80 transition space-y-1.5"
+                            >
+                              <div className="flex items-start justify-between gap-1.5">
+                                <div className="flex items-start gap-2">
+                                  <KioskIconSvg width={26} height={34} className="shrink-0 drop-shadow-md" />
+                                  <div>
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
+                                        #{booth.name || "001"}
+                                      </span>
+                                      <h4 className="font-bold text-white text-xs leading-tight">
+                                        Booth {booth.name || "001"}
+                                      </h4>
+                                    </div>
+                                    <p className="text-[10px] text-amber-300 font-semibold mt-0.5">
+                                      📍 {booth.address}
+                                    </p>
+                                    <p className="text-[9.5px] text-slate-400">
+                                      Brgy. {booth.barangayName} • {booth.tellerName ? `Teller: ${booth.tellerName}` : "Outlet Station"}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyGPS(booth.coords, booth.name)}
+                                    className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
+                                    title="Copy GPS"
+                                  >
+                                    <Copy size={11} />
+                                  </button>
+                                  <a
+                                    href={`https://www.google.com/maps?q=${booth.coords[0]},${booth.coords[1]}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1 rounded-md bg-blue-600/30 hover:bg-blue-500 text-blue-200 hover:text-white transition cursor-pointer"
+                                    title="Proceed to Google Maps"
+                                  >
+                                    <ExternalLink size={11} />
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleFocusPOI(booth.coords)}
+                                    className="px-1.5 py-0.5 rounded-lg bg-amber-600/30 hover:bg-amber-500 text-amber-200 hover:text-white text-[10px] font-bold transition cursor-pointer"
+                                  >
+                                    Focus
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (measuringSourceKiosk && String(measuringSourceKiosk.id) !== String(booth.id)) {
+                                        handleCompleteMeasurement(measuringSourceKiosk, booth);
+                                      } else {
+                                        startMeasuringFromKiosk(booth);
+                                        handleFocusPOI(booth.coords);
+                                      }
+                                    }}
+                                    className={`px-1.5 py-0.5 rounded-lg text-[10px] font-bold transition cursor-pointer flex items-center gap-1 ${measuringSourceKiosk?.id === booth.id
+                                      ? "bg-teal-500 text-white shadow-md animate-pulse"
+                                      : "bg-teal-600/30 hover:bg-teal-500 text-teal-200 hover:text-white"
+                                      }`}
+                                    title="Measure distance from this kiosk"
+                                  >
+                                    <Ruler size={10} />
+                                    <span>{measuringSourceKiosk?.id === booth.id ? "Point A" : "Measure"}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleEditUserBooth(booth)}
+                                    className="p-1 rounded-md bg-cyan-950/60 hover:bg-cyan-600 text-cyan-300 hover:text-white transition cursor-pointer"
+                                    title="Edit Booth Details"
+                                  >
+                                    <Sliders size={11} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteUserBooth(booth.id)}
+                                    className="p-1 rounded-md bg-rose-950/60 hover:bg-rose-600 text-rose-300 hover:text-white transition cursor-pointer"
+                                    title="Remove Booth"
+                                  >
+                                    <X size={11} />
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between bg-amber-950/30 border border-amber-800/40 px-2 py-0.5 rounded-md font-mono text-[9.5px] text-amber-300 font-bold">
+                                <span>GPS: {formatGPS(booth.coords)}</span>
+                                <span className="text-[8.5px] text-amber-400 font-sans">✓ {booth.detectionConfidence}</span>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center text-slate-400 text-xs space-y-2">
+                            <p>No booths tagged with coordinates yet.</p>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenBoothModal()}
+                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition cursor-pointer inline-flex items-center gap-1.5"
+                            >
+                              <Plus size={13} />
+                              <span>Tag First Booth</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {isBoothModalOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+                <div className="relative w-full max-w-2xl sm:max-w-3xl lg:max-w-3xl max-h-[92vh] flex flex-col bg-slate-900 border border-amber-500/50 rounded-3xl shadow-2xl overflow-hidden ring-1 ring-amber-500/20">
+                  <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/70">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center p-1 shadow-inner shrink-0">
+                        <KioskIconSvg width={28} height={36} className="drop-shadow" />
+                      </div>
+                      <div>
+                        <h3 className="font-black text-white text-base flex items-center gap-2">
+                          <span>{editingBoothId ? "Edit Yellow Booth" : "Tag New Yellow Booth"}</span>
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                            YELLOW KIOSK
+                          </span>
+                        </h3>
+                        <p className="text-slate-400 text-xs">
+                          Input GPS coordinates, detect belonging barangay, and set booth address &amp; number
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsBoothModalOpen(false)}
+                      className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer border border-slate-700"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleSaveBoothModal} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-black text-white flex items-center gap-1.5">
+                          <Crosshair size={13} className="text-emerald-400" />
+                          <span>GPS Coordinates (WGS-84)</span>
+                          <span className="text-rose-400">*</span>
+                        </label>
+                        {clickedPoint && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const lat = clickedPoint.lat.toFixed(6);
+                              const lng = clickedPoint.lng.toFixed(6);
+                              setBoothFormData((prev) => ({ ...prev, latStr: lat, lngStr: lng }));
+                              const detected = detectBarangayFromCoords(lat, lng);
+                              setDetectedBarangayResult(detected);
+                              if (detected && !boothFormData.address) {
+                                setBoothFormData((prev) => ({ ...prev, address: detected.address || `Brgy. ${detected.name}` }));
+                              }
+                            }}
+                            className="text-[10px] font-bold text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <span>Use Clicked Map Pin ({clickedPoint.lat.toFixed(4)}, {clickedPoint.lng.toFixed(4)})</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Latitude (e.g. 10.344000)</label>
+                          <input
+                            type="number"
+                            step="any"
+                            required
+                            value={boothFormData.latStr}
+                            onChange={(e) => setBoothFormData((prev) => ({ ...prev, latStr: e.target.value }))}
+                            placeholder="10.344000"
+                            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 placeholder-slate-600 focus:outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Longitude (e.g. 123.938000)</label>
+                          <input
+                            type="number"
+                            step="any"
+                            required
+                            value={boothFormData.lngStr}
+                            onChange={(e) => setBoothFormData((prev) => ({ ...prev, lngStr: e.target.value }))}
+                            placeholder="123.938000"
+                            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 placeholder-slate-600 focus:outline-none focus:border-emerald-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="pt-1">
+                        <button
+                          type="button"
+                          onClick={handleDetectBarangay}
+                          className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-black text-xs transition cursor-pointer flex items-center justify-center gap-2 shadow-md shadow-cyan-950/40"
+                        >
+                          <MapPinned size={14} />
+                          <span>Detect Barangay from Coordinates</span>
+                        </button>
+                      </div>
+
+                      {detectedBarangayResult && (
+                        <div className={`p-3 rounded-xl border transition animate-in fade-in ${detectedBarangayResult.id === "outside"
+                          ? "bg-rose-950/30 border-rose-800/60 text-rose-300"
+                          : "bg-emerald-950/40 border-emerald-500/50 text-emerald-200"
+                          }`}>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-base">{detectedBarangayResult.id === "outside" ? "⚠️" : "📍"}</span>
+                              <div>
+                                <div className="text-xs font-black text-white">
+                                  {detectedBarangayResult.id === "outside" ? "Outside Operational Territory" : `Brgy. ${detectedBarangayResult.name}`}
+                                </div>
+                                <div className="text-[10px] text-slate-400 font-semibold">
+                                  {detectedBarangayResult.confidence}
+                                </div>
+                              </div>
+                            </div>
+                            {detectedBarangayResult.id !== "outside" && (
+                              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                CONFIRMED BARANGAY
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">
+                            {detectedBarangayResult.detail}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-3 pt-2 border-t border-slate-800">
+                      <div>
+                        <label className="text-xs font-black text-white flex items-center gap-1.5 mb-1">
+                          <MapPin size={13} className="text-cyan-400" />
+                          <span>Booth Address / Street Location</span>
+                          <span className="text-rose-400">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={boothFormData.address}
+                          onChange={(e) => setBoothFormData((prev) => ({ ...prev, address: e.target.value }))}
+                          placeholder={`e.g. Near town center, ${TERRITORY_CONFIG[selectedTerritory]?.short || "Territory"}`}
+                          className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500"
+                        />
+                        <p className="text-[10px] text-slate-500 mt-1">
+                          Specify the street name, corner, building, or landmark for field operations and dispatch.
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-black text-white flex items-center gap-1.5 mb-1">
+                          <span className="text-amber-400">🟡</span>
+                          <span>Booth Number / Outlet Code (Displayed on Top of Booth)</span>
+                          <span className="text-rose-400">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={boothFormData.name}
+                          onChange={(e) => setBoothFormData((prev) => ({ ...prev, name: e.target.value }))}
+                          placeholder="e.g. 001"
+                          className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-amber-300 placeholder-slate-600 focus:outline-none focus:border-amber-500"
+                        />
+                        <p className="text-[10px] text-slate-500 mt-1">
+                          This badge code (e.g. <strong>001</strong>) floats directly on top of your yellow booth on the map.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-2 border-t border-slate-800">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-black text-white flex items-center gap-1.5">
+                          <Users size={13} className="text-blue-400" />
+                          <span>Assign Agent / Teller (1:1 Booth Ratio)</span>
+                        </label>
+                        <span className="text-[10px] font-mono font-bold text-slate-400">
+                          {availableAgents.length} available
+                        </span>
+                      </div>
+
+                      {selectedAgentObj ? (
+                        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-blue-950/70 via-slate-900 to-slate-950 border border-blue-500/50 flex items-center justify-between gap-3 shadow-inner">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="relative shrink-0">
+                              <div className="w-10 h-10 rounded-xl bg-blue-600/30 border border-blue-500/40 flex items-center justify-center text-blue-300 font-black text-sm shadow-sm">
+                                {selectedAgentObj.fullName?.charAt(0) || "A"}
+                              </div>
+                              <span
+                                className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-950 ${checkAgentIsActive(selectedAgentObj) ? "bg-emerald-400" : "bg-slate-500"
+                                  }`}
+                              ></span>
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-black text-white flex items-center gap-2 truncate flex-wrap">
+                                <span className="truncate">{selectedAgentObj.fullName}</span>
+                                <span className="text-[10px] text-blue-400 font-mono shrink-0">@{selectedAgentObj.username}</span>
+                                {checkAgentIsActive(selectedAgentObj) ? (
+                                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shrink-0">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    Active
+                                  </span>
+                                ) : (
+                                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1 shrink-0">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                                    Inactive
+                                  </span>
+                                )}
+                                <span className="px-1.5 py-0.2 rounded-full text-[8.5px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 shrink-0">
+                                  1:1 Assigned
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-slate-300 truncate mt-0.5">
+                                📍 {selectedAgentObj.outlet || "Outlet"} • Supervisor: {getSupervisorName(selectedAgentObj.supervisor, selectedAgentObj)}
+                              </div>
+                              {selectedAgentObj.contactNumber && (
+                                <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                                  📞 {selectedAgentObj.contactNumber}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setIsAgentDropdownOpen((v) => !v)}
+                              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 hover:text-white text-[11px] font-bold transition cursor-pointer border border-slate-700"
+                            >
+                              {isAgentDropdownOpen ? "Close" : "Change Agent"}
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => {
                                 setBoothFormData((prev) => ({
                                   ...prev,
-                                  selectedAgentId: ag.id,
-                                  tellerName: ag.fullName,
-                                  supervisor: getSupervisorName(ag.supervisor, ag),
-                                  contactNumber: ag.contactNumber || prev.contactNumber,
-                                  address: prev.address || ag.address || "",
-                                  name: prev.name || ag.outlet || `${ag.fullName} Station`
+                                  selectedAgentId: "",
+                                  tellerName: "",
+                                  supervisor: "",
+                                  contactNumber: ""
                                 }));
                                 setIsAgentDropdownOpen(false);
                                 setAgentSearchQuery("");
                               }}
-                              className={`w-full text-left p-2.5 sm:p-3 rounded-xl transition flex items-center justify-between gap-3 border cursor-pointer ${
-                                isSelected
-                                  ? "bg-blue-600/25 border-blue-500 text-white shadow-sm"
-                                  : "bg-slate-900/80 hover:bg-slate-900 border-slate-800/80 text-slate-300 hover:border-slate-700"
-                              }`}
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 transition cursor-pointer border border-slate-700"
+                              title="Unassign Agent (Free up for other booths)"
                             >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <div className="relative shrink-0">
-                                  <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-200 font-bold text-xs shadow-sm">
-                                    {ag.fullName?.charAt(0) || "A"}
-                                  </div>
-                                  <span
-                                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-slate-950 ${
-                                      isActive ? "bg-emerald-400 ring-2 ring-emerald-500/30" : "bg-slate-500"
-                                    }`}
-                                  ></span>
-                                </div>
+                              <X size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-400 text-xs">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-slate-500"></span>
+                            <span className="text-slate-300 font-bold">No agent assigned</span>
+                            <span className="text-[10px] text-slate-500">(Generic Booth)</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsAgentDropdownOpen(true)}
+                            className="px-3 py-1.5 rounded-lg bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white text-[11px] font-bold transition cursor-pointer border border-blue-500/40"
+                          >
+                            + Select Agent
+                          </button>
+                        </div>
+                      )}
 
-                                <div className="min-w-0">
-                                  <div className="font-bold text-xs text-white flex items-center gap-2 truncate flex-wrap">
-                                    <span className="truncate">{ag.fullName}</span>
-                                    <span className="text-[10px] text-blue-400 font-mono">@{ag.username}</span>
+                      {(!selectedAgentObj || isAgentDropdownOpen) && (
+                        <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5 mt-1">
+                          <div className="relative">
+                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                            <input
+                              type="text"
+                              value={agentSearchQuery}
+                              onChange={(e) => {
+                                setAgentSearchQuery(e.target.value);
+                                if (!isAgentDropdownOpen) setIsAgentDropdownOpen(true);
+                              }}
+                              onFocus={() => setIsAgentDropdownOpen(true)}
+                              placeholder="Search agent by name, username, outlet, supervisor, or 'active'/'inactive'..."
+                              className="w-full bg-slate-900 border border-slate-700/80 focus:border-blue-500 rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-slate-500 focus:outline-none transition shadow-inner"
+                            />
+                            {agentSearchQuery && (
+                              <button
+                                type="button"
+                                onClick={() => setAgentSearchQuery("")}
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5 cursor-pointer"
+                              >
+                                <X size={13} />
+                              </button>
+                            )}
+                          </div>
 
-                                    {isActive ? (
-                                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shrink-0">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                        Active
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setAgentStatusFilter("all")}
+                                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer border ${agentStatusFilter === "all"
+                                    ? "bg-blue-600 text-white border-blue-500 shadow-sm"
+                                    : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
+                                  }`}
+                              >
+                                All ({availableAgents.length})
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setAgentStatusFilter("active")}
+                                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer flex items-center gap-1.5 border ${agentStatusFilter === "active"
+                                    ? "bg-emerald-600 text-white border-emerald-500 shadow-sm"
+                                    : "bg-slate-900 text-emerald-400 border-slate-800 hover:text-emerald-300"
+                                  }`}
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                <span>Active ({activeAgentsCount})</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setAgentStatusFilter("inactive")}
+                                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition cursor-pointer flex items-center gap-1.5 border ${agentStatusFilter === "inactive"
+                                    ? "bg-slate-700 text-white border-slate-600 shadow-sm"
+                                    : "bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-300"
+                                  }`}
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                                <span>Inactive ({inactiveAgentsCount})</span>
+                              </button>
+                            </div>
+
+                            <div className="text-[10px] text-slate-400 flex items-center gap-2">
+                              <span>
+                                {agentSearchQuery.trim()
+                                  ? `Matching: ${filteredAvailableAgents.length}`
+                                  : `Available: ${filteredAvailableAgents.length}`}
+                              </span>
+                              <span className="text-emerald-400 font-bold">✓ 1-to-1</span>
+                            </div>
+                          </div>
+
+                          <div className="max-h-60 overflow-y-auto space-y-1.5 pr-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBoothFormData((prev) => ({
+                                  ...prev,
+                                  selectedAgentId: "",
+                                  tellerName: "",
+                                  supervisor: "",
+                                  contactNumber: ""
+                                }));
+                                setIsAgentDropdownOpen(false);
+                                setAgentSearchQuery("");
+                              }}
+                              className="w-full text-left p-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-900 border border-slate-800 text-xs text-slate-400 hover:text-white transition flex items-center gap-2 cursor-pointer"
+                            >
+                              <span className="w-2 h-2 rounded-full bg-slate-600"></span>
+                              <span>-- No specific agent (Generic Booth) --</span>
+                            </button>
+
+                            {filteredAvailableAgents.length > 0 ? (
+                              filteredAvailableAgents.map((ag) => {
+                                const isSelected = String(boothFormData.selectedAgentId) === String(ag.id);
+                                const isActive = checkAgentIsActive(ag);
+                                return (
+                                  <button
+                                    type="button"
+                                    key={ag.id}
+                                    onClick={() => {
+                                      setBoothFormData((prev) => ({
+                                        ...prev,
+                                        selectedAgentId: ag.id,
+                                        tellerName: ag.fullName,
+                                        supervisor: getSupervisorName(ag.supervisor, ag),
+                                        contactNumber: ag.contactNumber || prev.contactNumber,
+                                        address: prev.address || ag.address || "",
+                                        name: prev.name || ag.outlet || `${ag.fullName} Station`
+                                      }));
+                                      setIsAgentDropdownOpen(false);
+                                      setAgentSearchQuery("");
+                                    }}
+                                    className={`w-full text-left p-2.5 sm:p-3 rounded-xl transition flex items-center justify-between gap-3 border cursor-pointer ${isSelected
+                                        ? "bg-blue-600/25 border-blue-500 text-white shadow-sm"
+                                        : "bg-slate-900/80 hover:bg-slate-900 border-slate-800/80 text-slate-300 hover:border-slate-700"
+                                      }`}
+                                  >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                      <div className="relative shrink-0">
+                                        <div className="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-200 font-bold text-xs shadow-sm">
+                                          {ag.fullName?.charAt(0) || "A"}
+                                        </div>
+                                        <span
+                                          className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-slate-950 ${isActive ? "bg-emerald-400 ring-2 ring-emerald-500/30" : "bg-slate-500"
+                                            }`}
+                                        ></span>
+                                      </div>
+
+                                      <div className="min-w-0">
+                                        <div className="font-bold text-xs text-white flex items-center gap-2 truncate flex-wrap">
+                                          <span className="truncate">{ag.fullName}</span>
+                                          <span className="text-[10px] text-blue-400 font-mono">@{ag.username}</span>
+
+                                          {isActive ? (
+                                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 shrink-0">
+                                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                              Active
+                                            </span>
+                                          ) : (
+                                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1 shrink-0">
+                                              <span className="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                                              Inactive
+                                            </span>
+                                          )}
+
+                                          {isSelected && (
+                                            <span className="px-1.5 py-0.2 rounded bg-blue-500 text-[9px] text-white font-bold shrink-0">
+                                              Selected
+                                            </span>
+                                          )}
+                                        </div>
+
+                                        <div className="text-[11px] text-slate-400 truncate mt-0.5 flex items-center gap-2 flex-wrap">
+                                          <span>📍 {ag.outlet || "Outlet"}</span>
+                                          <span className="text-slate-600">•</span>
+                                          <span>Spvr: {getSupervisorName(ag.supervisor, ag)}</span>
+                                          {ag.contactNumber && (
+                                            <>
+                                              <span className="text-slate-600">•</span>
+                                              <span className="font-mono text-slate-400">📞 {ag.contactNumber}</span>
+                                            </>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <div className="text-right shrink-0">
+                                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                                        Available (1:1)
                                       </span>
-                                    ) : (
-                                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1 shrink-0">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                                        Inactive
-                                      </span>
-                                    )}
-
-                                    {isSelected && (
-                                      <span className="px-1.5 py-0.2 rounded bg-blue-500 text-[9px] text-white font-bold shrink-0">
-                                        Selected
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  <div className="text-[11px] text-slate-400 truncate mt-0.5 flex items-center gap-2 flex-wrap">
-                                    <span>📍 {ag.outlet || "Outlet"}</span>
-                                    <span className="text-slate-600">•</span>
-                                    <span>Spvr: {getSupervisorName(ag.supervisor, ag)}</span>
-                                    {ag.contactNumber && (
-                                      <>
-                                        <span className="text-slate-600">•</span>
-                                        <span className="font-mono text-slate-400">📞 {ag.contactNumber}</span>
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
+                                    </div>
+                                  </button>
+                                );
+                              })
+                            ) : (
+                              <div className="p-4 text-center text-xs text-slate-400 bg-slate-900/60 rounded-xl border border-slate-800">
+                                {availableAgents.length === 0
+                                  ? "All registered agents are currently assigned to other booths (1:1 full)."
+                                  : `No ${agentStatusFilter !== "all" ? agentStatusFilter : "unassigned"} agent found matching "${agentSearchQuery}".`}
                               </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
 
-                              <div className="text-right shrink-0">
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                                  Available (1:1)
+                      <div className="grid grid-cols-2 gap-2.5 pt-1">
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Teller Name</label>
+                          <input
+                            type="text"
+                            value={boothFormData.tellerName}
+                            onChange={(e) => setBoothFormData((prev) => ({ ...prev, tellerName: e.target.value }))}
+                            placeholder="Teller / Operator"
+                            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-slate-600"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Supervisor</label>
+                          <input
+                            type="text"
+                            value={boothFormData.supervisor}
+                            onChange={(e) => setBoothFormData((prev) => ({ ...prev, supervisor: e.target.value }))}
+                            placeholder="Area Supervisor"
+                            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-slate-600"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Contact Number</label>
+                          <input
+                            type="text"
+                            value={boothFormData.contactNumber}
+                            onChange={(e) => setBoothFormData((prev) => ({ ...prev, contactNumber: e.target.value }))}
+                            placeholder="0917-xxx-xxxx"
+                            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-slate-600"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 block mb-1">Operating Hours / Notes</label>
+                          <input
+                            type="text"
+                            value={boothFormData.notes}
+                            onChange={(e) => setBoothFormData((prev) => ({ ...prev, notes: e.target.value }))}
+                            placeholder="8:00 AM - 9:00 PM Daily"
+                            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-slate-600"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsBoothModalOpen(false)}
+                        className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition cursor-pointer flex items-center gap-1.5 shadow-lg shadow-amber-950/40"
+                      >
+                        <Check size={14} />
+                        <span>Save &amp; Plot Yellow Booth on Map</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {isDistanceModalOpen && measuredPair && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+                <div className="bg-slate-900 border border-teal-500/50 rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+                  <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between gap-3 shrink-0">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-2xl bg-teal-500/20 text-teal-400 border border-teal-500/40 flex items-center justify-center shadow-lg shrink-0">
+                        <Ruler size={24} />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                            Yesterday's Gross Performance ({getYesterdayDates().displayLabel})
+                          </span>
+                          <span className="text-[10px] text-slate-400 font-mono">
+                            Territory Proximity Analyzer
+                          </span>
+                        </div>
+                        <h3 className="text-lg font-black text-white leading-tight">
+                          Kiosk Distance &amp; Yesterday's Gross Sales
+                        </h3>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsDistanceModalOpen(false)}
+                        className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
+                        title="Close Modal (Keeps measurement line on map)"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 sm:p-6 overflow-y-auto space-y-5">
+                    <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-teal-950/60 via-slate-900 to-slate-950 border border-teal-500/40 shadow-xl">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-teal-400">
+                            <Car size={13} className="text-teal-400" />
+                            <span>Actual Road-Based Distance (Drivable Road Network)</span>
+                          </div>
+                          <div className="flex items-baseline gap-2 mt-1">
+                            <span className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight">
+                              {measuredPair.distanceMeters >= 1000
+                                ? `${(measuredPair.distanceMeters / 1000).toFixed(2)} km`
+                                : `${Math.round(measuredPair.distanceMeters)} meters`}
+                            </span>
+                            <span className="text-sm font-mono text-teal-300/80 font-bold">
+                              ({Math.round(measuredPair.distanceMeters).toLocaleString()} m by road)
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-300 mt-1">
+                            From <strong>Booth {measuredPair.source?.name}</strong> (Brgy. {measuredPair.source?.barangayName}) to <strong>Booth {measuredPair.target?.name}</strong> (Brgy. {measuredPair.target?.barangayName})
+                            {measuredPair.routingMethod && (
+                              <span className="ml-2 text-[10px] text-teal-400/90 font-mono bg-teal-950/60 px-2 py-0.5 rounded border border-teal-500/30">
+                                Routing: {measuredPair.routingMethod}
+                              </span>
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 self-start sm:self-center shrink-0 flex-wrap">
+                          <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-center min-w-[70px]">
+                            <div className="text-[10px] text-slate-400 font-bold">🚶 Walking</div>
+                            <div className="text-xs font-mono font-black text-white mt-0.5">
+                              ~{Math.max(1, Math.round(measuredPair.distanceMeters / 80))} min
+                            </div>
+                          </div>
+                          <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-center min-w-[70px]">
+                            <div className="text-[10px] text-slate-400 font-bold">🛵 Motorcycle</div>
+                            <div className="text-xs font-mono font-black text-teal-300 mt-0.5">
+                              ~{Math.max(1, Math.round(measuredPair.distanceMeters / 400))} min
+                            </div>
+                          </div>
+                          <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-center min-w-[70px]">
+                            <div className="text-[10px] text-slate-400 font-bold">🚗 Driving</div>
+                            <div className="text-xs font-mono font-black text-cyan-300 mt-0.5">
+                              ~{Math.max(1, Math.round(measuredPair.distanceMeters / 300))} min
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 pt-3 border-t border-teal-900/40 flex items-center gap-2 text-xs">
+                        {measuredPair.distanceMeters < 250 ? (
+                          <div className="flex items-center gap-2 text-amber-300">
+                            <AlertTriangle size={15} className="shrink-0" />
+                            <span><strong>Spacing Alert:</strong> Less than 250m apart. Potential territory cannibalization of foot traffic between the two kiosks.</span>
+                          </div>
+                        ) : measuredPair.distanceMeters <= 1500 ? (
+                          <div className="flex items-center gap-2 text-emerald-300">
+                            <CheckCircle2 size={15} className="shrink-0" />
+                            <span><strong>Ideal Territory Spacing:</strong> 250m to 1.5km separation — optimal strategic coverage for this sector.</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2 text-sky-300">
+                            <Info size={15} className="shrink-0" />
+                            <span><strong>Wide Spacing:</strong> Greater than 1.5km separation — sufficient room between kiosks for potential additional placement if bettor volume is high.</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {(() => {
+                        const s = measuredPair.source;
+                        const g = getBoothAgentGross(s);
+                        return (
+                          <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 border-2 border-emerald-500/40 flex flex-col justify-between gap-3 shadow-md">
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5">
+                                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                  <span>Source Kiosk (Point A)</span>
+                                </span>
+                                <span className="text-[10px] font-mono text-slate-400">
+                                  ID: {s.id}
                                 </span>
                               </div>
-                            </button>
-                          );
-                        })
-                      ) : (
-                        <div className="p-4 text-center text-xs text-slate-400 bg-slate-900/60 rounded-xl border border-slate-800">
-                          {availableAgents.length === 0
-                            ? "All registered agents are currently assigned to other booths (1:1 full)."
-                            : `No ${agentStatusFilter !== "all" ? agentStatusFilter : "unassigned"} agent found matching "${agentSearchQuery}".`}
+
+                              <div className="flex items-start gap-3">
+                                <div className="w-10 h-12 shrink-0">
+                                  <KioskIconSvg width={40} height={48} />
+                                </div>
+                                <div>
+                                  <h4 className="text-base font-black text-white leading-tight">
+                                    Booth {s.name}
+                                  </h4>
+                                  <div className="text-xs text-emerald-400 font-bold mt-0.5">
+                                    Brgy. {s.barangayName || (TERRITORY_CONFIG[selectedTerritory]?.short || "Operating Area")}
+                                  </div>
+                                  <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                                    📍 {s.address || `Brgy. ${s.barangayName}`}
+                                  </div>
+                                  <div className="text-[10px] font-mono text-slate-500 mt-0.5">
+                                    {formatGPS(s.coords)}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                                <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                                  <span>Assigned Agent / Teller</span>
+                                  <span className="px-1.5 py-0.2 rounded text-[9px] bg-slate-800 text-emerald-300">
+                                    {g.agentStatus}
+                                  </span>
+                                </div>
+                                <div className="text-sm font-black text-white">
+                                  {g.agentName}
+                                </div>
+                                {g.agentUsername && (
+                                  <div className="text-xs text-cyan-400 font-mono">
+                                    @{g.agentUsername}
+                                  </div>
+                                )}
+                                <div className="text-xs text-slate-300 flex items-center justify-between pt-1 border-t border-slate-800/80">
+                                  <span className="text-slate-400">Supervisor:</span>
+                                  <span className="font-bold text-white">{g.supervisor}</span>
+                                </div>
+                                <div className="text-xs text-slate-300 flex items-center justify-between">
+                                  <span className="text-slate-400">Contact:</span>
+                                  <span className="font-mono text-slate-200">{g.contactNumber}</span>
+                                </div>
+                              </div>
+
+                              <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-950/80 to-slate-900 border border-emerald-500/50 shadow-inner">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1">
+                                    <CircleDollarSign size={13} />
+                                    <span>Yesterday's Gross Sales</span>
+                                  </span>
+                                  <span className="text-[10px] font-bold text-emerald-400">
+                                    {g.hasRecord ? "✓ Verified Draw" : (g.gross > 0 ? "Synced" : "₱0.00 / No Sales")}
+                                  </span>
+                                </div>
+                                <div className="text-2xl font-black text-emerald-400 font-mono tracking-tight mt-1">
+                                  {g.formatted}
+                                </div>
+                                <div className="text-[10px] text-slate-400 mt-0.5">
+                                  Verified gross sales recorded for yesterday ({g.yesterdayDate})
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
+
+                      {(() => {
+                        const t = measuredPair.target;
+                        const g = getBoothAgentGross(t);
+                        return (
+                          <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 border-2 border-cyan-500/40 flex flex-col justify-between gap-3 shadow-md">
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center gap-1.5">
+                                  <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
+                                  <span>Destination Kiosk (Point B)</span>
+                                </span>
+                                <span className="text-[10px] font-mono text-slate-400">
+                                  ID: {t.id}
+                                </span>
+                              </div>
+
+                              <div className="flex items-start gap-3">
+                                <div className="w-10 h-12 shrink-0">
+                                  <KioskIconSvg width={40} height={48} />
+                                </div>
+                                <div>
+                                  <h4 className="text-base font-black text-white leading-tight">
+                                    Booth {t.name}
+                                  </h4>
+                                  <div className="text-xs text-cyan-400 font-bold mt-0.5">
+                                    Brgy. {t.barangayName || (TERRITORY_CONFIG[selectedTerritory]?.short || "Operating Area")}
+                                  </div>
+                                  <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                                    📍 {t.address || `Brgy. ${t.barangayName}`}
+                                  </div>
+                                  <div className="text-[10px] font-mono text-slate-500 mt-0.5">
+                                    {formatGPS(t.coords)}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                                <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                                  <span>Assigned Agent / Teller</span>
+                                  <span className="px-1.5 py-0.2 rounded text-[9px] bg-slate-800 text-cyan-300">
+                                    {g.agentStatus}
+                                  </span>
+                                </div>
+                                <div className="text-sm font-black text-white">
+                                  {g.agentName}
+                                </div>
+                                {g.agentUsername && (
+                                  <div className="text-xs text-cyan-400 font-mono">
+                                    @{g.agentUsername}
+                                  </div>
+                                )}
+                                <div className="text-xs text-slate-300 flex items-center justify-between pt-1 border-t border-slate-800/80">
+                                  <span className="text-slate-400">Supervisor:</span>
+                                  <span className="font-bold text-white">{g.supervisor}</span>
+                                </div>
+                                <div className="text-xs text-slate-300 flex items-center justify-between">
+                                  <span className="text-slate-400">Contact:</span>
+                                  <span className="font-mono text-slate-200">{g.contactNumber}</span>
+                                </div>
+                              </div>
+
+                              <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-950/80 to-slate-900 border border-cyan-500/50 shadow-inner">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1">
+                                    <CircleDollarSign size={13} />
+                                    <span>Yesterday's Gross Sales</span>
+                                  </span>
+                                  <span className="text-[10px] font-bold text-cyan-400">
+                                    {g.hasRecord ? "✓ Verified Draw" : (g.gross > 0 ? "Synced" : "₱0.00 / No Sales")}
+                                  </span>
+                                </div>
+                                <div className="text-2xl font-black text-cyan-400 font-mono tracking-tight mt-1">
+                                  {g.formatted}
+                                </div>
+                                <div className="text-[10px] text-slate-400 mt-0.5">
+                                  Verified gross sales recorded for yesterday ({g.yesterdayDate})
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+
+                    {(() => {
+                      const sGross = getBoothAgentGross(measuredPair.source).gross;
+                      const tGross = getBoothAgentGross(measuredPair.target).gross;
+                      const combinedGross = sGross + tGross;
+                      const grossDiff = Math.abs(sGross - tGross);
+                      const formatCur = (n) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(n);
+
+                      return (
+                        <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                          <div className="p-3 rounded-xl bg-slate-900/60">
+                            <div className="text-[10px] font-black uppercase text-slate-400">Combined Yesterday's Gross</div>
+                            <div className="text-lg font-black text-emerald-400 font-mono mt-1">{formatCur(combinedGross)}</div>
+                          </div>
+                          <div className="p-3 rounded-xl bg-slate-900/60">
+                            <div className="text-[10px] font-black uppercase text-slate-400">Yesterday's Sales Variance</div>
+                            <div className="text-lg font-black text-amber-300 font-mono mt-1">{formatCur(grossDiff)}</div>
+                          </div>
+                          <div className="p-3 rounded-xl bg-slate-900/60">
+                            <div className="text-[10px] font-black uppercase text-slate-400">Average Yesterday's Gross</div>
+                            <div className="text-lg font-black text-cyan-300 font-mono mt-1">{formatCur(combinedGross / 2)}</div>
+                          </div>
                         </div>
-                      )}
+                      );
+                    })()}
+                  </div>
+
+                  <div className="p-4 sm:p-5 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&origin=${measuredPair.source?.coords?.[0]},${measuredPair.source?.coords?.[1]}&destination=${measuredPair.target?.coords?.[0]},${measuredPair.target?.coords?.[1]}&travelmode=driving`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-white font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 border border-slate-700"
+                    >
+                      <span>Google Maps Route</span>
+                      <span>↗</span>
+                    </a>
+
+                    <div className="flex items-center gap-2 justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleClearMeasurement();
+                        }}
+                        className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-900/40 text-slate-300 hover:text-rose-300 font-bold text-xs transition cursor-pointer border border-slate-700"
+                      >
+                        Clear Line
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsDistanceModalOpen(false)}
+                        className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-lg shadow-teal-950/40"
+                      >
+                        <span>View on Map</span>
+                      </button>
                     </div>
                   </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-2.5 pt-1">
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-400 block mb-1">Teller Name</label>
-                    <input
-                      type="text"
-                      value={boothFormData.tellerName}
-                      onChange={(e) => setBoothFormData((prev) => ({ ...prev, tellerName: e.target.value }))}
-                      placeholder="Teller / Operator"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-slate-600"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-400 block mb-1">Supervisor</label>
-                    <input
-                      type="text"
-                      value={boothFormData.supervisor}
-                      onChange={(e) => setBoothFormData((prev) => ({ ...prev, supervisor: e.target.value }))}
-                      placeholder="Area Supervisor"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-slate-600"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-400 block mb-1">Contact Number</label>
-                    <input
-                      type="text"
-                      value={boothFormData.contactNumber}
-                      onChange={(e) => setBoothFormData((prev) => ({ ...prev, contactNumber: e.target.value }))}
-                      placeholder="0917-xxx-xxxx"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-slate-600"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-400 block mb-1">Operating Hours / Notes</label>
-                    <input
-                      type="text"
-                      value={boothFormData.notes}
-                      onChange={(e) => setBoothFormData((prev) => ({ ...prev, notes: e.target.value }))}
-                      placeholder="8:00 AM - 9:00 PM Daily"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-slate-600"
-                    />
-                  </div>
                 </div>
               </div>
-
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsBoothModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition cursor-pointer flex items-center gap-1.5 shadow-lg shadow-amber-950/40"
-                >
-                  <Check size={14} />
-                  <span>Save &amp; Plot Yellow Booth on Map</span>
-                </button>
-              </div>
-            </form>
+            )}
           </div>
-        </div>
-      )}
-
-      {isDistanceModalOpen && measuredPair && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-slate-900 border border-teal-500/50 rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-teal-500/20 text-teal-400 border border-teal-500/40 flex items-center justify-center shadow-lg shrink-0">
-                  <Ruler size={24} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                      Yesterday's Gross Performance ({getYesterdayDates().displayLabel})
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-mono">
-                      Territory Proximity Analyzer
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-black text-white leading-tight">
-                    Kiosk Distance &amp; Yesterday's Gross Sales
-                  </h3>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsDistanceModalOpen(false)}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
-                  title="Close Modal (Keeps measurement line on map)"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-4 sm:p-6 overflow-y-auto space-y-5">
-              <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-teal-950/60 via-slate-900 to-slate-950 border border-teal-500/40 shadow-xl">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-teal-400">
-                      <Car size={13} className="text-teal-400" />
-                      <span>Actual Road-Based Distance (Drivable Road Network)</span>
-                    </div>
-                    <div className="flex items-baseline gap-2 mt-1">
-                      <span className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight">
-                        {measuredPair.distanceMeters >= 1000
-                          ? `${(measuredPair.distanceMeters / 1000).toFixed(2)} km`
-                          : `${Math.round(measuredPair.distanceMeters)} meters`}
-                      </span>
-                      <span className="text-sm font-mono text-teal-300/80 font-bold">
-                        ({Math.round(measuredPair.distanceMeters).toLocaleString()} m by road)
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-300 mt-1">
-                      From <strong>Booth {measuredPair.source?.name}</strong> (Brgy. {measuredPair.source?.barangayName}) to <strong>Booth {measuredPair.target?.name}</strong> (Brgy. {measuredPair.target?.barangayName})
-                      {measuredPair.routingMethod && (
-                        <span className="ml-2 text-[10px] text-teal-400/90 font-mono bg-teal-950/60 px-2 py-0.5 rounded border border-teal-500/30">
-                          Routing: {measuredPair.routingMethod}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-start sm:self-center shrink-0 flex-wrap">
-                    <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-center min-w-[70px]">
-                      <div className="text-[10px] text-slate-400 font-bold">🚶 Walking</div>
-                      <div className="text-xs font-mono font-black text-white mt-0.5">
-                        ~{Math.max(1, Math.round(measuredPair.distanceMeters / 80))} min
-                      </div>
-                    </div>
-                    <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-center min-w-[70px]">
-                      <div className="text-[10px] text-slate-400 font-bold">🛵 Motorcycle</div>
-                      <div className="text-xs font-mono font-black text-teal-300 mt-0.5">
-                        ~{Math.max(1, Math.round(measuredPair.distanceMeters / 400))} min
-                      </div>
-                    </div>
-                    <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-center min-w-[70px]">
-                      <div className="text-[10px] text-slate-400 font-bold">🚗 Driving</div>
-                      <div className="text-xs font-mono font-black text-cyan-300 mt-0.5">
-                        ~{Math.max(1, Math.round(measuredPair.distanceMeters / 300))} min
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-teal-900/40 flex items-center gap-2 text-xs">
-                  {measuredPair.distanceMeters < 250 ? (
-                    <div className="flex items-center gap-2 text-amber-300">
-                      <AlertTriangle size={15} className="shrink-0" />
-                      <span><strong>Spacing Alert:</strong> Less than 250m apart. Potential territory cannibalization of foot traffic between the two kiosks.</span>
-                    </div>
-                  ) : measuredPair.distanceMeters <= 1500 ? (
-                    <div className="flex items-center gap-2 text-emerald-300">
-                      <CheckCircle2 size={15} className="shrink-0" />
-                      <span><strong>Ideal Territory Spacing:</strong> 250m to 1.5km separation — optimal strategic coverage for this sector.</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2 text-sky-300">
-                      <Info size={15} className="shrink-0" />
-                      <span><strong>Wide Spacing:</strong> Greater than 1.5km separation — sufficient room between kiosks for potential additional placement if bettor volume is high.</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {(() => {
-                  const s = measuredPair.source;
-                  const g = getBoothAgentGross(s);
-                  return (
-                    <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 border-2 border-emerald-500/40 flex flex-col justify-between gap-3 shadow-md">
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            <span>Source Kiosk (Point A)</span>
-                          </span>
-                          <span className="text-[10px] font-mono text-slate-400">
-                            ID: {s.id}
-                          </span>
-                        </div>
-
-                        <div className="flex items-start gap-3">
-                          <div className="w-10 h-12 shrink-0">
-                            <KioskIconSvg width={40} height={48} />
-                          </div>
-                          <div>
-                            <h4 className="text-base font-black text-white leading-tight">
-                              Booth {s.name}
-                            </h4>
-                            <div className="text-xs text-emerald-400 font-bold mt-0.5">
-                              Brgy. {s.barangayName || (TERRITORY_CONFIG[selectedTerritory]?.short || "Operating Area")}
-                            </div>
-                            <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
-                              📍 {s.address || `Brgy. ${s.barangayName}`}
-                            </div>
-                            <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                              {formatGPS(s.coords)}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                          <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                            <span>Assigned Agent / Teller</span>
-                            <span className="px-1.5 py-0.2 rounded text-[9px] bg-slate-800 text-emerald-300">
-                              {g.agentStatus}
-                            </span>
-                          </div>
-                          <div className="text-sm font-black text-white">
-                            {g.agentName}
-                          </div>
-                          {g.agentUsername && (
-                            <div className="text-xs text-cyan-400 font-mono">
-                              @{g.agentUsername}
-                            </div>
-                          )}
-                          <div className="text-xs text-slate-300 flex items-center justify-between pt-1 border-t border-slate-800/80">
-                            <span className="text-slate-400">Supervisor:</span>
-                            <span className="font-bold text-white">{g.supervisor}</span>
-                          </div>
-                          <div className="text-xs text-slate-300 flex items-center justify-between">
-                            <span className="text-slate-400">Contact:</span>
-                            <span className="font-mono text-slate-200">{g.contactNumber}</span>
-                          </div>
-                        </div>
-
-                        <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-950/80 to-slate-900 border border-emerald-500/50 shadow-inner">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1">
-                              <CircleDollarSign size={13} />
-                              <span>Yesterday's Gross Sales</span>
-                            </span>
-                            <span className="text-[10px] font-bold text-emerald-400">
-                              {g.hasRecord ? "✓ Verified Draw" : (g.gross > 0 ? "Synced" : "₱0.00 / No Sales")}
-                            </span>
-                          </div>
-                          <div className="text-2xl font-black text-emerald-400 font-mono tracking-tight mt-1">
-                            {g.formatted}
-                          </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">
-                            Verified gross sales recorded for yesterday ({g.yesterdayDate})
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {(() => {
-                  const t = measuredPair.target;
-                  const g = getBoothAgentGross(t);
-                  return (
-                    <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 border-2 border-cyan-500/40 flex flex-col justify-between gap-3 shadow-md">
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
-                            <span>Destination Kiosk (Point B)</span>
-                          </span>
-                          <span className="text-[10px] font-mono text-slate-400">
-                            ID: {t.id}
-                          </span>
-                        </div>
-
-                        <div className="flex items-start gap-3">
-                          <div className="w-10 h-12 shrink-0">
-                            <KioskIconSvg width={40} height={48} />
-                          </div>
-                          <div>
-                            <h4 className="text-base font-black text-white leading-tight">
-                              Booth {t.name}
-                            </h4>
-                            <div className="text-xs text-cyan-400 font-bold mt-0.5">
-                              Brgy. {t.barangayName || (TERRITORY_CONFIG[selectedTerritory]?.short || "Operating Area")}
-                            </div>
-                            <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
-                              📍 {t.address || `Brgy. ${t.barangayName}`}
-                            </div>
-                            <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                              {formatGPS(t.coords)}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                          <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                            <span>Assigned Agent / Teller</span>
-                            <span className="px-1.5 py-0.2 rounded text-[9px] bg-slate-800 text-cyan-300">
-                              {g.agentStatus}
-                            </span>
-                          </div>
-                          <div className="text-sm font-black text-white">
-                            {g.agentName}
-                          </div>
-                          {g.agentUsername && (
-                            <div className="text-xs text-cyan-400 font-mono">
-                              @{g.agentUsername}
-                            </div>
-                          )}
-                          <div className="text-xs text-slate-300 flex items-center justify-between pt-1 border-t border-slate-800/80">
-                            <span className="text-slate-400">Supervisor:</span>
-                            <span className="font-bold text-white">{g.supervisor}</span>
-                          </div>
-                          <div className="text-xs text-slate-300 flex items-center justify-between">
-                            <span className="text-slate-400">Contact:</span>
-                            <span className="font-mono text-slate-200">{g.contactNumber}</span>
-                          </div>
-                        </div>
-
-                        <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-950/80 to-slate-900 border border-cyan-500/50 shadow-inner">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1">
-                              <CircleDollarSign size={13} />
-                              <span>Yesterday's Gross Sales</span>
-                            </span>
-                            <span className="text-[10px] font-bold text-cyan-400">
-                              {g.hasRecord ? "✓ Verified Draw" : (g.gross > 0 ? "Synced" : "₱0.00 / No Sales")}
-                            </span>
-                          </div>
-                          <div className="text-2xl font-black text-cyan-400 font-mono tracking-tight mt-1">
-                            {g.formatted}
-                          </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">
-                            Verified gross sales recorded for yesterday ({g.yesterdayDate})
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {(() => {
-                const sGross = getBoothAgentGross(measuredPair.source).gross;
-                const tGross = getBoothAgentGross(measuredPair.target).gross;
-                const combinedGross = sGross + tGross;
-                const grossDiff = Math.abs(sGross - tGross);
-                const formatCur = (n) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(n);
-
-                return (
-                  <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-                    <div className="p-3 rounded-xl bg-slate-900/60">
-                      <div className="text-[10px] font-black uppercase text-slate-400">Combined Yesterday's Gross</div>
-                      <div className="text-lg font-black text-emerald-400 font-mono mt-1">{formatCur(combinedGross)}</div>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-900/60">
-                      <div className="text-[10px] font-black uppercase text-slate-400">Yesterday's Sales Variance</div>
-                      <div className="text-lg font-black text-amber-300 font-mono mt-1">{formatCur(grossDiff)}</div>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-900/60">
-                      <div className="text-[10px] font-black uppercase text-slate-400">Average Yesterday's Gross</div>
-                      <div className="text-lg font-black text-cyan-300 font-mono mt-1">{formatCur(combinedGross / 2)}</div>
-                    </div>
-                  </div>
-                );
-              })()}
-            </div>
-
-            <div className="p-4 sm:p-5 border-t border-slate-800 bg-slate-950 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
-              <a
-                href={`https://www.google.com/maps/dir/?api=1&origin=${measuredPair.source?.coords?.[0]},${measuredPair.source?.coords?.[1]}&destination=${measuredPair.target?.coords?.[0]},${measuredPair.target?.coords?.[1]}&travelmode=driving`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 hover:text-white font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 border border-slate-700"
-              >
-                <span>Google Maps Route</span>
-                <span>↗</span>
-              </a>
-
-              <div className="flex items-center gap-2 justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleClearMeasurement();
-                  }}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-900/40 text-slate-300 hover:text-rose-300 font-bold text-xs transition cursor-pointer border border-slate-700"
-                >
-                  Clear Line
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsDistanceModalOpen(false)}
-                  className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-lg shadow-teal-950/40"
-                >
-                  <span>View on Map</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-      </div>
         </>
       )}
     </div>

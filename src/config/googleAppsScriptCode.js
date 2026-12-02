@@ -1,3 +1,5 @@
+/* global ContentService, Utilities, Logger, GmailApp */
+/* eslint-disable no-unused-vars */
 
 function doPost(e) {
   try {

@@ -132,12 +132,13 @@ export function isActionAuthorized(user, action, report = null) {
     case "CLOSE_CASE":
       return userRole.isHeadOffice;
 
-    case "VIEW_REPORT":
+    case "VIEW_REPORT": {
       if (userRole.isHeadOffice) return true;
       if (!report) return true;
       const reportCompany = (report.senderCompany || report.company || "").toLowerCase();
       const userComp = (userRole.company || "").toLowerCase();
       return reportCompany.includes(userComp) || userComp.includes(reportCompany);
+    }
 
     default:
       return false;

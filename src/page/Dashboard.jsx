@@ -270,7 +270,7 @@ function loadFrequentTabsState() {
   try {
     const raw = localStorage.getItem(FREQUENT_USAGE_STORAGE_KEY);
     if (raw) data = JSON.parse(raw);
-  } catch {}
+  } catch { }
 
   if (!data || !data.cycleStartedAt || (now - Number(data.cycleStartedAt)) >= TEN_DAYS_MS) {
     data = {
@@ -279,7 +279,7 @@ function loadFrequentTabsState() {
     };
     try {
       localStorage.setItem(FREQUENT_USAGE_STORAGE_KEY, JSON.stringify(data));
-    } catch {}
+    } catch { }
   }
 
   const msElapsed = now - Number(data.cycleStartedAt);
@@ -307,7 +307,7 @@ function saveFrequentTabClick(tabId) {
   };
   try {
     localStorage.setItem(FREQUENT_USAGE_STORAGE_KEY, JSON.stringify(updated));
-  } catch {}
+  } catch { }
   return {
     ...updated,
     daysRemaining: current.daysRemaining
@@ -574,7 +574,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
         const parsed = JSON.parse(raw);
         if (parsed?.company) return parsed.company;
       }
-    } catch {}
+    } catch { }
     return currentUser?.company || "Simpal Group of Companies";
   });
   const [profilePhone, setProfilePhone] = useState(currentUser?.phone || "");
@@ -700,7 +700,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                 bio: effBio
               }));
             }
-          } catch {}
+          } catch { }
         }
       } catch (err) {
         console.warn("syncProfileFromDatabase notice:", err);
@@ -778,13 +778,13 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
         prev.map((p) =>
           (p.email || "").toLowerCase().trim() === targetEmail
             ? {
-                ...p,
-                name: updated.name,
-                role: updated.role,
-                branch: updated.location || p.branch,
-                phone: updated.phone,
-                department: updated.department
-              }
+              ...p,
+              name: updated.name,
+              role: updated.role,
+              branch: updated.location || p.branch,
+              phone: updated.phone,
+              department: updated.department
+            }
             : p
         )
       );
@@ -806,7 +806,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
             })
           );
         }
-      } catch {}
+      } catch { }
 
       return { success: true };
     } catch (err) {
@@ -829,8 +829,8 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
 
   const userInitials = profileName
     ? (profileName.replace(/\s+/g, "").toLowerCase() === "hrmd"
-        ? "HR"
-        : profileName.split(" ").filter(Boolean).map((n) => n[0]).join("").slice(0, 2).toUpperCase())
+      ? "HR"
+      : profileName.split(" ").filter(Boolean).map((n) => n[0]).join("").slice(0, 2).toUpperCase())
     : (profileEmail ? profileEmail.slice(0, 2).toUpperCase() : "HR");
   const displayRole = profileRole || currentUser?.role || "Team Member";
   const displayCompany = profileCompany || currentUser?.company || "Simpal Group of Companies";
@@ -1164,7 +1164,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
     try {
       const raw = localStorage.getItem("hrhub_auth_user");
       if (raw) rawAuth = JSON.parse(raw);
-    } catch {}
+    } catch { }
 
     const company = currentUser?.company || rawAuth?.company || profileCompany || "Simpal Group of Companies";
     const role = currentUser?.role || rawAuth?.role || profileRole || "Team Member";
@@ -1242,7 +1242,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
     try {
       if (sessionStorage.getItem(noticeKey) === "seen") return;
       sessionStorage.setItem(noticeKey, "seen");
-    } catch {}
+    } catch { }
 
     setActiveMaintenanceModalTab(targetTab);
   }, [activeView, communicationTab, workspaceTab, maintenanceRegistry, isHRMD, isHoAdminDefault]);
@@ -1684,7 +1684,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
             name: profileName || currentUser?.name || "Team Member",
             status: idle ? "away" : "active",
             online_at: new Date().toISOString()
-          }).catch(() => {});
+          }).catch(() => { });
         }
       }
     };
@@ -1925,7 +1925,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
           const updated = [localPost, ...prev];
           try {
             localStorage.setItem("hrhub_local_bulletin_posts", JSON.stringify(updated));
-          } catch {}
+          } catch { }
           return updated;
         });
         setMemoNotice({
@@ -2067,7 +2067,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
     });
     try {
       localStorage.setItem("hrhub_chat_read_receipts_v1", JSON.stringify(receipts));
-    } catch {}
+    } catch { }
     setReadReceipts(receipts);
   };
 
@@ -2139,11 +2139,10 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
               <div
                 key={prof.id || prof.email}
                 onClick={() => handleOpenDirectChat(prof)}
-                className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition cursor-pointer group ${
-                  isChatActive
+                className={`w-full flex items-center justify-between p-2.5 rounded-2xl transition cursor-pointer group ${isChatActive
                     ? "bg-white shadow-sm border border-slate-200/90 ring-2 ring-emerald-500/20"
                     : "hover:bg-white/90 border border-transparent hover:border-slate-200/60"
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative shrink-0">
@@ -2382,11 +2381,10 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                           <div
                             key={prof.id || prof.email}
                             onClick={() => handleOpenDirectChat(prof)}
-                            className={`flex items-center gap-3 p-2.5 rounded-2xl cursor-pointer transition group ${
-                              isUnread
+                            className={`flex items-center gap-3 p-2.5 rounded-2xl cursor-pointer transition group ${isUnread
                                 ? "bg-emerald-50/70 hover:bg-emerald-100/60 border border-emerald-200/60 shadow-2xs"
                                 : "hover:bg-slate-100/80 border border-transparent"
-                            }`}
+                              }`}
                           >
                             <div className="relative shrink-0">
                               <div className="w-10 h-10 rounded-full bg-[#101e2e] text-emerald-400 font-extrabold text-xs flex items-center justify-center shrink-0 shadow-2xs">
@@ -2421,13 +2419,12 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                                   </p>
                                 ) : (
                                   <p
-                                    className={`text-[11px] truncate max-w-[170px] sm:max-w-[210px] ${
-                                      isUnread
+                                    className={`text-[11px] truncate max-w-[170px] sm:max-w-[210px] ${isUnread
                                         ? "font-bold text-slate-900"
                                         : lastMsg
-                                        ? "text-slate-600 font-normal"
-                                        : "text-slate-400 font-normal italic"
-                                    }`}
+                                          ? "text-slate-600 font-normal"
+                                          : "text-slate-400 font-normal italic"
+                                      }`}
                                   >
                                     {previewSnippet}
                                   </p>
@@ -2507,11 +2504,10 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                                 setNotificationsOpen(false);
                               }
                             }}
-                            className={`p-2.5 rounded-xl text-xs space-y-1 transition border ${
-                              !notif.read
+                            className={`p-2.5 rounded-xl text-xs space-y-1 transition border ${!notif.read
                                 ? "bg-emerald-50/70 border-emerald-200/80 shadow-2xs"
                                 : "bg-slate-50/60 border-slate-100 hover:bg-slate-100"
-                            } ${notif.tabId ? "cursor-pointer" : ""}`}
+                              } ${notif.tabId ? "cursor-pointer" : ""}`}
                           >
                             <div className="flex items-start justify-between gap-1.5">
                               <p className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
@@ -2714,11 +2710,10 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                             type="button"
                             onClick={() => handleSelectCommunicationTab(id)}
                             title={label}
-                            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg tracking-[-0.01em] transition cursor-pointer ${
-                              communicationTab === id
+                            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg tracking-[-0.01em] transition cursor-pointer ${communicationTab === id
                                 ? "bg-white text-emerald-700 font-semibold shadow-2xs border border-slate-200/90"
                                 : "text-slate-600 hover:bg-white/70 hover:text-slate-900 border border-transparent"
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <Icon
@@ -2789,11 +2784,10 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                       key={id}
                       type="button"
                       onClick={() => handleSelectCommunicationTab(id)}
-                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-semibold tracking-[-0.01em] border transition cursor-pointer ${
-                        communicationTab === id
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-semibold tracking-[-0.01em] border transition cursor-pointer ${communicationTab === id
                           ? "bg-slate-900 text-emerald-400 border-slate-900 shadow-2xs"
                           : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                      }`}
+                        }`}
                     >
                       <Icon size={12} />
                       <span>{label}</span>
@@ -2839,148 +2833,148 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                         </button>
                       </div>
                     )}
-                {[
-                  "hr_helpdesk",
-                  "it_helpdesk",
-                  "finance_desk",
-                  "knowledge_center",
-                  "suggestion_box",
-                  "leaderboards",
-                  "polls_surveys"
-                ].includes(communicationTab) ? (
-                  (() => {
-                    const commHubAccessMap = {
-                      hr_helpdesk: { allowed: canViewHrHelpdesk, title: "HR Helpdesk" },
-                      it_helpdesk: { allowed: canViewItHelpdesk, title: "IT Helpdesk" },
-                      finance_desk: { allowed: canViewFinanceDesk, title: "Finance Desk" },
-                      knowledge_center: { allowed: canViewKnowledgeCenter, title: "Knowledge Center" },
-                      suggestion_box: { allowed: canViewSuggestionBox, title: "Suggestion Box" },
-                      leaderboards: { allowed: canViewLeaderboards, title: "Leaderboards" },
-                      polls_surveys: { allowed: canViewPollsSurveys, title: "Polls & Survey" }
-                    };
-                    const meta = commHubAccessMap[communicationTab];
-                    return meta?.allowed ? (
-                      <CommunicationHubPanels
-                        activeTab={communicationTab}
-                        currentUser={currentUserObj}
-                        isHRMD={isHRMD}
-                        profiles={supabaseProfiles}
-                        canManageHelpdesk={canManageCommHelpdesk}
-                        canManageEngagement={canManageCommEngagement}
-                      />
+                    {[
+                      "hr_helpdesk",
+                      "it_helpdesk",
+                      "finance_desk",
+                      "knowledge_center",
+                      "suggestion_box",
+                      "leaderboards",
+                      "polls_surveys"
+                    ].includes(communicationTab) ? (
+                      (() => {
+                        const commHubAccessMap = {
+                          hr_helpdesk: { allowed: canViewHrHelpdesk, title: "HR Helpdesk" },
+                          it_helpdesk: { allowed: canViewItHelpdesk, title: "IT Helpdesk" },
+                          finance_desk: { allowed: canViewFinanceDesk, title: "Finance Desk" },
+                          knowledge_center: { allowed: canViewKnowledgeCenter, title: "Knowledge Center" },
+                          suggestion_box: { allowed: canViewSuggestionBox, title: "Suggestion Box" },
+                          leaderboards: { allowed: canViewLeaderboards, title: "Leaderboards" },
+                          polls_surveys: { allowed: canViewPollsSurveys, title: "Polls & Survey" }
+                        };
+                        const meta = commHubAccessMap[communicationTab];
+                        return meta?.allowed ? (
+                          <CommunicationHubPanels
+                            activeTab={communicationTab}
+                            currentUser={currentUserObj}
+                            isHRMD={isHRMD}
+                            profiles={supabaseProfiles}
+                            canManageHelpdesk={canManageCommHelpdesk}
+                            canManageEngagement={canManageCommEngagement}
+                          />
+                        ) : (
+                          <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
+                            <Lock size={28} className="mx-auto text-amber-500" />
+                            <h3 className="text-base font-extrabold text-slate-900">{meta?.title || "Module"} Access Restricted</h3>
+                            <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                              Access to {meta?.title || "this communication module"} has been disabled for your account under the Role Access Matrix. Contact Head Office HRMD to request access.
+                            </p>
+                          </div>
+                        );
+                      })()
+                    ) : communicationTab === "directory" ? (
+                      canViewDirectory ? (
+                        <EmployeeDirectoryPanel
+                          profiles={supabaseProfiles}
+                          onlineEmails={new Set(Object.keys(presenceMap).filter(e => presenceMap[e]?.status !== "offline"))}
+                          currentEmail={currentEmail}
+                          currentUser={currentUserObj || currentUser}
+                          currentUserCompany={displayCompany}
+                          loading={loadingProfiles}
+                          onRefresh={fetchProfiles}
+                          onUpdateProfile={handleUpdateProfile}
+                          onDeleteProfile={handleDeleteProfile}
+                          onOpenPermissions={() => {
+                            setActiveView("workspace");
+                            setWorkspaceTab("permission_matrix");
+                          }}
+                          onNavigateToIr={(employee) => {
+                            if (employee) {
+                              try {
+                                localStorage.setItem("hrhub_incident_target_employee", JSON.stringify(employee));
+                              } catch (err) {
+                                console.warn("Target emp storage notice:", err);
+                              }
+                            }
+                            setActiveView("workspace");
+                            handleOpenWorkspaceTab("incident_reports");
+                            setTimeout(() => {
+                              window.dispatchEvent(
+                                new CustomEvent("hrhub_file_incident_report", {
+                                  detail: { employee }
+                                })
+                              );
+                            }, 80);
+                          }}
+                        />
+                      ) : (
+                        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
+                          <Lock size={28} className="mx-auto text-amber-500" />
+                          <h3 className="text-base font-extrabold text-slate-900">Employee Directory Access Restricted</h3>
+                          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                            Your current role does not have authorization to view the centralized personnel directory. Contact Head Office HRMD to update your workstation permissions.
+                          </p>
+                        </div>
+                      )
+                    ) : communicationTab === "attendance" ? (
+                      canViewAttendance ? (
+                        <ShiftAttendanceOverviewPanel
+                          profiles={supabaseProfiles}
+                          presenceMap={presenceMap}
+                          currentProfile={{
+                            name: profileName,
+                            role: profileRole,
+                            email: profileEmail,
+                            company: profileCompany,
+                            branch: currentUser?.branch || "Head Office (SGC)"
+                          }}
+                          currentUser={currentUser}
+                          isHRMD={isHRMD}
+                          onOpenChat={handleOpenDirectChat}
+                          onOpenWorkspaceTab={handleOpenWorkspaceTab}
+                        />
+                      ) : (
+                        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
+                          <Lock size={28} className="mx-auto text-amber-500" />
+                          <h3 className="text-base font-extrabold text-slate-900">Shift & Attendance Access Restricted</h3>
+                          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                            Viewing shift rosters and attendance timesheets has been disabled for your account under the Role Access Matrix.
+                          </p>
+                        </div>
+                      )
+                    ) : communicationTab === "policies" ? (
+                      canViewPolicies ? (
+                        <PoliciesHandbooksPanel />
+                      ) : (
+                        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
+                          <Lock size={28} className="mx-auto text-amber-500" />
+                          <h3 className="text-base font-extrabold text-slate-900">Policies & Handbooks Access Restricted</h3>
+                          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                            Access to corporate policies and compliance handbooks has been restricted by Head Office security policies.
+                          </p>
+                        </div>
+                      )
                     ) : (
-                      <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
-                        <Lock size={28} className="mx-auto text-amber-500" />
-                        <h3 className="text-base font-extrabold text-slate-900">{meta?.title || "Module"} Access Restricted</h3>
-                        <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                          Access to {meta?.title || "this communication module"} has been disabled for your account under the Role Access Matrix. Contact Head Office HRMD to request access.
-                        </p>
-                      </div>
-                    );
-                  })()
-                ) : communicationTab === "directory" ? (
-                  canViewDirectory ? (
-                    <EmployeeDirectoryPanel
-                      profiles={supabaseProfiles}
-                      onlineEmails={new Set(Object.keys(presenceMap).filter(e => presenceMap[e]?.status !== "offline"))}
-                      currentEmail={currentEmail}
-                      currentUser={currentUserObj || currentUser}
-                      currentUserCompany={displayCompany}
-                      loading={loadingProfiles}
-                      onRefresh={fetchProfiles}
-                      onUpdateProfile={handleUpdateProfile}
-                      onDeleteProfile={handleDeleteProfile}
-                      onOpenPermissions={() => {
-                        setActiveView("workspace");
-                        setWorkspaceTab("permission_matrix");
-                      }}
-                      onNavigateToIr={(employee) => {
-                        if (employee) {
-                          try {
-                            localStorage.setItem("hrhub_incident_target_employee", JSON.stringify(employee));
-                          } catch (err) {
-                            console.warn("Target emp storage notice:", err);
-                          }
-                        }
-                        setActiveView("workspace");
-                        handleOpenWorkspaceTab("incident_reports");
-                        setTimeout(() => {
-                          window.dispatchEvent(
-                            new CustomEvent("hrhub_file_incident_report", {
-                              detail: { employee }
-                            })
-                          );
-                        }, 80);
-                      }}
-                    />
-                  ) : (
-                    <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
-                      <Lock size={28} className="mx-auto text-amber-500" />
-                      <h3 className="text-base font-extrabold text-slate-900">Employee Directory Access Restricted</h3>
-                      <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                        Your current role does not have authorization to view the centralized personnel directory. Contact Head Office HRMD to update your workstation permissions.
-                      </p>
-                    </div>
-                  )
-                ) : communicationTab === "attendance" ? (
-                  canViewAttendance ? (
-                    <ShiftAttendanceOverviewPanel
-                      profiles={supabaseProfiles}
-                      presenceMap={presenceMap}
-                      currentProfile={{
-                        name: profileName,
-                        role: profileRole,
-                        email: profileEmail,
-                        company: profileCompany,
-                        branch: currentUser?.branch || "Head Office (SGC)"
-                      }}
-                      currentUser={currentUser}
-                      isHRMD={isHRMD}
-                      onOpenChat={handleOpenDirectChat}
-                      onOpenWorkspaceTab={handleOpenWorkspaceTab}
-                    />
-                  ) : (
-                    <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
-                      <Lock size={28} className="mx-auto text-amber-500" />
-                      <h3 className="text-base font-extrabold text-slate-900">Shift & Attendance Access Restricted</h3>
-                      <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                        Viewing shift rosters and attendance timesheets has been disabled for your account under the Role Access Matrix.
-                      </p>
-                    </div>
-                  )
-                ) : communicationTab === "policies" ? (
-                  canViewPolicies ? (
-                    <PoliciesHandbooksPanel />
-                  ) : (
-                    <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
-                      <Lock size={28} className="mx-auto text-amber-500" />
-                      <h3 className="text-base font-extrabold text-slate-900">Policies & Handbooks Access Restricted</h3>
-                      <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                        Access to corporate policies and compliance handbooks has been restricted by Head Office security policies.
-                      </p>
-                    </div>
-                  )
-                ) : (
-                  !canViewBulletin ? (
-                    <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
-                      <Lock size={28} className="mx-auto text-amber-500" />
-                      <h3 className="text-base font-extrabold text-slate-900">Company Bulletin Access Restricted</h3>
-                      <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                        Viewing company announcements and memorandums feed has been disabled for your account under the Role Access Matrix.
-                      </p>
-                    </div>
-                  ) : (
-                    <CompanyBulletinFeed
-                      currentUser={currentUser}
-                      profileName={profileName}
-                      profileRole={displayRole}
-                      profileCompany={displayCompany}
-                      userInitials={userInitials}
-                      isHRMD={isHRMD}
-                      canPost={canPostBulletin}
-                    />
-                  )
-                )}
+                      !canViewBulletin ? (
+                        <div className="bg-white rounded-3xl border border-slate-200/90 p-8 text-center space-y-3">
+                          <Lock size={28} className="mx-auto text-amber-500" />
+                          <h3 className="text-base font-extrabold text-slate-900">Company Bulletin Access Restricted</h3>
+                          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                            Viewing company announcements and memorandums feed has been disabled for your account under the Role Access Matrix.
+                          </p>
+                        </div>
+                      ) : (
+                        <CompanyBulletinFeed
+                          currentUser={currentUser}
+                          profileName={profileName}
+                          profileRole={displayRole}
+                          profileCompany={displayCompany}
+                          userInitials={userInitials}
+                          isHRMD={isHRMD}
+                          canPost={canPostBulletin}
+                        />
+                      )
+                    )}
                   </>
                 )}
               </div>
@@ -3006,467 +3000,465 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
             isTabAllowed={canAccessTab}
           />
           <div className="flex-1 min-w-0 p-3 sm:p-4 transition-all duration-300 overflow-x-hidden antialiased">
-          <div className="mb-3 rounded-2xl border border-slate-200/80 bg-white p-3 sm:p-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-3 shrink-0">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Operations & Executive Hub</p>
-                <h2 className="text-base font-bold text-slate-900 tracking-tight leading-tight mt-0.5">Workspace</h2>
-              </div>
-              {canAccessTab("sops") && !openTabs.includes("sops") && (
-                <button
-                  type="button"
-                  onClick={() => handleOpenWorkspaceTab("sops")}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 text-[11px] font-extrabold text-emerald-800 transition cursor-pointer shadow-2xs"
-                >
-                  <Layers size={12} className="text-emerald-600" />
-                  <span>Task Board</span>
-                  {taskBoardBadgeCount > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[9px] font-black">
-                      {taskBoardBadgeCount}
-                    </span>
-                  )}
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center justify-end gap-1.5 overflow-x-auto custom-scrollbar pb-0.5 max-w-full flex-1">
-              {openTabs.length === 0 ? (
-                <span className="text-xs text-slate-400 italic font-medium hidden sm:inline">
-                  No active tabs. Select a module from the sidebar.
-                </span>
-              ) : (
-                openTabs.map((tabId) => {
-                  const tabDef = WORKSPACE_TAB_DEFS[tabId];
-                  if (!tabDef) return null;
-                  const Icon = tabDef.icon;
-                  const isActive = workspaceTab === tabId;
-
-                  return (
-                    <div
-                      key={tabId}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => handleOpenWorkspaceTab(tabId)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") handleOpenWorkspaceTab(tabId);
-                      }}
-                      className={`group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all shadow-2xs cursor-pointer shrink-0 animate-in fade-in slide-in-from-right-4 duration-200 ${
-                        isActive
-                          ? tabDef.activeClass
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                      }`}
-                    >
-                      <Icon
-                        size={12}
-                        className={isActive ? tabDef.activeIconClass : tabDef.inactiveIconClass}
-                      />
-                      <span>{tabDef.label}</span>
-                      {isTabUnderMaintenance(tabId) && !isHRMD && !isHoAdminDefault && (
-                        <span className="rounded px-1 py-0.5 text-[8px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-300">
-                          Maint
-                        </span>
-                      )}
-                      {tabId === "sops" && taskBoardBadgeCount > 0 && (
-                        <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[9px] font-black animate-pulse">
-                          {taskBoardBadgeCount}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={(e) => handleCloseWorkspaceTab(e, tabId)}
-                        className={`p-0.5 rounded transition cursor-pointer ${
-                          isActive
-                            ? "hover:bg-white/20 text-white/80 hover:text-white"
-                            : "hover:bg-slate-300 text-slate-400 hover:text-slate-700"
-                        }`}
-                        title={`Close ${tabDef.label}`}
-                      >
-                        <X size={11} />
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          <div key={workspaceTab || "home"} className="animate-tab-fade-in space-y-3">
-            {(!workspaceTab || openTabs.length === 0 || workspaceTab === "home") && (
-            <div className="rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-sm p-5 sm:p-7 text-center shadow-2xs animate-in fade-in">
-              <div className="mx-auto w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mb-2 shadow-2xs">
-                <BriefcaseBusiness size={20} />
-              </div>
-              <h3 className="text-base font-bold text-slate-900 tracking-tight mb-0.5">
-                Workspace Ready
-              </h3>
-              <p className="text-[11px] text-slate-500 max-w-md mx-auto mb-3 leading-relaxed">
-                Choose any functional module from the sidebar, or launch your frequently used modules below:
-              </p>
-
-              <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 shadow-2xs">
-                  <Flame size={11} className="text-amber-500" />
-                  <span>Frequently Used Modules</span>
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                  <Clock size={10} className="text-slate-400" />
-                  <span>Resets in {frequentStats.daysRemaining} {frequentStats.daysRemaining === 1 ? "day" : "days"} (10-Day Cycle)</span>
-                </span>
-              </div>
-
-              {displayedWorkspaceTabs.length === 0 ? (
-                <div className="max-w-md mx-auto rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center space-y-1">
-                  <Lock size={20} className="mx-auto text-amber-600" />
-                  <p className="text-xs font-bold text-slate-800">No Workspace Modules Authorized</p>
-                  <p className="text-[11px] text-slate-600">
-                    Your account currently has no enabled workspace modules in the Role & Capabilities Access Control Matrix.
-                  </p>
+            <div className="mb-3 rounded-2xl border border-slate-200/80 bg-white p-3 sm:p-3.5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+              <div className="flex items-center gap-3 shrink-0">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Operations & Executive Hub</p>
+                  <h2 className="text-base font-bold text-slate-900 tracking-tight leading-tight mt-0.5">Workspace</h2>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5 max-w-3xl mx-auto text-left">
-                  {displayedWorkspaceTabs.map((tab) => {
-                    const Icon = tab.icon;
-                    const useCount = frequentStats.counts?.[tab.id] || 0;
+                {canAccessTab("sops") && !openTabs.includes("sops") && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenWorkspaceTab("sops")}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 text-[11px] font-extrabold text-emerald-800 transition cursor-pointer shadow-2xs"
+                  >
+                    <Layers size={12} className="text-emerald-600" />
+                    <span>Task Board</span>
+                    {taskBoardBadgeCount > 0 && (
+                      <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[9px] font-black">
+                        {taskBoardBadgeCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-1.5 overflow-x-auto custom-scrollbar pb-0.5 max-w-full flex-1">
+                {openTabs.length === 0 ? (
+                  <span className="text-xs text-slate-400 italic font-medium hidden sm:inline">
+                    No active tabs. Select a module from the sidebar.
+                  </span>
+                ) : (
+                  openTabs.map((tabId) => {
+                    const tabDef = WORKSPACE_TAB_DEFS[tabId];
+                    if (!tabDef) return null;
+                    const Icon = tabDef.icon;
+                    const isActive = workspaceTab === tabId;
+
                     return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => handleOpenWorkspaceTab(tab.id)}
-                        className="p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-emerald-400 hover:bg-emerald-50/20 hover:shadow-2xs transition text-left cursor-pointer group flex items-start gap-2.5 relative"
+                      <div
+                        key={tabId}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => handleOpenWorkspaceTab(tabId)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") handleOpenWorkspaceTab(tabId);
+                        }}
+                        className={`group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all shadow-2xs cursor-pointer shrink-0 animate-in fade-in slide-in-from-right-4 duration-200 ${isActive
+                            ? tabDef.activeClass
+                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          }`}
                       >
-                        <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200/80 group-hover:border-emerald-200 group-hover:bg-white text-slate-700 group-hover:text-emerald-700 transition shrink-0">
-                          <Icon size={14} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-xs text-slate-800 group-hover:text-emerald-800 transition truncate flex items-center justify-between gap-1">
-                            <span className="truncate">{tab.label}</span>
-                            {useCount > 0 && (
-                              <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded border border-emerald-200 shrink-0">
-                                {useCount}x
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">
-                            {useCount > 0 ? "Frequently opened" : "Click to open tab"}
-                          </div>
-                        </div>
-                      </button>
+                        <Icon
+                          size={12}
+                          className={isActive ? tabDef.activeIconClass : tabDef.inactiveIconClass}
+                        />
+                        <span>{tabDef.label}</span>
+                        {isTabUnderMaintenance(tabId) && !isHRMD && !isHoAdminDefault && (
+                          <span className="rounded px-1 py-0.5 text-[8px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-300">
+                            Maint
+                          </span>
+                        )}
+                        {tabId === "sops" && taskBoardBadgeCount > 0 && (
+                          <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[9px] font-black animate-pulse">
+                            {taskBoardBadgeCount}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => handleCloseWorkspaceTab(e, tabId)}
+                          className={`p-0.5 rounded transition cursor-pointer ${isActive
+                              ? "hover:bg-white/20 text-white/80 hover:text-white"
+                              : "hover:bg-slate-300 text-slate-400 hover:text-slate-700"
+                            }`}
+                          title={`Close ${tabDef.label}`}
+                        >
+                          <X size={11} />
+                        </button>
+                      </div>
                     );
-                  })}
+                  })
+                )}
+              </div>
+            </div>
+
+            <div key={workspaceTab || "home"} className="animate-tab-fade-in space-y-3">
+              {(!workspaceTab || openTabs.length === 0 || workspaceTab === "home") && (
+                <div className="rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-sm p-5 sm:p-7 text-center shadow-2xs animate-in fade-in">
+                  <div className="mx-auto w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mb-2 shadow-2xs">
+                    <BriefcaseBusiness size={20} />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 tracking-tight mb-0.5">
+                    Workspace Ready
+                  </h3>
+                  <p className="text-[11px] text-slate-500 max-w-md mx-auto mb-3 leading-relaxed">
+                    Choose any functional module from the sidebar, or launch your frequently used modules below:
+                  </p>
+
+                  <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 shadow-2xs">
+                      <Flame size={11} className="text-amber-500" />
+                      <span>Frequently Used Modules</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                      <Clock size={10} className="text-slate-400" />
+                      <span>Resets in {frequentStats.daysRemaining} {frequentStats.daysRemaining === 1 ? "day" : "days"} (10-Day Cycle)</span>
+                    </span>
+                  </div>
+
+                  {displayedWorkspaceTabs.length === 0 ? (
+                    <div className="max-w-md mx-auto rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-center space-y-1">
+                      <Lock size={20} className="mx-auto text-amber-600" />
+                      <p className="text-xs font-bold text-slate-800">No Workspace Modules Authorized</p>
+                      <p className="text-[11px] text-slate-600">
+                        Your account currently has no enabled workspace modules in the Role & Capabilities Access Control Matrix.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5 max-w-3xl mx-auto text-left">
+                      {displayedWorkspaceTabs.map((tab) => {
+                        const Icon = tab.icon;
+                        const useCount = frequentStats.counts?.[tab.id] || 0;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => handleOpenWorkspaceTab(tab.id)}
+                            className="p-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-emerald-400 hover:bg-emerald-50/20 hover:shadow-2xs transition text-left cursor-pointer group flex items-start gap-2.5 relative"
+                          >
+                            <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200/80 group-hover:border-emerald-200 group-hover:bg-white text-slate-700 group-hover:text-emerald-700 transition shrink-0">
+                              <Icon size={14} />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="font-bold text-xs text-slate-800 group-hover:text-emerald-800 transition truncate flex items-center justify-between gap-1">
+                                <span className="truncate">{tab.label}</span>
+                                {useCount > 0 && (
+                                  <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.2 rounded border border-emerald-200 shrink-0">
+                                    {useCount}x
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-slate-400 mt-0.5">
+                                {useCount > 0 ? "Frequently opened" : "Click to open tab"}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
-          )}
 
-          {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && (!isHRMD && !isHoAdminDefault) ? (
-            <TabMaintenanceLockoutView
-              tabId={workspaceTab}
-              moduleTitle={getModuleMeta(workspaceTab)?.title}
-              maintenanceInfo={getTabMaintenanceInfo(workspaceTab)}
-              onNavigateHome={() => setWorkspaceTab("home")}
-              onNavigateComm={() => {
-                setActiveView("communication");
-                handleSelectCommunicationTab("bulletin");
-              }}
-              isHRMD={isHRMD || isHoAdminDefault}
-              onOpenController={() => handleOpenWorkspaceTab("system_maintenance")}
-            />
-          ) : workspaceTab && workspaceTab !== "home" && !canAccessTab(workspaceTab) ? (
-            <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-                <Lock size={24} />
-              </div>
-              <h3 className="font-extrabold text-slate-800 text-lg">Module Access Restricted</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                This module has been disabled for your account under the Enterprise Role & Capabilities Access Control Matrix. Contact Head Office HRMD if you require access.
-              </p>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => handleCloseWorkspaceTab(null, workspaceTab)}
-                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
-                >
-                  Close Tab
-                </button>
-              </div>
-            </div>
-          ) : (
-          <>
-          {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && (isHRMD || isHoAdminDefault) && (
-            <div className="w-full mb-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in">
-              <div className="flex items-center gap-2">
-                <AlertTriangle size={15} className="text-amber-600 shrink-0" />
-                <span className="text-xs font-bold text-amber-900">
-                  Administrator Maintenance Mode Active: This tab is currently locked for standard users.
-                </span>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    toggleTabMaintenance(workspaceTab, false, {
-                      reason: "Maintenance finalized and tested by HR Administrator.",
-                      toggledBy: currentUserObj?.name || "HR Administrator"
-                    });
-                  }}
-                  className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1"
-                >
-                  <CheckCircle2 size={12} />
-                  <span>End Maintenance & Restore</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleOpenWorkspaceTab("system_maintenance")}
-                  className="px-2.5 py-1 bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 font-bold text-xs rounded-xl transition cursor-pointer"
-                >
-                  Controller
-                </button>
-              </div>
-            </div>
-          )}
-          {workspaceTab === "meetings" && (
-            <div className="animate-in fade-in">
-              <HomeWorkspaceView
-                currentUser={currentUser}
-                profileName={profileName}
-                onOpenAiBuddy={() => setAiDrawerOpen(true)}
-                setWorkspaceTab={handleOpenWorkspaceTab}
-                profiles={supabaseProfiles}
-              />
-            </div>
-          )}
-
-          {workspaceTab === "incident_reports" && (
-            <IncidentReportPanel
-              currentUser={currentUser}
-              profiles={supabaseProfiles}
-              onClose={() => handleCloseWorkspaceTab(null, "incident_reports")}
-              onOpenAiBuddy={() => setAiDrawerOpen(true)}
-            />
-          )}
-
-          {workspaceTab === "memo" && (
-            <MemoGeneratorPanel
-              onClose={() => handleCloseWorkspaceTab(null, "memo")}
-              profiles={supabaseProfiles}
-              currentUser={currentUser}
-              initialDraft={aiGeneratedMemoDraft}
-              onOpenAiBuddy={() => setAiDrawerOpen(true)}
-              onSwitchToDocStudio={() => handleOpenWorkspaceTab("doc_studio")}
-              onNavigateToDirectory={() => {
-                setActiveView("communication");
-                handleSelectCommunicationTab("directory");
-              }}
-            />
-          )}
-
-          {workspaceTab === "doc_studio" && (
-            <DocumentStudioPanel
-              currentUser={currentUserObj || currentUser}
-              profiles={supabaseProfiles}
-              onClose={() => handleCloseWorkspaceTab(null, "doc_studio")}
-              onOpenAiBuddy={() => setAiDrawerOpen(true)}
-              onSwitchToMemo={() => handleOpenWorkspaceTab("memo")}
-            />
-          )}
-
-          {workspaceTab === "agents" && (
-            <AgentsPanel
-              onClose={() => handleCloseWorkspaceTab(null, "agents")}
-              currentUser={currentUserObj}
-            />
-          )}
-
-          {workspaceTab === "gross" && (
-            <GrossReportPanel currentUser={currentUserObj} />
-          )}
-
-          {(workspaceTab === "revenue_trends" || workspaceTab === "betting_ratio") && (
-            <div className="space-y-4">
-              <MultiAreaBettingRatioView
-                currentUser={currentUserObj}
-                onSelectAreaForLive={() => {
-                  handleOpenWorkspaceTab("gross");
-                }}
-                onNavigateToTools={() => {
-                  handleOpenWorkspaceTab("api_health");
-                }}
-              />
-            </div>
-          )}
-
-          {workspaceTab === "sops" && (
-            <TaskBoardPanel
-              currentUser={currentUserObj}
-              isHRMD={isHRMD}
-              profiles={supabaseProfiles}
-              canManageTasks={canManageTaskBoard}
-            />
-          )}
-
-          {workspaceTab === "weather" && (
-            <div className="space-y-4 animate-in fade-in">
-              <WeatherWidget />
-            </div>
-          )}
-
-          {workspaceTab === "geotagging" && (
-            <div className="animate-in fade-in">
-              <OperationsGeoTaggingPanel
-                onClose={() => handleCloseWorkspaceTab(null, "geotagging")}
-                currentUser={currentUserObj}
-              />
-            </div>
-          )}
-
-          {workspaceTab === "supervisors_attendance" && (
-            <SupervisorsAttendancePanel
-              onClose={() => handleCloseWorkspaceTab(null, "supervisors_attendance")}
-              currentUser={currentUserObj}
-            />
-          )}
-
-          {workspaceTab === "system_maintenance" && (
-            (isHRMD || canAccessTab("system_maintenance")) ? (
-              <SystemMaintenancePanel
-                currentUser={currentUserObj || currentUser}
-                onClose={() => handleCloseWorkspaceTab(null, "system_maintenance")}
-                onNavigateToTab={(targetTabId, category) => {
-                  if (category === "communication") {
+              {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && (!isHRMD && !isHoAdminDefault) ? (
+                <TabMaintenanceLockoutView
+                  tabId={workspaceTab}
+                  moduleTitle={getModuleMeta(workspaceTab)?.title}
+                  maintenanceInfo={getTabMaintenanceInfo(workspaceTab)}
+                  onNavigateHome={() => setWorkspaceTab("home")}
+                  onNavigateComm={() => {
                     setActiveView("communication");
-                    handleSelectCommunicationTab(targetTabId);
-                  } else {
-                    handleOpenWorkspaceTab(targetTabId);
-                  }
-                }}
-              />
-            ) : (
-              <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
-                <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-                  <Lock size={24} />
+                    handleSelectCommunicationTab("bulletin");
+                  }}
+                  isHRMD={isHRMD || isHoAdminDefault}
+                  onOpenController={() => handleOpenWorkspaceTab("system_maintenance")}
+                />
+              ) : workspaceTab && workspaceTab !== "home" && !canAccessTab(workspaceTab) ? (
+                <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
+                  <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+                    <Lock size={24} />
+                  </div>
+                  <h3 className="font-extrabold text-slate-800 text-lg">Module Access Restricted</h3>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    This module has been disabled for your account under the Enterprise Role & Capabilities Access Control Matrix. Contact Head Office HRMD if you require access.
+                  </p>
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleCloseWorkspaceTab(null, workspaceTab)}
+                      className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                    >
+                      Close Tab
+                    </button>
+                  </div>
                 </div>
-                <h3 className="font-extrabold text-slate-800 text-lg">HRMD Master Account Access Required</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  The System &amp; Tab Maintenance Controller is exclusively restricted to HR Administrators.
-                </p>
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => handleCloseWorkspaceTab(null, "system_maintenance")}
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
-                  >
-                    Close Tab
-                  </button>
-                </div>
-              </div>
-            )
-          )}
+              ) : (
+                <>
+                  {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && (isHRMD || isHoAdminDefault) && (
+                    <div className="w-full mb-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle size={15} className="text-amber-600 shrink-0" />
+                        <span className="text-xs font-bold text-amber-900">
+                          Administrator Maintenance Mode Active: This tab is currently locked for standard users.
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            toggleTabMaintenance(workspaceTab, false, {
+                              reason: "Maintenance finalized and tested by HR Administrator.",
+                              toggledBy: currentUserObj?.name || "HR Administrator"
+                            });
+                          }}
+                          className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer flex items-center gap-1"
+                        >
+                          <CheckCircle2 size={12} />
+                          <span>End Maintenance & Restore</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenWorkspaceTab("system_maintenance")}
+                          className="px-2.5 py-1 bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 font-bold text-xs rounded-xl transition cursor-pointer"
+                        >
+                          Controller
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {workspaceTab === "meetings" && (
+                    <div className="animate-in fade-in">
+                      <HomeWorkspaceView
+                        currentUser={currentUser}
+                        profileName={profileName}
+                        onOpenAiBuddy={() => setAiDrawerOpen(true)}
+                        setWorkspaceTab={handleOpenWorkspaceTab}
+                        profiles={supabaseProfiles}
+                      />
+                    </div>
+                  )}
 
-          {workspaceTab === "permission_matrix" && (
-            (isHRMD || canAccessTab("permission_matrix")) ? (
-              <RolePermissionMatrixPanel
-                currentUser={currentUser}
-                onClose={() => handleCloseWorkspaceTab(null, "permission_matrix")}
-              />
-            ) : (
-              <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
-                <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-                  <Lock size={24} />
-                </div>
-                <h3 className="font-extrabold text-slate-800 text-lg">HRMD Master Account Access Required</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  The Enterprise Role Permission Matrix is exclusively restricted to Head Office HRMD Master Accounts.
-                </p>
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => handleCloseWorkspaceTab(null, "permission_matrix")}
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
-                  >
-                    Close Tab
-                  </button>
-                </div>
-              </div>
-            )
-          )}
+                  {workspaceTab === "incident_reports" && (
+                    <IncidentReportPanel
+                      currentUser={currentUser}
+                      profiles={supabaseProfiles}
+                      onClose={() => handleCloseWorkspaceTab(null, "incident_reports")}
+                      onOpenAiBuddy={() => setAiDrawerOpen(true)}
+                    />
+                  )}
 
-          {workspaceTab === "api_health" && (
-            (isHRMD || canAccessTab("api_health")) ? (
-              <ApiHealthConfigurationPanel />
-            ) : (
-              <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
-                <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-                  <Lock size={24} />
-                </div>
-                <h3 className="font-extrabold text-slate-800 text-lg">HRMD Master Account Access Required</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  System Health and API Configuration is exclusively managed by Head Office HRMD.
-                </p>
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => handleCloseWorkspaceTab(null, "api_health")}
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
-                  >
-                    Close Tab
-                  </button>
-                </div>
-              </div>
-            )
-          )}
+                  {workspaceTab === "memo" && (
+                    <MemoGeneratorPanel
+                      onClose={() => handleCloseWorkspaceTab(null, "memo")}
+                      profiles={supabaseProfiles}
+                      currentUser={currentUser}
+                      initialDraft={aiGeneratedMemoDraft}
+                      onOpenAiBuddy={() => setAiDrawerOpen(true)}
+                      onSwitchToDocStudio={() => handleOpenWorkspaceTab("doc_studio")}
+                      onNavigateToDirectory={() => {
+                        setActiveView("communication");
+                        handleSelectCommunicationTab("directory");
+                      }}
+                    />
+                  )}
 
-          {workspaceTab === "dole_handbook" && (
-            <DoleLegalGuidelinesPanel
-              currentUser={currentUser}
-              profiles={supabaseProfiles}
-              onClose={() => handleCloseWorkspaceTab(null, "dole_handbook")}
-              onSwitchToDocStudio={() => handleOpenWorkspaceTab("doc_studio")}
-              onSwitchToMemo={() => handleOpenWorkspaceTab("memo")}
-              onSwitchToNte={() => handleOpenWorkspaceTab("incident_reports")}
-              onSwitchToApiConfig={() => handleOpenWorkspaceTab("api_health")}
-              onOpenAiBuddy={() => setAiDrawerOpen(true)}
-            />
-          )}
+                  {workspaceTab === "doc_studio" && (
+                    <DocumentStudioPanel
+                      currentUser={currentUserObj || currentUser}
+                      profiles={supabaseProfiles}
+                      onClose={() => handleCloseWorkspaceTab(null, "doc_studio")}
+                      onOpenAiBuddy={() => setAiDrawerOpen(true)}
+                      onSwitchToMemo={() => handleOpenWorkspaceTab("memo")}
+                    />
+                  )}
 
-          {workspaceTab === "hr_analytics" && (
-            <HrAnalyticsPanel
-              currentUser={currentUser}
-              profiles={supabaseProfiles}
-              onClose={() => handleCloseWorkspaceTab(null, "hr_analytics")}
-              onNavigate={handleOpenWorkspaceTab}
-              onOpenAiBuddy={() => setAiDrawerOpen(true)}
-            />
-          )}
+                  {workspaceTab === "agents" && (
+                    <AgentsPanel
+                      onClose={() => handleCloseWorkspaceTab(null, "agents")}
+                      currentUser={currentUserObj}
+                    />
+                  )}
 
-          {workspaceTab === "payroll_calc" && (
-            <ThirteenthMonthPayrollPanel
-              currentUser={currentUser}
-              onClose={() => handleCloseWorkspaceTab(null, "payroll_calc")}
-              onNavigate={handleOpenWorkspaceTab}
-            />
-          )}
+                  {workspaceTab === "gross" && (
+                    <GrossReportPanel currentUser={currentUserObj} />
+                  )}
 
-          {workspaceTab === "petty_cash" && (
-            <BranchExpensesVouchersPanel
-              currentUser={currentUser}
-              onClose={() => handleCloseWorkspaceTab(null, "petty_cash")}
-              onNavigate={handleOpenWorkspaceTab}
-            />
-          )}
+                  {(workspaceTab === "revenue_trends" || workspaceTab === "betting_ratio") && (
+                    <div className="space-y-4">
+                      <MultiAreaBettingRatioView
+                        currentUser={currentUserObj}
+                        onSelectAreaForLive={() => {
+                          handleOpenWorkspaceTab("gross");
+                        }}
+                        onNavigateToTools={() => {
+                          handleOpenWorkspaceTab("api_health");
+                        }}
+                      />
+                    </div>
+                  )}
 
-          {workspaceTab === "salary_compensation" && (
-            <SalaryCompensationPanel
-              currentUser={currentUser}
-              profiles={supabaseProfiles}
-              onClose={() => handleCloseWorkspaceTab(null, "salary_compensation")}
-            />
-          )}
-          </>
-          )}
+                  {workspaceTab === "sops" && (
+                    <TaskBoardPanel
+                      currentUser={currentUserObj}
+                      isHRMD={isHRMD}
+                      profiles={supabaseProfiles}
+                      canManageTasks={canManageTaskBoard}
+                    />
+                  )}
+
+                  {workspaceTab === "weather" && (
+                    <div className="space-y-4 animate-in fade-in">
+                      <WeatherWidget />
+                    </div>
+                  )}
+
+                  {workspaceTab === "geotagging" && (
+                    <div className="animate-in fade-in">
+                      <OperationsGeoTaggingPanel
+                        onClose={() => handleCloseWorkspaceTab(null, "geotagging")}
+                        currentUser={currentUserObj}
+                      />
+                    </div>
+                  )}
+
+                  {workspaceTab === "supervisors_attendance" && (
+                    <SupervisorsAttendancePanel
+                      onClose={() => handleCloseWorkspaceTab(null, "supervisors_attendance")}
+                      currentUser={currentUserObj}
+                    />
+                  )}
+
+                  {workspaceTab === "system_maintenance" && (
+                    (isHRMD || canAccessTab("system_maintenance")) ? (
+                      <SystemMaintenancePanel
+                        currentUser={currentUserObj || currentUser}
+                        onClose={() => handleCloseWorkspaceTab(null, "system_maintenance")}
+                        onNavigateToTab={(targetTabId, category) => {
+                          if (category === "communication") {
+                            setActiveView("communication");
+                            handleSelectCommunicationTab(targetTabId);
+                          } else {
+                            handleOpenWorkspaceTab(targetTabId);
+                          }
+                        }}
+                      />
+                    ) : (
+                      <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
+                        <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+                          <Lock size={24} />
+                        </div>
+                        <h3 className="font-extrabold text-slate-800 text-lg">HRMD Master Account Access Required</h3>
+                        <p className="text-xs text-slate-500 leading-relaxed">
+                          The System &amp; Tab Maintenance Controller is exclusively restricted to HR Administrators.
+                        </p>
+                        <div className="pt-2">
+                          <button
+                            type="button"
+                            onClick={() => handleCloseWorkspaceTab(null, "system_maintenance")}
+                            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                          >
+                            Close Tab
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  )}
+
+                  {workspaceTab === "permission_matrix" && (
+                    (isHRMD || canAccessTab("permission_matrix")) ? (
+                      <RolePermissionMatrixPanel
+                        currentUser={currentUser}
+                        onClose={() => handleCloseWorkspaceTab(null, "permission_matrix")}
+                      />
+                    ) : (
+                      <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
+                        <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+                          <Lock size={24} />
+                        </div>
+                        <h3 className="font-extrabold text-slate-800 text-lg">HRMD Master Account Access Required</h3>
+                        <p className="text-xs text-slate-500 leading-relaxed">
+                          The Enterprise Role Permission Matrix is exclusively restricted to Head Office HRMD Master Accounts.
+                        </p>
+                        <div className="pt-2">
+                          <button
+                            type="button"
+                            onClick={() => handleCloseWorkspaceTab(null, "permission_matrix")}
+                            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                          >
+                            Close Tab
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  )}
+
+                  {workspaceTab === "api_health" && (
+                    (isHRMD || canAccessTab("api_health")) ? (
+                      <ApiHealthConfigurationPanel />
+                    ) : (
+                      <div className="bg-white border border-rose-200 rounded-3xl p-8 text-center space-y-3 max-w-lg mx-auto my-12 shadow-sm">
+                        <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+                          <Lock size={24} />
+                        </div>
+                        <h3 className="font-extrabold text-slate-800 text-lg">HRMD Master Account Access Required</h3>
+                        <p className="text-xs text-slate-500 leading-relaxed">
+                          System Health and API Configuration is exclusively managed by Head Office HRMD.
+                        </p>
+                        <div className="pt-2">
+                          <button
+                            type="button"
+                            onClick={() => handleCloseWorkspaceTab(null, "api_health")}
+                            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
+                          >
+                            Close Tab
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  )}
+
+                  {workspaceTab === "dole_handbook" && (
+                    <DoleLegalGuidelinesPanel
+                      currentUser={currentUser}
+                      profiles={supabaseProfiles}
+                      onClose={() => handleCloseWorkspaceTab(null, "dole_handbook")}
+                      onSwitchToDocStudio={() => handleOpenWorkspaceTab("doc_studio")}
+                      onSwitchToMemo={() => handleOpenWorkspaceTab("memo")}
+                      onSwitchToNte={() => handleOpenWorkspaceTab("incident_reports")}
+                      onSwitchToApiConfig={() => handleOpenWorkspaceTab("api_health")}
+                      onOpenAiBuddy={() => setAiDrawerOpen(true)}
+                    />
+                  )}
+
+                  {workspaceTab === "hr_analytics" && (
+                    <HrAnalyticsPanel
+                      currentUser={currentUser}
+                      profiles={supabaseProfiles}
+                      onClose={() => handleCloseWorkspaceTab(null, "hr_analytics")}
+                      onNavigate={handleOpenWorkspaceTab}
+                      onOpenAiBuddy={() => setAiDrawerOpen(true)}
+                    />
+                  )}
+
+                  {workspaceTab === "payroll_calc" && (
+                    <ThirteenthMonthPayrollPanel
+                      currentUser={currentUser}
+                      onClose={() => handleCloseWorkspaceTab(null, "payroll_calc")}
+                      onNavigate={handleOpenWorkspaceTab}
+                    />
+                  )}
+
+                  {workspaceTab === "petty_cash" && (
+                    <BranchExpensesVouchersPanel
+                      currentUser={currentUser}
+                      onClose={() => handleCloseWorkspaceTab(null, "petty_cash")}
+                      onNavigate={handleOpenWorkspaceTab}
+                    />
+                  )}
+
+                  {workspaceTab === "salary_compensation" && (
+                    <SalaryCompensationPanel
+                      currentUser={currentUser}
+                      profiles={supabaseProfiles}
+                      onClose={() => handleCloseWorkspaceTab(null, "salary_compensation")}
+                    />
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    )}
+      )}
 
       {canUseAiBuddy && isCommunicationView && (
         <AiAssistantGirlWidget
