@@ -4652,6 +4652,19 @@ export default function DocumentStudioPanel({
     .space-y-3\.5 > * + * { margin-top: 0.875rem !important; }
     .space-y-4 > * + * { margin-top: 1rem !important; }
     .space-y-6 > * + * { margin-top: 1.5rem !important; }
+    [data-zero-flow-gap="true"] { gap: 0px !important; }
+    [data-compact-gap="true"] > div > .mb-5,
+    [data-compact-gap="true"] > div > .mb-4,
+    [data-compact-gap="true"] > div > .my-3,
+    [data-compact-gap="true"] > div > .my-2,
+    [data-compact-gap="true"] > .mb-5,
+    [data-compact-gap="true"] > .mb-4,
+    [data-compact-gap="true"] > .my-3,
+    [data-compact-gap="true"] > .my-2 { margin-top: 0px !important; margin-bottom: 0px !important; }
+    [data-compact-gap="true"] > div > .pb-3,
+    [data-compact-gap="true"] > div > .pb-2,
+    [data-compact-gap="true"] > .pb-3,
+    [data-compact-gap="true"] > .pb-2 { padding-bottom: 4px !important; }
     .text-\[10px\] { font-size: 10px !important; }
     .text-\[10\.5px\] { font-size: 10.5px !important; }
     .text-\[11px\] { font-size: 11px !important; }
@@ -5164,6 +5177,26 @@ export default function DocumentStudioPanel({
         #coupon-bond-printable [data-category="signatory"] [contenteditable="true"],
         #coupon-bond-printable [data-category="footer"] [contenteditable="true"] {
           font-family: var(--doc-font-family, inherit) !important;
+        }
+        #coupon-bond-printable [data-zero-flow-gap="true"] {
+          gap: 0px !important;
+        }
+        #coupon-bond-printable [data-compact-gap="true"] > div > .mb-5,
+        #coupon-bond-printable [data-compact-gap="true"] > div > .mb-4,
+        #coupon-bond-printable [data-compact-gap="true"] > div > .my-3,
+        #coupon-bond-printable [data-compact-gap="true"] > div > .my-2,
+        #coupon-bond-printable [data-compact-gap="true"] > .mb-5,
+        #coupon-bond-printable [data-compact-gap="true"] > .mb-4,
+        #coupon-bond-printable [data-compact-gap="true"] > .my-3,
+        #coupon-bond-printable [data-compact-gap="true"] > .my-2 {
+          margin-top: 0px !important;
+          margin-bottom: 0px !important;
+        }
+        #coupon-bond-printable [data-compact-gap="true"] > div > .pb-3,
+        #coupon-bond-printable [data-compact-gap="true"] > div > .pb-2,
+        #coupon-bond-printable [data-compact-gap="true"] > .pb-3,
+        #coupon-bond-printable [data-compact-gap="true"] > .pb-2 {
+          padding-bottom: 4px !important;
         }
       `}</style>
 
@@ -6077,6 +6110,26 @@ export default function DocumentStudioPanel({
                 <option value="compact">Compact (0.75 in)</option>
                 <option value="narrow">Narrow (0.50 in)</option>
               </select>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const next = contentDensity === "tight" ? "normal" : "tight";
+                  setContentDensity(next);
+                  triggerToast(
+                    next === "tight" ? "Block gaps removed (Tight Spacing)" : "Block gaps restored to Normal",
+                    "info"
+                  );
+                }}
+                className={`ml-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                  contentDensity === "tight"
+                    ? "bg-amber-500 text-slate-950 border-amber-600 shadow-xs"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                }`}
+                title="Remove extra blank gaps between all document blocks"
+              >
+                {contentDensity === "tight" ? "✓ Zero Block Gaps" : "Tighten Gaps"}
+              </button>
             </div>
 
             <div className="flex items-center gap-3">
@@ -6416,6 +6469,7 @@ export default function DocumentStudioPanel({
               <div
                 ref={contentFlowRef}
                 data-doc-flow="true"
+                data-zero-flow-gap={contentDensity === "tight" ? "true" : undefined}
                 className="relative z-10 flex flex-col justify-start w-full"
                 style={{
                   position: "relative",
@@ -6428,7 +6482,7 @@ export default function DocumentStudioPanel({
                   flexBasis: "auto",
                   minHeight: "100%",
                   width: "100%",
-                  gap: contentDensity === "compact" ? "0.45rem" : "0.75rem",
+                  gap: contentDensity === "tight" ? "0px" : contentDensity === "compact" ? "0.45rem" : "0.75rem",
                   transition: "gap 0.2s ease"
                 }}
               >
@@ -6440,6 +6494,7 @@ export default function DocumentStudioPanel({
                     <div
                       key={el.id}
                       data-category={el.category}
+                      data-compact-gap={el.data?.compactGap || contentDensity === "tight" ? "true" : undefined}
                       tabIndex={-1}
                       contentEditable={isSelected}
                       suppressContentEditableWarning
@@ -6472,7 +6527,10 @@ export default function DocumentStudioPanel({
                         paddingLeft: `${el.data?.paddingLeft ?? 0}px`,
                         paddingRight: `${el.data?.paddingRight ?? 0}px`,
                         maxWidth: el.data?.widthPercent ? `${el.data.widthPercent}%` : "100%",
-                        margin: el.data?.align === "center" ? "0 auto" : el.data?.align === "right" ? "0 0 0 auto" : "0",
+                        marginLeft: el.data?.align === "center" || el.data?.align === "right" ? "auto" : "0",
+                        marginRight: el.data?.align === "center" ? "auto" : "0",
+                        marginTop: el.data?.marginTop !== undefined ? `${el.data.marginTop}px` : undefined,
+                        marginBottom: el.data?.marginBottom !== undefined ? `${el.data.marginBottom}px` : undefined,
                         textAlign: el.data?.align || "inherit"
                       }}
                       className={`relative group transition-all duration-150 ${
@@ -6530,7 +6588,7 @@ export default function DocumentStudioPanel({
 
                           <div className="h-4 w-px bg-slate-700" />
 
-                          {/* Spacing / Padding adjustment */}
+                          {/* Spacing / Padding & Gap adjustment */}
                           <div className="flex items-center gap-1 bg-slate-800 rounded-lg px-1.5 py-0.5" title="Vertical Spacing (Padding)">
                             <span className="text-[10px] text-slate-400 font-bold uppercase">Pad:</span>
                             <button
@@ -6548,7 +6606,7 @@ export default function DocumentStudioPanel({
                             >
                               −
                             </button>
-                            <span className="font-mono text-amber-400 text-[11px] font-bold min-w-[20px] text-center">
+                            <span className="font-mono text-amber-400 text-[11px] font-bold min-w-[24px] text-center">
                               {el.data?.paddingBottom ?? 8}px
                             </span>
                             <button
@@ -6567,6 +6625,91 @@ export default function DocumentStudioPanel({
                               +
                             </button>
                           </div>
+
+                          <div className="flex items-center gap-1 bg-slate-800 rounded-lg px-1.5 py-0.5" title="Pull block up/down (negative removes gap above)">
+                            <span className="text-[10px] text-slate-400 font-bold uppercase">Top:</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const cur = el.data?.marginTop ?? 0;
+                                adjustElementLayout(el.id, { marginTop: Math.max(-48, cur - 4) });
+                              }}
+                              className="px-1 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                              title="Pull Block Up (-4px, removes gap above)"
+                            >
+                              −
+                            </button>
+                            <span className="font-mono text-emerald-400 text-[11px] font-bold min-w-[28px] text-center">
+                              {el.data?.marginTop ?? 0}px
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const cur = el.data?.marginTop ?? 0;
+                                adjustElementLayout(el.id, { marginTop: Math.min(60, cur + 4) });
+                              }}
+                              className="px-1 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                              title="Push Block Down (+4px)"
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-1 bg-slate-800 rounded-lg px-1.5 py-0.5" title="Adjust gap below this block (negative pulls next block closer)">
+                            <span className="text-[10px] text-slate-400 font-bold uppercase">Bot:</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const cur = el.data?.marginBottom ?? 0;
+                                adjustElementLayout(el.id, { marginBottom: Math.max(-48, cur - 4) });
+                              }}
+                              className="px-1 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                              title="Reduce Gap Below (-4px)"
+                            >
+                              −
+                            </button>
+                            <span className="font-mono text-emerald-400 text-[11px] font-bold min-w-[28px] text-center">
+                              {el.data?.marginBottom ?? 0}px
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const cur = el.data?.marginBottom ?? 0;
+                                adjustElementLayout(el.id, { marginBottom: Math.min(60, cur + 4) });
+                              }}
+                              className="px-1 py-0.5 rounded hover:bg-slate-700 text-slate-300 hover:text-white font-black text-xs cursor-pointer"
+                              title="Increase Gap Below (+4px)"
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextCompact = !el.data?.compactGap;
+                              adjustElementLayout(
+                                el.id,
+                                nextCompact
+                                  ? { compactGap: true, paddingTop: 0, paddingBottom: 0 }
+                                  : {
+                                      compactGap: false,
+                                      paddingTop: el.category === "signatory" ? 16 : 4,
+                                      paddingBottom: 8,
+                                      marginTop: 0,
+                                      marginBottom: 0
+                                    }
+                              );
+                            }}
+                            className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase cursor-pointer transition ${
+                              el.data?.compactGap
+                                ? "bg-amber-500 text-slate-950"
+                                : "bg-slate-800 text-amber-300 hover:bg-slate-700 border border-amber-500/40"
+                            }`}
+                            title="1-click remove internal margin/padding gaps on this block"
+                          >
+                            {el.data?.compactGap ? "0 Gap ✓" : "Erase Gap"}
+                          </button>
 
                           {/* Logo Size Control (Header blocks only) */}
                           {el.category === "header" && (
