@@ -1620,9 +1620,14 @@ export default function MemoGeneratorPanel({
 
     const actualRef = sanitizeMemoRef(getCompanySpecificMemoRef(targetComp.code, memoRef));
 
-    const savedIncludedCompanyIds = (Array.isArray(includedCompanyIds) && includedCompanyIds.length > 0)
+    let savedIncludedCompanyIds = (Array.isArray(includedCompanyIds) && includedCompanyIds.length > 0)
       ? [...includedCompanyIds]
       : [targetComp.id];
+    if (savedIncludedCompanyIds.length === 1 && savedIncludedCompanyIds[0] !== targetComp.id) {
+      savedIncludedCompanyIds = [targetComp.id];
+    } else if (!savedIncludedCompanyIds.includes(targetComp.id)) {
+      savedIncludedCompanyIds.unshift(targetComp.id);
+    }
 
     const savedLetterheads = {};
     savedIncludedCompanyIds.forEach((cId) => {
@@ -1711,7 +1716,12 @@ export default function MemoGeneratorPanel({
         : [memoCompany.id]);
 
     const validSavedIds = rawSavedIds.filter((id) => companies.some((c) => c.id === id));
-    const finalIncludedIds = validSavedIds.length > 0 ? validSavedIds : [memoCompany.id];
+    let finalIncludedIds = validSavedIds.length > 0 ? [...validSavedIds] : [memoCompany.id];
+    if (finalIncludedIds.length === 1 && finalIncludedIds[0] !== memoCompany.id) {
+      finalIncludedIds = [memoCompany.id];
+    } else if (!finalIncludedIds.includes(memoCompany.id)) {
+      finalIncludedIds = [memoCompany.id, ...finalIncludedIds];
+    }
 
     if (finalIncludedIds.includes(HEAD_OFFICE_ID)) {
       setShowSimpalGroup(true);
@@ -1721,15 +1731,9 @@ export default function MemoGeneratorPanel({
     }
 
     setIncludedCompanyIds(finalIncludedIds);
-
-    if (finalIncludedIds.includes(memoCompany.id)) {
-      setSelectedCompanyId(memoCompany.id);
-      const targetIdx = finalIncludedIds.indexOf(memoCompany.id);
-      setPreviewEntityIndex(targetIdx >= 0 ? targetIdx : 0);
-    } else {
-      setSelectedCompanyId(finalIncludedIds[0]);
-      setPreviewEntityIndex(0);
-    }
+    setSelectedCompanyId(memoCompany.id);
+    const targetIdx = finalIncludedIds.indexOf(memoCompany.id);
+    setPreviewEntityIndex(targetIdx >= 0 ? targetIdx : 0);
 
     if (m.letterheadOverrides || m.metadata?.letterheadOverrides) {
       const overrides = m.letterheadOverrides || m.metadata?.letterheadOverrides;
