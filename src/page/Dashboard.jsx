@@ -67,13 +67,14 @@ import {
   getVisibleTasksForUser,
   getEffectiveTaskStatusForUser
 } from "../lib/taskBoardStorage";
-import { isHeadOfficeHrAdminUser } from "../lib/aiAssistantService";
+import { isHeadOfficeHrAdminUser, HRHUB_MODULE_CATALOG } from "../lib/aiAssistantService";
 import {
   isUserTabAllowed,
   isUserFeatureAllowed,
   getRbacMatrixData,
   loadRbacMatrixFromCloud,
-  saveRbacMatrixData
+  saveRbacMatrixData,
+  IN_TAB_FEATURES_CONFIG
 } from "../lib/rbacStorage";
 import { mergeProfilesWithStored, deleteStoredEmployee, fetchEmployeesFromDatabase } from "../lib/employeeStorage";
 import {
@@ -2256,6 +2257,290 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
 
   const displayedWorkspaceTabs = frequentTabs;
 
+  const [globalSearchQuery, setGlobalSearchQuery] = useState("");
+  const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
+  const globalSearchRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutsideSearch = (e) => {
+      if (globalSearchRef.current && !globalSearchRef.current.contains(e.target)) {
+        setIsGlobalSearchOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutsideSearch);
+    return () => document.removeEventListener("mousedown", handleClickOutsideSearch);
+  }, []);
+
+  const globalSearchResults = useMemo(() => {
+    const q = globalSearchQuery.toLowerCase().trim();
+    if (!q) return [];
+
+    const results = [];
+    const seenKeys = new Set();
+    const pushUnique = (item) => {
+      if (seenKeys.has(item.key)) return;
+      seenKeys.add(item.key);
+      results.push(item);
+    };
+
+    if (!isCommunicationView) {
+      // 1. Workspace Tabs
+      Object.values(WORKSPACE_TAB_DEFS).forEach((tab) => {
+        if (!canAccessTab(tab.id)) return;
+        const hay = `${tab.label} ${tab.id}`.toLowerCase();
+        if (hay.includes(q)) {
+          pushUnique({
+            key: `ws-tab:${tab.id}`,
+            kind: "Tab",
+            title: tab.label,
+            subtitle: "Workspace Module",
+            badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            onSelect: () => handleOpenWorkspaceTab(tab.id)
+          });
+        }
+      });
+
+      // 2. Settings & Administrative Tools
+      const settingsItems = [
+        {
+          id: "profile_settings",
+          title: "My Profile & Account Settings",
+          subtitle: "Update name, photo, cover, password, and account preferences",
+          keywords: "settings profile account password photo avatar theme",
+          allowed: true,
+          onSelect: () => setProfileModalOpen(true)
+        },
+        {
+          id: "ai_buddy_settings",
+          title: "HR AI Buddy Assistant",
+          subtitle: "Intelligent HR & operations co-pilot",
+          keywords: "ai assistant buddy chat help settings",
+          allowed: canUseAiBuddy,
+          onSelect: () => setAiDrawerOpen(true)
+        },
+        {
+          id: "permission_matrix_setting",
+          title: "Role & Capabilities Access Control Matrix",
+          subtitle: "Tools & Security • Configure role permissions and overrides",
+          keywords: "settings rbac role permissions access matrix security tools",
+          allowed: isHRMD || canAccessTab("permission_matrix"),
+          onSelect: () => handleOpenWorkspaceTab("permission_matrix")
+        },
+        {
+          id: "system_maintenance_setting",
+          title: "Tab Maintenance Controller",
+          subtitle: "Tools & Security • Lock or restore system tabs",
+          keywords: "settings maintenance lockout outage tools",
+          allowed: isHRMD || canAccessTab("system_maintenance"),
+          onSelect: () => handleOpenWorkspaceTab("system_maintenance")
+        },
+        {
+          id: "api_health_setting",
+          title: "System Health & API Configuration",
+          subtitle: "Tools & Security • API endpoints & stream diagnostics",
+          keywords: "settings api health config endpoints tools",
+          allowed: isHRMD || canAccessTab("api_health"),
+          onSelect: () => handleOpenWorkspaceTab("api_health")
+        }
+      ];
+
+      settingsItems.forEach((s) => {
+        if (!s.allowed) return;
+        const hay = `${s.title} ${s.subtitle} ${s.keywords}`.toLowerCase();
+        if (hay.includes(q)) {
+          pushUnique({
+            key: `ws-setting:${s.id}`,
+            kind: "Setting",
+            title: s.title,
+            subtitle: s.subtitle,
+            badgeCls: "bg-amber-50 text-amber-800 border-amber-200",
+            onSelect: s.onSelect
+          });
+        }
+      });
+
+      // 3. Workspace Features (HRHUB_MODULE_CATALOG + IN_TAB_FEATURES_CONFIG)
+      HRHUB_MODULE_CATALOG.forEach((mod) => {
+        if (mod.routeType !== "workspace") return;
+        if (!canAccessTab(mod.targetId)) return;
+        const hay = `${mod.label} ${mod.category} ${mod.description} ${(mod.keywords || []).join(" ")}`.toLowerCase();
+        if (hay.includes(q)) {
+          pushUnique({
+            key: `ws-feat-cat:${mod.targetId}`,
+            kind: "Feature",
+            title: mod.label,
+            subtitle: mod.description,
+            badgeCls: "bg-sky-50 text-sky-700 border-sky-200",
+            onSelect: () => handleOpenWorkspaceTab(mod.targetId)
+          });
+        }
+      });
+
+      IN_TAB_FEATURES_CONFIG.forEach((feat) => {
+        if (feat.parentTab === "communication") return;
+        if (!canAccessTab(feat.parentTab)) return;
+        const hay = `${feat.label} ${feat.belongsToLabel} ${feat.description}`.toLowerCase();
+        if (hay.includes(q)) {
+          pushUnique({
+            key: `ws-feat:${feat.id}`,
+            kind: "Feature",
+            title: feat.label,
+            subtitle: feat.belongsToLabel || "Workspace Feature",
+            badgeCls: "bg-indigo-50 text-indigo-700 border-indigo-200",
+            onSelect: () => handleOpenWorkspaceTab(feat.parentTab)
+          });
+        }
+      });
+    } else {
+      // Communication Mode: Employees, Memos, Tabs & Features
+      // 1. Employees
+      (supabaseProfiles || []).forEach((prof) => {
+        const pEmail = (prof.email || "").toLowerCase().trim();
+        if (pEmail === "admin@hrhub.com") return;
+        const name = getProfileDisplayName(prof);
+        const empId = String(prof.employee_id || prof.employeeId || prof.metadata?.employee_id || "").trim();
+        const hay = `${name} ${pEmail} ${prof.role || ""} ${prof.company || ""} ${prof.branch || ""} ${empId}`.toLowerCase();
+        if (hay.includes(q)) {
+          pushUnique({
+            key: `comm-emp:${pEmail || prof.id}`,
+            kind: "Employee",
+            title: name,
+            subtitle: `${prof.role || "Team Member"} • ${prof.company || "SGC"}${empId ? ` • ID: ${empId}` : ""}`,
+            badgeCls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            profile: prof,
+            onSelect: () => {
+              if (canViewDirectory) {
+                handleSelectCommunicationTab("directory");
+              } else {
+                handleOpenDirectChat(prof);
+              }
+            }
+          });
+        }
+      });
+
+      // 2. Memos / Bulletin Posts
+      (posts || []).forEach((post) => {
+        const title = post.title || post.subject || "";
+        const content = post.content || post.body || "";
+        const author = post.author || post.authorName || "";
+        const category = post.category || "Memo";
+        const hay = `${title} ${content} ${author} ${category}`.toLowerCase();
+        if (hay.includes(q)) {
+          pushUnique({
+            key: `comm-memo:${post.id}`,
+            kind: "Memo",
+            title: title || content.slice(0, 60) || "Company Announcement",
+            subtitle: `${category}${author ? ` • By ${author}` : ""}`,
+            badgeCls: "bg-amber-50 text-amber-800 border-amber-200",
+            onSelect: () => handleSelectCommunicationTab("bulletin")
+          });
+        }
+      });
+
+      // 3. Communication Tabs & Features
+      const commTabs = [
+        { id: "bulletin", label: "Company Bulletin & Official Memos", allowed: canViewBulletin, keywords: "bulletin memo announcement feed news" },
+        { id: "directory", label: "Employee Directory", allowed: canViewDirectory, keywords: "directory employees staff profiles 201" },
+        { id: "attendance", label: "My Attendance & DTR", allowed: canViewAttendance, keywords: "attendance dtr clock in timecard" },
+        { id: "policies", label: "Company Policies & Handbooks", allowed: canViewPolicies, keywords: "policies handbook rules dole" },
+        { id: "hr_helpdesk", label: "HR Employee Helpdesk", allowed: canViewHrHelpdesk, keywords: "hr helpdesk inquiry certificate leave" },
+        { id: "it_helpdesk", label: "IT Support & Terminal Desk", allowed: canViewItHelpdesk, keywords: "it support terminal pos ticket" },
+        { id: "finance_desk", label: "Finance Desk & Reimbursements", allowed: canViewFinanceDesk, keywords: "finance desk payout reimbursement" },
+        { id: "knowledge_center", label: "Corporate Knowledge Center", allowed: canViewKnowledgeCenter, keywords: "knowledge faq manual onboarding" },
+        { id: "suggestion_box", label: "Anonymous Suggestion Box", allowed: canViewSuggestionBox, keywords: "suggestion feedback box" },
+        { id: "leaderboards", label: "Company Performance Leaderboards", allowed: canViewLeaderboards, keywords: "leaderboard ranking awards" },
+        { id: "polls_surveys", label: "Employee Feedback & Pulse Polls", allowed: canViewPollsSurveys, keywords: "polls surveys vote" }
+      ];
+
+      commTabs.forEach((ct) => {
+        if (!ct.allowed) return;
+        const hay = `${ct.label} ${ct.id} ${ct.keywords}`.toLowerCase();
+        if (hay.includes(q)) {
+          pushUnique({
+            key: `comm-tab:${ct.id}`,
+            kind: "Tab",
+            title: ct.label,
+            subtitle: "Communication Portal",
+            badgeCls: "bg-sky-50 text-sky-700 border-sky-200",
+            onSelect: () => handleSelectCommunicationTab(ct.id)
+          });
+        }
+      });
+
+      IN_TAB_FEATURES_CONFIG.forEach((feat) => {
+        if (feat.parentTab !== "communication") return;
+        if (!isUserFeatureAllowed(currentUserObj, feat.id, matrixData)) return;
+        const hay = `${feat.label} ${feat.description}`.toLowerCase();
+        if (hay.includes(q)) {
+          const targetCommTab = feat.id.includes("directory")
+            ? "directory"
+            : feat.id.includes("attendance")
+              ? "attendance"
+              : feat.id.includes("policies")
+                ? "policies"
+                : feat.id.includes("hr_helpdesk")
+                  ? "hr_helpdesk"
+                  : feat.id.includes("it_helpdesk")
+                    ? "it_helpdesk"
+                    : feat.id.includes("finance")
+                      ? "finance_desk"
+                      : feat.id.includes("knowledge")
+                        ? "knowledge_center"
+                        : feat.id.includes("suggestion")
+                          ? "suggestion_box"
+                          : feat.id.includes("leaderboard")
+                            ? "leaderboards"
+                            : feat.id.includes("polls")
+                              ? "polls_surveys"
+                              : "bulletin";
+          pushUnique({
+            key: `comm-feat:${feat.id}`,
+            kind: "Feature",
+            title: feat.label,
+            subtitle: "Communication Feature",
+            badgeCls: "bg-indigo-50 text-indigo-700 border-indigo-200",
+            onSelect: () => handleSelectCommunicationTab(targetCommTab)
+          });
+        }
+      });
+
+      if ("profile settings account password photo".includes(q)) {
+        pushUnique({
+          key: "comm-setting:profile",
+          kind: "Setting",
+          title: "My Profile & Account Settings",
+          subtitle: "Update profile picture, cover, and account settings",
+          badgeCls: "bg-amber-50 text-amber-800 border-amber-200",
+          onSelect: () => setProfileModalOpen(true)
+        });
+      }
+    }
+
+    return results.slice(0, 12);
+  }, [
+    globalSearchQuery,
+    isCommunicationView,
+    canAccessTab,
+    canUseAiBuddy,
+    isHRMD,
+    supabaseProfiles,
+    posts,
+    canViewDirectory,
+    canViewBulletin,
+    canViewAttendance,
+    canViewPolicies,
+    canViewHrHelpdesk,
+    canViewItHelpdesk,
+    canViewFinanceDesk,
+    canViewKnowledgeCenter,
+    canViewSuggestionBox,
+    canViewLeaderboards,
+    canViewPollsSurveys,
+    currentUserObj,
+    matrixData
+  ]);
+
   return (
     <div className={`min-h-screen ${pageTheme} text-slate-800 font-sans selection:bg-emerald-500 selection:text-white transition-colors duration-300`}>
       <header className="bg-[#0d1b2a] text-white sticky top-0 z-40 shadow-md border-b border-slate-800 px-3 sm:px-4 py-2">
@@ -2275,13 +2560,102 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
               <span className="text-xl font-extrabold text-white tracking-tight hidden sm:inline">HR<span className="text-emerald-400">Hub</span></span>
             </div>
 
-            <div className="relative w-full min-w-[100px]">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div ref={globalSearchRef} className="relative w-full min-w-[100px]">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               <input
                 type="text"
-                placeholder="Search employees, memos..."
-                className="w-full pl-9 pr-3 py-1.5 sm:py-2 bg-[#1f2d3d] border border-slate-700 rounded-full text-[11px] text-slate-200 placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition"
+                value={globalSearchQuery}
+                onChange={(e) => {
+                  setGlobalSearchQuery(e.target.value);
+                  setIsGlobalSearchOpen(true);
+                }}
+                onFocus={() => setIsGlobalSearchOpen(true)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setIsGlobalSearchOpen(false);
+                  } else if (e.key === "Enter" && globalSearchResults.length > 0) {
+                    e.preventDefault();
+                    globalSearchResults[0].onSelect();
+                    setIsGlobalSearchOpen(false);
+                    setGlobalSearchQuery("");
+                  }
+                }}
+                placeholder={
+                  isCommunicationView
+                    ? "Search employees, memos, tabs, or features..."
+                    : "Search workspace tabs, settings, or features..."
+                }
+                className="w-full pl-9 pr-8 py-1.5 sm:py-2 bg-[#1f2d3d] border border-slate-700 rounded-full text-[11px] text-slate-200 placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition"
               />
+              {globalSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGlobalSearchQuery("");
+                    setIsGlobalSearchOpen(false);
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5 rounded-full cursor-pointer"
+                  title="Clear search"
+                >
+                  <X size={13} />
+                </button>
+              )}
+
+              {isGlobalSearchOpen && globalSearchQuery.trim() && (
+                <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden z-50 text-slate-900 max-h-96 overflow-y-auto">
+                  {globalSearchResults.length > 0 ? (
+                    <div className="divide-y divide-slate-100 py-1">
+                      {globalSearchResults.map((res) => (
+                        <div
+                          key={res.key}
+                          className="px-3.5 py-2.5 hover:bg-emerald-50/70 transition flex items-center justify-between gap-2.5 cursor-pointer"
+                          onClick={() => {
+                            res.onSelect();
+                            setIsGlobalSearchOpen(false);
+                            setGlobalSearchQuery("");
+                          }}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className={`px-1.5 py-0.5 rounded-md text-[9.5px] font-black uppercase border shrink-0 ${res.badgeCls}`}>
+                                {res.kind}
+                              </span>
+                              <p className="text-xs font-bold text-slate-900 truncate">
+                                {res.title}
+                              </p>
+                            </div>
+                            {res.subtitle && (
+                              <p className="text-[10.5px] text-slate-500 truncate mt-0.5">
+                                {res.subtitle}
+                              </p>
+                            )}
+                          </div>
+
+                          {res.profile && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenDirectChat(res.profile);
+                                setIsGlobalSearchOpen(false);
+                                setGlobalSearchQuery("");
+                              }}
+                              className="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0 cursor-pointer"
+                              title="Message Employee"
+                            >
+                              Chat
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-5 text-center text-xs text-slate-400">
+                      No matching {isCommunicationView ? "employees, memos, tabs, or features" : "tabs, settings, or features"} found for &quot;{globalSearchQuery}&quot;.
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
