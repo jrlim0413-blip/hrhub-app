@@ -583,14 +583,19 @@ export function saveSystemNotifications(notifs) {
     console.debug("Notifications save error:", e);
   }
 
-  supabase
-    .from("user_settings")
-    .upsert({
-      user_id: SUPABASE_SETTINGS_NOTIFICATIONS_KEY,
-      settings_json: { notifications: notifs },
-      updated_at: new Date().toISOString()
-    }, { onConflict: "user_id" })
-    .catch(() => {});
+  (async () => {
+    try {
+      await supabase
+        .from("user_settings")
+        .upsert({
+          user_id: SUPABASE_SETTINGS_NOTIFICATIONS_KEY,
+          settings_json: { notifications: notifs },
+          updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+    } catch (err) {
+      console.debug("Supabase notifications sync error:", err);
+    }
+  })();
 
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("hrhub_notifications_changed", { detail: notifs }));
