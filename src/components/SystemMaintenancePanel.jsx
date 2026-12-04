@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import {
   Wrench,
   ShieldAlert,
@@ -533,9 +534,15 @@ export default function SystemMaintenancePanel({
       )}
 
       {/* Activate Maintenance Prompt Modal */}
-      {pendingToggleModule && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden space-y-4 p-6 animate-in zoom-in-95 duration-150">
+      {pendingToggleModule && typeof document !== "undefined" && createPortal(
+        <div
+          className="fixed inset-0 z-[9999] flex items-start justify-center pt-10 sm:pt-16 p-4 bg-slate-950/65 overflow-y-auto"
+          onClick={() => setPendingToggleModule(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden space-y-4 p-6"
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200">
@@ -595,7 +602,8 @@ export default function SystemMaintenancePanel({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

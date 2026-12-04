@@ -1,4 +1,5 @@
 import React from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, ArrowRight, Clock, ShieldAlert, Wrench, X } from "lucide-react";
 
 export default function MaintenanceStartedModal({
@@ -8,7 +9,7 @@ export default function MaintenanceStartedModal({
   moduleTitle,
   maintenanceInfo
 }) {
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const formattedStarted = maintenanceInfo?.startedAt
     ? new Date(maintenanceInfo.startedAt).toLocaleString(undefined, {
@@ -17,13 +18,13 @@ export default function MaintenanceStartedModal({
       })
     : "Just now";
 
-  return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-start justify-center pt-10 sm:pt-16 p-4 bg-slate-950/65 overflow-y-auto">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="maintenance-started-title"
-        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-amber-300/50 bg-white shadow-2xl animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-amber-300/50 bg-white shadow-2xl"
       >
         <div className="relative overflow-hidden bg-gradient-to-br from-amber-500 via-amber-600 to-slate-900 px-6 py-5 text-center text-white">
           <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/10 blur-xl" />
@@ -96,6 +97,7 @@ export default function MaintenanceStartedModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

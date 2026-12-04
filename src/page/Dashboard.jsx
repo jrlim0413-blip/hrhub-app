@@ -906,7 +906,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const handleOpenWorkspaceTab = (tabId) => {
     const targetId = tabId === "betting_ratio" ? "revenue_trends" : tabId;
     if (!targetId || !WORKSPACE_TAB_DEFS[targetId]) return;
-    if (targetId !== "system_maintenance" && isTabUnderMaintenance(targetId) && !isHRMD && !isHoAdminDefault) {
+    if (targetId !== "system_maintenance" && isTabUnderMaintenance(targetId) && !isHRMD) {
       setActiveView("workspace");
       setWorkspaceTab(targetId);
       setActiveMaintenanceModalTab(targetId);
@@ -949,7 +949,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const [communicationTab, setCommunicationTab] = useState("bulletin");
 
   const handleSelectCommunicationTab = (tabId) => {
-    if (isTabUnderMaintenance(tabId) && !isHRMD && !isHoAdminDefault) {
+    if (isTabUnderMaintenance(tabId) && !isHRMD) {
       setCommunicationTab(tabId);
       setActiveMaintenanceModalTab(tabId);
       return;
@@ -1217,7 +1217,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   const isHoAdminDefault = isHeadOfficeHrAdminUser(currentUserObj, isHRMD);
 
   useEffect(() => {
-    if (isHRMD || isHoAdminDefault) return;
+    if (isHRMD) return;
 
     const currentActiveTab = activeView === "communication"
       ? communicationTab
@@ -1245,12 +1245,12 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
     } catch { }
 
     setActiveMaintenanceModalTab(targetTab);
-  }, [activeView, communicationTab, workspaceTab, maintenanceRegistry, isHRMD, isHoAdminDefault]);
+  }, [activeView, communicationTab, workspaceTab, maintenanceRegistry, isHRMD]);
 
   const canAccessTab = useCallback(
     (tabId) => {
       if (!tabId) return true;
-      if (tabId !== "system_maintenance" && isTabUnderMaintenance(tabId) && !isHRMD && !isHoAdminDefault) {
+      if (tabId !== "system_maintenance" && isTabUnderMaintenance(tabId) && !isHRMD) {
         return false;
       }
       if (tabId === "system_maintenance" || tabId === "permission_matrix" || tabId === "api_health") {
@@ -1259,7 +1259,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
       }
       return isUserTabAllowed(currentUserObj, tabId, matrixData);
     },
-    [currentUserObj, matrixData, isHRMD, isHoAdminDefault, maintenanceRegistry]
+    [currentUserObj, matrixData, isHRMD, maintenanceRegistry]
   );
   const myAccountOverrideMap = useMemo(() => {
     const overrides = matrixData?.accountOverrides;
@@ -1351,7 +1351,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
   useEffect(() => {
     setOpenTabs((prev) => {
       const filtered = prev.filter((id) => {
-        if (isTabUnderMaintenance(id) && !isHRMD && !isHoAdminDefault) return true;
+        if (isTabUnderMaintenance(id) && !isHRMD) return true;
         return canAccessTab(id);
       });
       return filtered.length !== prev.length ? filtered : prev;
@@ -1360,14 +1360,14 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
       workspaceTab &&
       workspaceTab !== "home" &&
       !canAccessTab(workspaceTab) &&
-      !(isTabUnderMaintenance(workspaceTab) && !isHRMD && !isHoAdminDefault)
+      !(isTabUnderMaintenance(workspaceTab) && !isHRMD)
     ) {
       const firstAllowedTab = Object.keys(WORKSPACE_TAB_DEFS).find(
         (id) => id !== "home" && canAccessTab(id)
       );
       setWorkspaceTab(canAccessTab("home") ? "home" : (firstAllowedTab || null));
     }
-  }, [canAccessTab, workspaceTab, maintenanceRegistry, isHRMD, isHoAdminDefault]);
+  }, [canAccessTab, workspaceTab, maintenanceRegistry, isHRMD]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -2796,7 +2796,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
               </div>
 
               <div key={communicationTab} className="animate-tab-fade-in space-y-6">
-                {isTabUnderMaintenance(communicationTab) && (!isHRMD && !isHoAdminDefault) ? (
+                {isTabUnderMaintenance(communicationTab) && !isHRMD ? (
                   <TabMaintenanceLockoutView
                     tabId={communicationTab}
                     moduleTitle={getModuleMeta(communicationTab)?.title}
@@ -2806,11 +2806,11 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                       setWorkspaceTab("home");
                     }}
                     onNavigateComm={() => handleSelectCommunicationTab("bulletin")}
-                    isHRMD={isHRMD || isHoAdminDefault}
+                    isHRMD={isHRMD}
                   />
                 ) : (
                   <>
-                    {isTabUnderMaintenance(communicationTab) && (isHRMD || isHoAdminDefault) && (
+                    {isTabUnderMaintenance(communicationTab) && isHRMD && (
                       <div className="w-full p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <AlertTriangle size={15} className="text-amber-600 shrink-0" />
@@ -3054,7 +3054,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                           className={isActive ? tabDef.activeIconClass : tabDef.inactiveIconClass}
                         />
                         <span>{tabDef.label}</span>
-                        {isTabUnderMaintenance(tabId) && !isHRMD && !isHoAdminDefault && (
+                        {isTabUnderMaintenance(tabId) && !isHRMD && (
                           <span className="rounded px-1 py-0.5 text-[8px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-300">
                             Maint
                           </span>
@@ -3150,7 +3150,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                 </div>
               )}
 
-              {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && (!isHRMD && !isHoAdminDefault) ? (
+              {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && !isHRMD ? (
                 <TabMaintenanceLockoutView
                   tabId={workspaceTab}
                   moduleTitle={getModuleMeta(workspaceTab)?.title}
@@ -3160,7 +3160,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                     setActiveView("communication");
                     handleSelectCommunicationTab("bulletin");
                   }}
-                  isHRMD={isHRMD || isHoAdminDefault}
+                  isHRMD={isHRMD}
                   onOpenController={() => handleOpenWorkspaceTab("system_maintenance")}
                 />
               ) : workspaceTab && workspaceTab !== "home" && !canAccessTab(workspaceTab) ? (
@@ -3184,7 +3184,7 @@ export default function Dashboard({ onLogout, currentUser, onNavigate }) {
                 </div>
               ) : (
                 <>
-                  {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && (isHRMD || isHoAdminDefault) && (
+                  {workspaceTab && workspaceTab !== "home" && isTabUnderMaintenance(workspaceTab) && isHRMD && (
                     <div className="w-full mb-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in">
                       <div className="flex items-center gap-2">
                         <AlertTriangle size={15} className="text-amber-600 shrink-0" />

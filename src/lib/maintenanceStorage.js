@@ -242,6 +242,26 @@ const normalizeRegistry = (registry) => {
   return normalized;
 };
 
+const getRegistryTimestampMs = (reg) => {
+  if (!reg?.syncUpdatedAt) return 0;
+  const ms = new Date(reg.syncUpdatedAt).getTime();
+  return Number.isFinite(ms) ? ms : 0;
+};
+
+let broadcastChannelInstance = null;
+function getMaintenanceBroadcastChannel() {
+  if (broadcastChannelInstance) return broadcastChannelInstance;
+  try {
+    broadcastChannelInstance = supabase.channel("hrhub-maintenance-broadcast", {
+      config: { broadcast: { self: false } }
+    });
+    broadcastChannelInstance.subscribe();
+  } catch (err) {
+    console.debug("Maintenance broadcast channel init error:", err);
+  }
+  return broadcastChannelInstance;
+}
+
 export function getMaintenanceRegistry() {
   if (inMemoryRegistry) return inMemoryRegistry;
   try {
@@ -262,9 +282,12 @@ export function getMaintenanceRegistry() {
 }
 
 export function saveMaintenanceRegistry(registry) {
+  const nowIso = new Date().toISOString();
   inMemoryRegistry = normalizeRegistry({
     ...registry,
-    syncUpdatedAt: new Date().toISOString()
+    maintenance: { ...(registry?.maintenance || {}) },
+    recentlyRestored: { ...(registry?.recentlyRestored || {}) },
+    syncUpdatedAt: nowIso
   });
   try {
     localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(inMemoryRegistry));
@@ -272,31 +295,70 @@ export function saveMaintenanceRegistry(registry) {
     console.debug("LocalStorage error:", e);
   }
 
-  // Cloud sync to Supabase user_settings
-  supabase
-    .from("user_settings")
-    .upsert({
-      user_id: SUPABASE_SETTINGS_MAINTENANCE_KEY,
-      settings_json: inMemoryRegistry,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "user_id" })
-    .catch((err) => console.debug("Supabase maintenance sync error:", err));
-
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: inMemoryRegistry }));
   }
+
+  // Broadcast immediately to all active clients in real-time
+  try {
+    const ch = getMaintenanceBroadcastChannel();
+    if (ch) {
+      ch.send({
+        type: "broadcast",
+        event: "maintenance_update",
+        payload: inMemoryRegistry
+      });
+    }
+  } catch (err) {
+    console.debug("Maintenance broadcast send error:", err);
+  }
+
+  // Cloud sync to Supabase user_settings
+  (async () => {
+    try {
+      const { error } = await supabase
+        .from("user_settings")
+        .upsert({
+          user_id: SUPABASE_SETTINGS_MAINTENANCE_KEY,
+          settings_json: inMemoryRegistry,
+          updated_at: nowIso
+        }, { onConflict: "user_id" });
+      if (error) {
+        console.warn("Supabase maintenance upsert warning:", error.message);
+      }
+    } catch (err) {
+      console.debug("Supabase maintenance sync error:", err);
+    }
+  })();
 }
 
 export function subscribeToMaintenanceLive(onChange) {
   if (typeof onChange !== "function") return () => {};
   let realtimeChannel = null;
+  let broadcastListenerChannel = null;
+
+  const applyIncomingRegistry = (nextRegistry) => {
+    if (!nextRegistry) return;
+    const incomingMs = getRegistryTimestampMs(nextRegistry);
+    const localMs = getRegistryTimestampMs(inMemoryRegistry);
+    if (localMs > 0 && incomingMs > 0 && incomingMs < localMs) {
+      return;
+    }
+    inMemoryRegistry = nextRegistry;
+    try {
+      localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(nextRegistry));
+    } catch {}
+    onChange(nextRegistry);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: nextRegistry }));
+    }
+  };
 
   const handleStorage = (event) => {
     if (event.key !== MAINTENANCE_STORAGE_KEY || !event.newValue) return;
     try {
       const nextRegistry = normalizeRegistry(JSON.parse(event.newValue));
-      inMemoryRegistry = nextRegistry;
-      onChange(nextRegistry);
+      applyIncomingRegistry(nextRegistry);
     } catch (err) {
       console.debug("Maintenance storage event error:", err);
     }
@@ -330,19 +392,35 @@ export function subscribeToMaintenanceLive(onChange) {
             ...(payload.new.settings_json || {}),
             syncUpdatedAt: payload.new.settings_json?.syncUpdatedAt || payload.new.updated_at || new Date().toISOString()
           });
-          inMemoryRegistry = nextRegistry;
-          try {
-            localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(nextRegistry));
-          } catch {}
-          onChange(nextRegistry);
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(new CustomEvent("hrhub_maintenance_changed", { detail: nextRegistry }));
-          }
+          applyIncomingRegistry(nextRegistry);
         }
       )
       .subscribe();
   } catch (err) {
     console.debug("Maintenance realtime subscription unavailable:", err);
+  }
+
+  try {
+    broadcastListenerChannel = supabase
+      .channel("hrhub-maintenance-broadcast-rx")
+      .on("broadcast", { event: "maintenance_update" }, ({ payload }) => {
+        if (!payload) return;
+        const nextRegistry = normalizeRegistry(payload);
+        applyIncomingRegistry(nextRegistry);
+      })
+      .subscribe();
+
+    // Also attach listener to shared broadcast channel
+    const sharedCh = getMaintenanceBroadcastChannel();
+    if (sharedCh) {
+      sharedCh.on("broadcast", { event: "maintenance_update" }, ({ payload }) => {
+        if (!payload) return;
+        const nextRegistry = normalizeRegistry(payload);
+        applyIncomingRegistry(nextRegistry);
+      });
+    }
+  } catch (err) {
+    console.debug("Maintenance broadcast listener unavailable:", err);
   }
 
   return () => {
@@ -351,7 +429,8 @@ export function subscribeToMaintenanceLive(onChange) {
     document.removeEventListener("visibilitychange", handleVisibility);
     window.clearInterval(pollingInterval);
     if (realtimeChannel) supabase.removeChannel(realtimeChannel);
-  }
+    if (broadcastListenerChannel) supabase.removeChannel(broadcastListenerChannel);
+  };
 }
 
 export async function fetchMaintenanceFromCloud() {
@@ -367,6 +446,12 @@ export async function fetchMaintenanceFromCloud() {
         ...data.settings_json,
         syncUpdatedAt: data.settings_json.syncUpdatedAt || data.updated_at || null
       });
+      const localCurrent = getMaintenanceRegistry();
+      const cloudMs = getRegistryTimestampMs(cloudRegistry);
+      const localMs = getRegistryTimestampMs(localCurrent);
+      if (localMs > 0 && cloudMs > 0 && cloudMs < localMs) {
+        return localCurrent;
+      }
       const resolvedRegistry = cloudRegistry;
       inMemoryRegistry = resolvedRegistry;
       try {
@@ -416,9 +501,12 @@ export function getTabRestoredInfo(tabId) {
 
 export function toggleTabMaintenance(tabId, isUnderMaintenance, { reason = "", toggledBy = "HR Administrator" } = {}) {
   if (!tabId) return;
-  const reg = { ...getMaintenanceRegistry() };
-  if (!reg.maintenance) reg.maintenance = {};
-  if (!reg.recentlyRestored) reg.recentlyRestored = {};
+  const current = getMaintenanceRegistry();
+  const reg = {
+    ...current,
+    maintenance: { ...(current.maintenance || {}) },
+    recentlyRestored: { ...(current.recentlyRestored || {}) }
+  };
 
   const modMeta = getModuleMeta(tabId);
   const title = modMeta ? modMeta.title : tabId;
