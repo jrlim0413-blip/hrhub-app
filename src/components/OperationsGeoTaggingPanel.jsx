@@ -5074,10 +5074,10 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                     )}
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-400/40 flex items-center justify-center shrink-0">
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                        <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-400/40 flex items-center justify-center shrink-0 mt-0.5">
                           <Store size={17} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -5086,7 +5086,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                               Booth {focusedBooth.booth.name || "001"}
                             </span>
                             {focusedBooth.agentName && (
-                              <span className="text-[10.5px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full truncate max-w-[200px]">
+                              <span className="text-[10.5px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full truncate max-w-[240px]">
                                 {focusedBooth.agentName}
                               </span>
                             )}
@@ -5112,58 +5112,58 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-                        <button
-                          type="button"
-                          disabled={isCalculatingNavRoute}
-                          onClick={() => handleRouteFromMyLocation(focusedBooth.booth, focusedBooth.agentName)}
-                          className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5 shadow-lg shadow-blue-900/40 disabled:opacity-60"
-                        >
-                          {isCalculatingNavRoute ? (
-                            <RefreshCw size={14} className="animate-spin" />
-                          ) : (
-                            <Navigation size={14} />
-                          )}
-                          <span>{isCalculatingNavRoute ? "Getting GPS & Route..." : "Route From My Location"}</span>
-                        </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFocusedBooth(null);
+                          setNavErrorNotice("");
+                          setIsPickingNavOrigin(false);
+                        }}
+                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 transition cursor-pointer shrink-0"
+                        title="Dismiss"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setNavErrorNotice("");
-                            setIsPickingNavOrigin(true);
-                          }}
-                          className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition cursor-pointer flex items-center gap-1"
-                          title="Click anywhere on the map to set custom starting coordinates"
-                        >
-                          <Crosshair size={13} className="text-sky-400" />
-                          <span>Pick Start</span>
-                        </button>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <button
+                        type="button"
+                        disabled={isCalculatingNavRoute}
+                        onClick={() => handleRouteFromMyLocation(focusedBooth.booth, focusedBooth.agentName)}
+                        className="flex-1 min-w-[170px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 shadow-lg shadow-blue-900/40 disabled:opacity-60"
+                      >
+                        {isCalculatingNavRoute ? (
+                          <RefreshCw size={14} className="animate-spin" />
+                        ) : (
+                          <Navigation size={14} />
+                        )}
+                        <span>{isCalculatingNavRoute ? "Getting GPS & Route..." : "Route From My Location"}</span>
+                      </button>
 
-                        <a
-                          href={`https://waze.com/ul?ll=${focusedBooth.booth.coords[0]},${focusedBooth.booth.coords[1]}&navigate=yes`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-2.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 text-[11px] font-bold transition flex items-center gap-1"
-                          title="Navigate directly in Waze app"
-                        >
-                          <span>Waze</span>
-                          <ExternalLink size={11} />
-                        </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNavErrorNotice("");
+                          setIsPickingNavOrigin(true);
+                        }}
+                        className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition cursor-pointer flex items-center gap-1 shrink-0"
+                        title="Click anywhere on the map to set custom starting coordinates"
+                      >
+                        <Crosshair size={13} className="text-sky-400" />
+                        <span>Pick Start</span>
+                      </button>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFocusedBooth(null);
-                            setNavErrorNotice("");
-                            setIsPickingNavOrigin(false);
-                          }}
-                          className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 transition cursor-pointer"
-                          title="Dismiss"
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
+                      <a
+                        href={`https://waze.com/ul?ll=${focusedBooth.booth.coords[0]},${focusedBooth.booth.coords[1]}&navigate=yes`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 text-[11px] font-bold transition flex items-center gap-1 shrink-0"
+                        title="Navigate directly in Waze app"
+                      >
+                        <span>Waze</span>
+                        <ExternalLink size={11} />
+                      </a>
                     </div>
 
                     {navErrorNotice && (
@@ -5326,7 +5326,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
 
             {!isNavFocusMode && (
               <div className="absolute top-3 left-3 right-3 md:left-4 md:right-4 z-20 pointer-events-auto space-y-2">
-                {(isMobileViewport && !isTopHudExpanded) ? (
+                {!isTopHudExpanded ? (
                   <div className="inline-flex items-center gap-1.5 bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl p-1.5 max-w-full overflow-x-auto scrollbar-none">
                     <button
                       type="button"
@@ -5746,7 +5746,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
             )}
 
             {!isNavFocusMode && (!isMobileViewport || !focusedBooth?.booth) && (
-              (isMobileViewport && !isBottomInspectorExpanded) ? (
+              !isBottomInspectorExpanded ? (
                 <button
                   type="button"
                   onClick={() => setIsBottomInspectorExpanded(true)}
