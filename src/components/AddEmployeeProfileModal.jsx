@@ -73,6 +73,7 @@ const COVER_PRESETS = [
 ];
 
 const REQUIREMENT_CATEGORIES = [
+  "Company Employee ID (Front & Back)",
   "Government Valid ID (UMID / Passport / PhilSys)",
   "NBI / Police Clearance",
   "Resume / Bio-Data / Application Form",
@@ -154,6 +155,15 @@ export default function AddEmployeeProfileModal({
 
   const [requirementsFiles, setRequirementsFiles] = useState([]);
   const [selectedReqCategory, setSelectedReqCategory] = useState(REQUIREMENT_CATEGORIES[0]);
+  const [previewDocModal, setPreviewDocModal] = useState(null);
+
+  const isImageDoc = (doc) =>
+    Boolean(
+      doc?.url &&
+        (doc?.type?.startsWith("image/") ||
+          doc?.url?.startsWith("data:image/") ||
+          /\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?|$)/i.test(doc?.name || doc?.url || ""))
+    );
 
   const avatarInputRef = useRef(null);
   const coverInputRef = useRef(null);
@@ -1260,59 +1270,93 @@ export default function AddEmployeeProfileModal({
                 </div>
 
                 {requirementsFiles.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {requirementsFiles.map((f) => (
-                      <div
-                        key={f.id}
-                        className="p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 hover:shadow-xs transition flex items-start justify-between gap-2"
-                      >
-                        <div className="flex items-start gap-2.5 min-w-0">
-                          <span className="p-2 rounded-lg bg-emerald-50 text-emerald-600 shrink-0">
-                            <FileText size={16} />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-800 truncate" title={f.name}>
-                              {f.name}
-                            </p>
-                            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                              <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-600 truncate max-w-[150px]">
-                                {f.category}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {requirementsFiles.map((f) => {
+                      const isImg = isImageDoc(f);
+                      return (
+                        <div
+                          key={f.id}
+                          className="p-3 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:shadow-sm transition flex flex-col gap-2.5"
+                        >
+                          {isImg && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewDocModal(f)}
+                              className="relative w-full h-56 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden group cursor-pointer flex items-center justify-center"
+                              title="Click to view full-size ID / image"
+                            >
+                              <img
+                                src={f.url}
+                                alt={f.name}
+                                className="w-full h-full object-contain p-1.5 transition-transform duration-200 group-hover:scale-[1.02]"
+                              />
+                              <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-slate-900/80 text-white text-[10px] font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+                                <Eye size={11} />
+                                <span>Zoom</span>
                               </span>
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                                <Cloud size={9} />
-                                <span>Bucket</span>
+                            </button>
+                          )}
+
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <span className="p-2 rounded-lg bg-emerald-50 text-emerald-600 shrink-0">
+                                <FileText size={16} />
                               </span>
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-slate-800 truncate" title={f.name}>
+                                  {f.name}
+                                </p>
+                                <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                  <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-600 truncate max-w-[170px]">
+                                    {f.category}
+                                  </span>
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                    <Cloud size={9} />
+                                    <span>{f.is_cloud_stored ? "Bucket" : "Saved"}</span>
+                                  </span>
+                                </div>
+                                <p className="text-[10px] text-slate-400 mt-0.5">
+                                  {(f.size / 1024).toFixed(1)} KB • {f.uploadedAt}
+                                </p>
+                              </div>
                             </div>
-                            <p className="text-[10px] text-slate-400 mt-0.5">
-                              {(f.size / 1024).toFixed(1)} KB • {f.uploadedAt}
-                            </p>
+
+                            <div className="flex items-center gap-1 shrink-0">
+                              {isImg && (
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewDocModal(f)}
+                                  className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
+                                  title="View full-size image"
+                                >
+                                  <Eye size={14} />
+                                </button>
+                              )}
+                              {f.url && (
+                                <a
+                                  href={f.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  download={f.name}
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
+                                  title="Download or open in new tab"
+                                >
+                                  <ExternalLink size={13} />
+                                </a>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveRequirementFile(f)}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                title="Remove file"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
                           </div>
                         </div>
-
-                        <div className="flex items-center gap-1 shrink-0">
-                          {f.url && (
-                            <a
-                              href={f.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              download={f.name}
-                              className="p-1 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
-                              title="Download or preview document"
-                            >
-                              <ExternalLink size={13} />
-                            </a>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveRequirementFile(f)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                            title="Remove file"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="p-8 rounded-2xl border-2 border-dashed border-slate-200 text-center space-y-1.5 text-slate-400">
@@ -1507,6 +1551,54 @@ export default function AddEmployeeProfileModal({
                 >
                   + Add Another
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {previewDocModal && (
+          <div
+            className="fixed inset-0 z-[120] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+            onClick={() => setPreviewDocModal(null)}
+          >
+            <div
+              className="relative max-w-3xl w-full bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+                <div className="min-w-0">
+                  <p className="text-sm font-black text-slate-900 truncate">{previewDocModal.name}</p>
+                  <p className="text-[11px] font-semibold text-emerald-700">{previewDocModal.category}</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {previewDocModal.url && (
+                    <a
+                      href={previewDocModal.url}
+                      download={previewDocModal.name}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition"
+                    >
+                      <Download size={13} />
+                      <span>Download</span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDocModal(null)}
+                    className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer transition"
+                    title="Close preview"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+              <div className="p-4 bg-slate-100 flex-1 overflow-auto flex items-center justify-center">
+                <img
+                  src={previewDocModal.url}
+                  alt={previewDocModal.name}
+                  className="max-w-full max-h-[72vh] object-contain rounded-lg shadow-md bg-white"
+                />
               </div>
             </div>
           </div>
