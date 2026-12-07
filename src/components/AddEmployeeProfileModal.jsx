@@ -1485,12 +1485,18 @@ export default function AddEmployeeProfileModal({
                     </button>
                   </div>
 
-                  {/* 3D Flippable ID Card Container */}
+                  {/* 3D Flippable ID Card Container (Exact 75 x 105mm) */}
                   <div
-                    className="relative w-full h-[340px] cursor-pointer select-none"
-                    style={{ perspective: "1200px" }}
+                    className="relative mx-auto cursor-pointer select-none"
+                    style={{
+                      width: "75mm",
+                      maxWidth: "100%",
+                      height: "105mm",
+                      aspectRatio: "75 / 105",
+                      perspective: "1200px"
+                    }}
                     onClick={() => setIsIdFlipped((prev) => !prev)}
-                    title="Click ID card to flip Front / Back"
+                    title="Click ID card to flip Front / Back (75 × 105 mm)"
                   >
                     <div
                       className="relative w-full h-full transition-transform duration-500"
@@ -1501,7 +1507,7 @@ export default function AddEmployeeProfileModal({
                     >
                       {/* FRONT FACE */}
                       <div
-                        className="absolute inset-0 rounded-2xl bg-white/95 border-2 border-emerald-400/50 shadow-2xl overflow-hidden flex flex-col items-center justify-center p-2"
+                        className="absolute inset-0 rounded-2xl bg-white/95 border-2 border-emerald-400/50 shadow-2xl overflow-hidden flex flex-col items-center justify-center p-1"
                         style={{ backfaceVisibility: "hidden" }}
                       >
                         {companyIdFrontDoc?.url ? (
@@ -1512,7 +1518,7 @@ export default function AddEmployeeProfileModal({
                               className="w-full h-full object-contain rounded-xl"
                             />
                             <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold">
-                              FRONT • Click to Flip
+                              FRONT • 75×105mm • Click to Flip
                             </span>
                           </>
                         ) : (
@@ -1539,7 +1545,7 @@ export default function AddEmployeeProfileModal({
 
                       {/* BACK FACE */}
                       <div
-                        className="absolute inset-0 rounded-2xl bg-white/95 border-2 border-amber-400/50 shadow-2xl overflow-hidden flex flex-col items-center justify-center p-2"
+                        className="absolute inset-0 rounded-2xl bg-white/95 border-2 border-amber-400/50 shadow-2xl overflow-hidden flex flex-col items-center justify-center p-1"
                         style={{
                           backfaceVisibility: "hidden",
                           transform: "rotateY(180deg)"
@@ -1553,7 +1559,7 @@ export default function AddEmployeeProfileModal({
                               className="w-full h-full object-contain rounded-xl"
                             />
                             <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold">
-                              BACK • Click to Flip
+                              BACK • 75×105mm • Click to Flip
                             </span>
                           </>
                         ) : (
