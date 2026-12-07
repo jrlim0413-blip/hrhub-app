@@ -1474,15 +1474,10 @@ export default function AddEmployeeProfileModal({
                       </h3>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setIsIdFlipped((prev) => !prev)}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] transition cursor-pointer flex items-center gap-1.5 shadow-lg shrink-0"
-                      title="Flip between Front and Back of ID"
-                    >
-                      <RefreshCw size={12} className={`transition-transform duration-300 ${isIdFlipped ? "rotate-180" : ""}`} />
-                      <span>{isIdFlipped ? "Show Front" : "Flip to Back"}</span>
-                    </button>
+                    <span className="text-[10px] font-semibold text-emerald-200/80 flex items-center gap-1 shrink-0">
+                      <RefreshCw size={10} />
+                      <span>Click to flip</span>
+                    </span>
                   </div>
 
                   {/* 3D Flippable ID Card Container (Exact 75 x 105mm) */}
@@ -1587,14 +1582,14 @@ export default function AddEmployeeProfileModal({
                   </div>
 
                   {/* Quick ID Action Controls */}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="flex items-center justify-center gap-1.5">
                     <button
                       type="button"
                       disabled={uploadProgress?.isUploading}
                       onClick={() => idFrontInputRef.current?.click()}
-                      className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+                      className="py-1 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1"
                     >
-                      <Upload size={12} className="text-emerald-300" />
+                      <Upload size={11} className="text-emerald-300" />
                       <span>{companyIdFrontDoc ? "Replace Front" : "Upload Front"}</span>
                     </button>
 
@@ -1602,9 +1597,9 @@ export default function AddEmployeeProfileModal({
                       type="button"
                       disabled={uploadProgress?.isUploading}
                       onClick={() => idBackInputRef.current?.click()}
-                      className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+                      className="py-1 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1"
                     >
-                      <Upload size={12} className="text-amber-300" />
+                      <Upload size={11} className="text-amber-300" />
                       <span>{companyIdBackDoc ? "Replace Back" : "Upload Back"}</span>
                     </button>
                   </div>
