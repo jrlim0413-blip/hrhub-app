@@ -5677,7 +5677,7 @@ export default function OperationsGeoTaggingPanel({ onClose, currentUser = null 
             </div>
 
             {!isNavFocusMode && (!isMobileViewport || !focusedBooth?.booth) && (
-              (isMobileViewport && !isLegendExpanded) ? (
+              !isLegendExpanded ? (
                 <button
                   type="button"
                   onClick={() => setIsLegendExpanded(true)}
