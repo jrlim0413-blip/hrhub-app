@@ -156,6 +156,7 @@ export default function AddEmployeeProfileModal({
   const [requirementsFiles, setRequirementsFiles] = useState([]);
   const [selectedReqCategory, setSelectedReqCategory] = useState(REQUIREMENT_CATEGORIES[0]);
   const [previewDocModal, setPreviewDocModal] = useState(null);
+  const [isIdFlipped, setIsIdFlipped] = useState(false);
 
   const isImageDoc = (doc) =>
     Boolean(
@@ -165,9 +166,40 @@ export default function AddEmployeeProfileModal({
           /\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?|$)/i.test(doc?.name || doc?.url || ""))
     );
 
+  const companyIdDocs = useMemo(
+    () =>
+      requirementsFiles.filter(
+        (f) => f.idSide === "front" || f.idSide === "back" || f.category === "Company Employee ID (Front & Back)"
+      ),
+    [requirementsFiles]
+  );
+
+  const companyIdFrontDoc = useMemo(
+    () =>
+      companyIdDocs.find((f) => f.idSide === "front") ||
+      companyIdDocs.find((f) => f.idSide !== "back") ||
+      null,
+    [companyIdDocs]
+  );
+
+  const companyIdBackDoc = useMemo(
+    () =>
+      companyIdDocs.find((f) => f.idSide === "back") ||
+      companyIdDocs.find((f) => f.id !== companyIdFrontDoc?.id) ||
+      null,
+    [companyIdDocs, companyIdFrontDoc]
+  );
+
+  const otherRequirementsFiles = useMemo(() => {
+    const idSet = new Set([companyIdFrontDoc?.id, companyIdBackDoc?.id].filter(Boolean));
+    return requirementsFiles.filter((f) => !idSet.has(f.id));
+  }, [requirementsFiles, companyIdFrontDoc, companyIdBackDoc]);
+
   const avatarInputRef = useRef(null);
   const coverInputRef = useRef(null);
   const fileInputRef = useRef(null);
+  const idFrontInputRef = useRef(null);
+  const idBackInputRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -378,6 +410,60 @@ export default function AddEmployeeProfileModal({
     });
   };
 
+  const handleIdSideUpload = async (side, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const employeeId = formData.id || `emp-${Date.now()}`;
+    const existingSideDoc = side === "front" ? companyIdFrontDoc : companyIdBackDoc;
+
+    try {
+      setUploadProgress({
+        isUploading: true,
+        progress: 15,
+        stage: "preparing",
+        message: `Uploading Company ID (${side.toUpperCase()})...`,
+        fileName: file.name
+      });
+
+      const uploadedDoc = await uploadEmployeeRequirementToBucket(
+        employeeId,
+        file,
+        "Company Employee ID (Front & Back)",
+        (prog) => {
+          setUploadProgress({
+            isUploading: true,
+            progress: prog.percent,
+            stage: prog.stage,
+            message: prog.message,
+            fileName: file.name
+          });
+        }
+      );
+
+      const taggedDoc = { ...uploadedDoc, idSide: side };
+
+      if (existingSideDoc?.storage_path) {
+        deleteEmployeeRequirementFromBucket(existingSideDoc.storage_path).catch(() => {});
+      }
+
+      setRequirementsFiles((prev) => [
+        ...prev.filter((f) => f.id !== existingSideDoc?.id && f.idSide !== side),
+        taggedDoc
+      ]);
+      setIsIdFlipped(side === "back");
+      setNotice({
+        type: "success",
+        message: `Company ID (${side === "front" ? "Front" : "Back"}) uploaded and displayed.`
+      });
+    } catch (err) {
+      console.error("ID upload error:", err);
+    } finally {
+      setUploadProgress(null);
+      if (e.target) e.target.value = "";
+    }
+  };
+
   const handleRemoveRequirementFile = (fileOrId) => {
     const fileId = typeof fileOrId === "string" ? fileOrId : fileOrId?.id;
     const storagePath = typeof fileOrId === "object" ? fileOrId?.storage_path : null;
@@ -525,7 +611,7 @@ export default function AddEmployeeProfileModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/75 backdrop-blur-md p-2 sm:p-4 md:p-6 pt-3 sm:pt-6 md:pt-8 animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl border border-slate-300 shadow-2xl w-full max-w-4xl min-h-[720px] max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150 relative ring-1 ring-slate-900/5">
+      <div className={`bg-white rounded-3xl border border-slate-300 shadow-2xl w-full ${activeTab === "requirements" ? "max-w-5xl" : "max-w-4xl"} min-h-[720px] max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150 relative ring-1 ring-slate-900/5 transition-all`}>
 
         <div className="px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
           <div className="flex items-center gap-3">
@@ -1174,197 +1260,386 @@ export default function AddEmployeeProfileModal({
           )}
 
           {activeTab === "requirements" && (
-            <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-emerald-950 font-black text-xs uppercase tracking-wider">
-                    <Upload size={15} className="text-emerald-600" />
-                    <span>Attach 201 Personnel Clearances & Compliance Records</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-                    <Cloud size={11} className="text-emerald-600" />
-                    <span>Direct Cloud Bucket Storage</span>
-                  </span>
-                </div>
-                <p className="text-xs text-emerald-900/80 leading-relaxed">
-                  Upload PDF or scanned copies of mandatory compliance files (NBI Clearance, Signed Employment Contract, Government IDs, Medical Clearance). Documents are streamed directly to the secure <strong>employee-requirements</strong> cloud bucket for maximum database performance.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                  <div className="sm:col-span-2">
-                    <select
-                      value={selectedReqCategory}
-                      onChange={(e) => setSelectedReqCategory(e.target.value)}
-                      className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs text-slate-800 font-semibold focus:outline-none cursor-pointer shadow-xs"
-                    >
-                      {REQUIREMENT_CATEGORIES.map((cat) => (
-                        <option key={cat} value={cat}>{cat}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={uploadProgress?.isUploading}
-                    onClick={() => fileInputRef.current?.click()}
-                    className="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
-                  >
-                    {uploadProgress?.isUploading ? (
-                      <>
-                        <RefreshCw size={13} className="animate-spin" />
-                        <span>Uploading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Plus size={14} />
-                        <span>Upload File(s)</span>
-                      </>
-                    )}
-                  </button>
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    multiple
-                    accept=".pdf,image/*,.doc,.docx"
-                    onChange={handleFileRequirementsSelect}
-                    className="hidden"
-                  />
-                </div>
-              </div>
-
-              {uploadProgress && (
-                <div className="p-4 rounded-2xl bg-slate-900 text-white border border-emerald-500/40 shadow-xl space-y-2.5 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 animate-spin">
-                        <RefreshCw size={14} />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-white truncate max-w-[240px] sm:max-w-sm">
-                          {uploadProgress.fileName}
-                        </p>
-                        <p className="text-[10px] text-emerald-400 font-medium">
-                          {uploadProgress.message}
-                        </p>
-                      </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-in fade-in duration-150">
+              {/* LEFT SIDE: 201 Clearances & Requirements */}
+              <div className="lg:col-span-7 space-y-4">
+                <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 text-emerald-950 font-black text-xs uppercase tracking-wider">
+                      <Upload size={15} className="text-emerald-600" />
+                      <span>Attach 201 Personnel Clearances & Compliance Records</span>
                     </div>
-                    <span className="text-xs font-black text-emerald-400">{uploadProgress.progress}%</span>
+                    <span className="text-[10px] font-bold text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
+                      <Cloud size={11} className="text-emerald-600" />
+                      <span>Direct Cloud Bucket Storage</span>
+                    </span>
                   </div>
+                  <p className="text-xs text-emerald-900/80 leading-relaxed">
+                    Upload PDF or scanned copies of mandatory compliance files (NBI Clearance, Signed Employment Contract, Government IDs, Medical Clearance). Documents are streamed directly to the secure <strong>employee-requirements</strong> cloud bucket.
+                  </p>
 
-                  <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-200"
-                      style={{ width: `${uploadProgress.progress}%` }}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                    <div className="sm:col-span-2">
+                      <select
+                        value={selectedReqCategory}
+                        onChange={(e) => setSelectedReqCategory(e.target.value)}
+                        className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs text-slate-800 font-semibold focus:outline-none cursor-pointer shadow-xs"
+                      >
+                        {REQUIREMENT_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>{cat}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={uploadProgress?.isUploading}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    >
+                      {uploadProgress?.isUploading ? (
+                        <>
+                          <RefreshCw size={13} className="animate-spin" />
+                          <span>Uploading...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus size={14} />
+                          <span>Upload File(s)</span>
+                        </>
+                      )}
+                    </button>
+
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      accept=".pdf,image/*,.doc,.docx"
+                      onChange={handleFileRequirementsSelect}
+                      className="hidden"
                     />
                   </div>
                 </div>
-              )}
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
-                    Attached 201 Documents ({requirementsFiles.length})
-                  </span>
-                  <span className="text-[11px] text-slate-400">Max 15 attachments per employee dossier</span>
-                </div>
-
-                {requirementsFiles.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {requirementsFiles.map((f) => {
-                      const isImg = isImageDoc(f);
-                      return (
-                        <div
-                          key={f.id}
-                          className="p-3 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:shadow-sm transition flex flex-col gap-2.5"
-                        >
-                          {isImg && (
-                            <button
-                              type="button"
-                              onClick={() => setPreviewDocModal(f)}
-                              className="relative w-full h-56 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden group cursor-pointer flex items-center justify-center"
-                              title="Click to view full-size ID / image"
-                            >
-                              <img
-                                src={f.url}
-                                alt={f.name}
-                                className="w-full h-full object-contain p-1.5 transition-transform duration-200 group-hover:scale-[1.02]"
-                              />
-                              <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-slate-900/80 text-white text-[10px] font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
-                                <Eye size={11} />
-                                <span>Zoom</span>
-                              </span>
-                            </button>
-                          )}
-
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-start gap-2.5 min-w-0">
-                              <span className="p-2 rounded-lg bg-emerald-50 text-emerald-600 shrink-0">
-                                <FileText size={16} />
-                              </span>
-                              <div className="min-w-0">
-                                <p className="text-xs font-bold text-slate-800 truncate" title={f.name}>
-                                  {f.name}
-                                </p>
-                                <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                                  <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-600 truncate max-w-[170px]">
-                                    {f.category}
-                                  </span>
-                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                                    <Cloud size={9} />
-                                    <span>{f.is_cloud_stored ? "Bucket" : "Saved"}</span>
-                                  </span>
-                                </div>
-                                <p className="text-[10px] text-slate-400 mt-0.5">
-                                  {(f.size / 1024).toFixed(1)} KB • {f.uploadedAt}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-1 shrink-0">
-                              {isImg && (
-                                <button
-                                  type="button"
-                                  onClick={() => setPreviewDocModal(f)}
-                                  className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
-                                  title="View full-size image"
-                                >
-                                  <Eye size={14} />
-                                </button>
-                              )}
-                              {f.url && (
-                                <a
-                                  href={f.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  download={f.name}
-                                  className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
-                                  title="Download or open in new tab"
-                                >
-                                  <ExternalLink size={13} />
-                                </a>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveRequirementFile(f)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                                title="Remove file"
-                              >
-                                <Trash2 size={13} />
-                              </button>
-                            </div>
-                          </div>
+                {uploadProgress && (
+                  <div className="p-4 rounded-2xl bg-slate-900 text-white border border-emerald-500/40 shadow-xl space-y-2.5 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 animate-spin">
+                          <RefreshCw size={14} />
                         </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="p-8 rounded-2xl border-2 border-dashed border-slate-200 text-center space-y-1.5 text-slate-400">
-                    <FileText size={24} className="mx-auto text-slate-300" />
-                    <p className="text-xs font-bold text-slate-600">No 201 files attached yet</p>
-                    <p className="text-[11px]">Upload Clearances, Contracts, Government IDs, or Member Data Records.</p>
+                        <div>
+                          <p className="text-xs font-bold text-white truncate max-w-[240px] sm:max-w-sm">
+                            {uploadProgress.fileName}
+                          </p>
+                          <p className="text-[10px] text-emerald-400 font-medium">
+                            {uploadProgress.message}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-xs font-black text-emerald-400">{uploadProgress.progress}%</span>
+                    </div>
+
+                    <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-200"
+                        style={{ width: `${uploadProgress.progress}%` }}
+                      />
+                    </div>
                   </div>
                 )}
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                      Attached 201 Requirements ({otherRequirementsFiles.length})
+                    </span>
+                    <span className="text-[11px] text-slate-400">Max 15 attachments per employee dossier</span>
+                  </div>
+
+                  {otherRequirementsFiles.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {otherRequirementsFiles.map((f) => {
+                        const isImg = isImageDoc(f);
+                        return (
+                          <div
+                            key={f.id}
+                            className="p-3 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:shadow-sm transition flex flex-col gap-2.5"
+                          >
+                            {isImg && (
+                              <button
+                                type="button"
+                                onClick={() => setPreviewDocModal(f)}
+                                className="relative w-full h-44 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden group cursor-pointer flex items-center justify-center"
+                                title="Click to view full-size image"
+                              >
+                                <img
+                                  src={f.url}
+                                  alt={f.name}
+                                  className="w-full h-full object-contain p-1.5 transition-transform duration-200 group-hover:scale-[1.02]"
+                                />
+                                <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-slate-900/80 text-white text-[10px] font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+                                  <Eye size={11} />
+                                  <span>Zoom</span>
+                                </span>
+                              </button>
+                            )}
+
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-start gap-2.5 min-w-0">
+                                <span className="p-2 rounded-lg bg-emerald-50 text-emerald-600 shrink-0">
+                                  <FileText size={16} />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold text-slate-800 truncate" title={f.name}>
+                                    {f.name}
+                                  </p>
+                                  <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                    <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-600 truncate max-w-[160px]">
+                                      {f.category}
+                                    </span>
+                                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                      <Cloud size={9} />
+                                      <span>{f.is_cloud_stored ? "Bucket" : "Saved"}</span>
+                                    </span>
+                                  </div>
+                                  <p className="text-[10px] text-slate-400 mt-0.5">
+                                    {(f.size / 1024).toFixed(1)} KB • {f.uploadedAt}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1 shrink-0">
+                                {isImg && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewDocModal(f)}
+                                    className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
+                                    title="View full-size image"
+                                  >
+                                    <Eye size={14} />
+                                  </button>
+                                )}
+                                {f.url && (
+                                  <a
+                                    href={f.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    download={f.name}
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
+                                    title="Download or open in new tab"
+                                  >
+                                    <ExternalLink size={13} />
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveRequirementFile(f)}
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                  title="Remove file"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="p-8 rounded-2xl border-2 border-dashed border-slate-200 text-center space-y-1.5 text-slate-400">
+                      <FileText size={24} className="mx-auto text-slate-300" />
+                      <p className="text-xs font-bold text-slate-600">No 201 clearance files attached yet</p>
+                      <p className="text-[11px]">Upload NBI Clearances, Contracts, Government IDs, or Member Data Records.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* RIGHT SIDE: Highlighted Flippable Company ID Card Showcase */}
+              <div className="lg:col-span-5 lg:sticky lg:top-0">
+                <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white border border-emerald-500/40 shadow-xl p-4 space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                          Highlighted Employee ID
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                          {isIdFlipped ? "BACK" : "FRONT"}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-extrabold text-white truncate mt-1">
+                        {formData.name || "Employee"} {formData.employeeId ? `• ${formData.employeeId}` : ""}
+                      </h3>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsIdFlipped((prev) => !prev)}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] transition cursor-pointer flex items-center gap-1.5 shadow-lg shrink-0"
+                      title="Flip between Front and Back of ID"
+                    >
+                      <RefreshCw size={12} className={`transition-transform duration-300 ${isIdFlipped ? "rotate-180" : ""}`} />
+                      <span>{isIdFlipped ? "Show Front" : "Flip to Back"}</span>
+                    </button>
+                  </div>
+
+                  {/* 3D Flippable ID Card Container */}
+                  <div
+                    className="relative w-full h-[340px] cursor-pointer select-none"
+                    style={{ perspective: "1200px" }}
+                    onClick={() => setIsIdFlipped((prev) => !prev)}
+                    title="Click ID card to flip Front / Back"
+                  >
+                    <div
+                      className="relative w-full h-full transition-transform duration-500"
+                      style={{
+                        transformStyle: "preserve-3d",
+                        transform: isIdFlipped ? "rotateY(180deg)" : "rotateY(0deg)"
+                      }}
+                    >
+                      {/* FRONT FACE */}
+                      <div
+                        className="absolute inset-0 rounded-2xl bg-white/95 border-2 border-emerald-400/50 shadow-2xl overflow-hidden flex flex-col items-center justify-center p-2"
+                        style={{ backfaceVisibility: "hidden" }}
+                      >
+                        {companyIdFrontDoc?.url ? (
+                          <>
+                            <img
+                              src={companyIdFrontDoc.url}
+                              alt="Company ID Front"
+                              className="w-full h-full object-contain rounded-xl"
+                            />
+                            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold">
+                              FRONT • Click to Flip
+                            </span>
+                          </>
+                        ) : (
+                          <div className="text-center space-y-2 p-4 text-slate-500">
+                            <ShieldCheck size={32} className="mx-auto text-emerald-600/60" />
+                            <p className="text-xs font-extrabold text-slate-800">No Front ID Uploaded</p>
+                            <p className="text-[11px] text-slate-500">
+                              Upload the Front side of the employee&apos;s Company ID below.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                idFrontInputRef.current?.click();
+                              }}
+                              className="mt-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                            >
+                              <Plus size={13} />
+                              <span>Upload Front ID</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* BACK FACE */}
+                      <div
+                        className="absolute inset-0 rounded-2xl bg-white/95 border-2 border-amber-400/50 shadow-2xl overflow-hidden flex flex-col items-center justify-center p-2"
+                        style={{
+                          backfaceVisibility: "hidden",
+                          transform: "rotateY(180deg)"
+                        }}
+                      >
+                        {companyIdBackDoc?.url ? (
+                          <>
+                            <img
+                              src={companyIdBackDoc.url}
+                              alt="Company ID Back"
+                              className="w-full h-full object-contain rounded-xl"
+                            />
+                            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold">
+                              BACK • Click to Flip
+                            </span>
+                          </>
+                        ) : (
+                          <div className="text-center space-y-2 p-4 text-slate-500">
+                            <ShieldCheck size={32} className="mx-auto text-amber-500/70" />
+                            <p className="text-xs font-extrabold text-slate-800">No Back ID Uploaded</p>
+                            <p className="text-[11px] text-slate-500">
+                              Upload the Back side of the employee&apos;s Company ID below.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                idBackInputRef.current?.click();
+                              }}
+                              className="mt-1 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                            >
+                              <Plus size={13} />
+                              <span>Upload Back ID</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quick ID Action Controls */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={uploadProgress?.isUploading}
+                      onClick={() => idFrontInputRef.current?.click()}
+                      className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <Upload size={12} className="text-emerald-300" />
+                      <span>{companyIdFrontDoc ? "Replace Front" : "Upload Front"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={uploadProgress?.isUploading}
+                      onClick={() => idBackInputRef.current?.click()}
+                      className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <Upload size={12} className="text-amber-300" />
+                      <span>{companyIdBackDoc ? "Replace Back" : "Upload Back"}</span>
+                    </button>
+                  </div>
+
+                  {((isIdFlipped && companyIdBackDoc) || (!isIdFlipped && companyIdFrontDoc)) && (
+                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDocModal(isIdFlipped ? companyIdBackDoc : companyIdFrontDoc)}
+                        className="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 flex items-center gap-1 cursor-pointer"
+                      >
+                        <Eye size={13} />
+                        <span>Zoom Full Size</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRequirementFile(isIdFlipped ? companyIdBackDoc : companyIdFrontDoc)}
+                        className="text-[11px] font-bold text-rose-300 hover:text-rose-200 flex items-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 size={13} />
+                        <span>Remove {isIdFlipped ? "Back" : "Front"}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  <input
+                    ref={idFrontInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleIdSideUpload("front", e)}
+                    className="hidden"
+                  />
+                  <input
+                    ref={idBackInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleIdSideUpload("back", e)}
+                    className="hidden"
+                  />
+                </div>
               </div>
             </div>
           )}
